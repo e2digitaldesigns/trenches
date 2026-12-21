@@ -27,10 +27,10 @@ export const CREW = {
   arrestPerHeat: 0.004, arrestPerStar: 0.002, seized: 0.5,
   bailPerSkill: 8000, bailPerDay: 100,
 
-  loyalty: { low: 20, high: 90, raise: 15, bail: 10, insulted: -10, forgiven: 20, roughedUp: -15, example: 10, driftDown: -1, driftUp: 1 },
+  loyalty: { low: 20, high: 90, raise: 15, bail: 10, insulted: -10, forgiven: 20, example: 10, driftDown: -1, driftUp: 1 },
   recovered: 0.5,
-  /** Roughing up a thief: days they can't work, days nobody steals from you, and stars it costs. */
-  roughUp: { laidUp: 3, scaredDays: 14, stars: 2 },
+  /** Roughing up a thief: days nobody steals from you, and stars it costs. */
+  roughUp: { scaredDays: 14, stars: 2 },
 
   lieutenantAfter: 20, lieutenantCut: 0.6, lieutenantBonus: 0.04, lieutenantSkimCut: 0.5,
   reportsKept: 7,

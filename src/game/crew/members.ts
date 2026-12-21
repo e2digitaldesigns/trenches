@@ -4,7 +4,6 @@ import type { GameState, Runner } from '../types';
 
 export const findRunner = (s: GameState, id: number) => s.crew.find(r => r.id === id);
 export const lieutenant = (s: GameState) => s.crew.find(r => r.id === s.lieutenant);
-export const isLaidUp = (s: GameState, r: Runner) => (r.laidUpUntil ?? 0) >= s.day;
 /** Everyone except the lieutenant. */
 export const runners = (s: GameState) => s.crew.filter(r => r.id !== s.lieutenant);
 export const hasRoom = (s: GameState) => runners(s).length < s.crewRoom;

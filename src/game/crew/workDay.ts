@@ -14,7 +14,7 @@ import { rollCandidates } from './candidates';
 import { deliver } from './deliveries';
 import { rollDrivers } from './drivers';
 import { rollLawyer } from './lawyer';
-import { changeLoyalty, isLaidUp, lieutenant, removeRunner, runners } from './members';
+import { changeLoyalty, lieutenant, removeRunner, runners } from './members';
 import { rollMuscle } from './muscle';
 import { dailyGoal, dailySales } from './posts';
 import { stolenFrom } from './robberies';
@@ -29,7 +29,7 @@ export function workDay(s: GameState, idle?: number) {
   if (!s.crew.length && !payroll(s)) return;
 
   deliver(s, idle);
-  const working = runners(s).filter(isPosted).filter(r => r.id !== idle && !isLaidUp(s, r));
+  const working = runners(s).filter(isPosted).filter(r => r.id !== idle);
   const results = working.filter(r => r.post.stock > 0).map(r => ({ name: r.name, made: workCorner(s, r) }));
   payLieutenant(s, results.reduce((sum, r) => sum + Math.max(0, r.made), 0), idle);
   payWages(s);
@@ -93,7 +93,7 @@ function skim(s: GameState, r: Runner, made: number): number {
 /** The lieutenant gets a cut of the good days, and may help themselves to more. */
 function payLieutenant(s: GameState, crewMade: number, idle?: number) {
   const boss = lieutenant(s);
-  if (!boss || boss.id === idle || isLaidUp(s, boss) || !crewMade) return;
+  if (!boss || boss.id === idle || !crewMade) return;
   const cut = Math.round(crewMade * lieutenantShare(boss));
   const extra = Math.min(s.cash, skim(s, boss, cut));
   const paid = Math.min(s.cash, cut + extra);

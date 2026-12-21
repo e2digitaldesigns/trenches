@@ -141,17 +141,12 @@ describe('checking the books', () => {
     expect(after.record.examples).toBe(1);
   });
 
-  test('roughing a thief up scares everyone for longer, but costs two stars and some working days', () => {
-    const s = game({ stars: 1, pending: [{ type: 'theft', runner: 1, amount: 9000 }], crew: [runner(1, { skimmed: 9000, loyalty: 50, post: { place: 'bronx', good: 'acid', stock: 100, paid: 1000 } }), runner(2, { loyalty: 0 })] });
-    let after = play(s, { type: 'theft', choice: 'roughUp' });
-    expect([after.cash - s.cash, after.stars, after.scaredUntil, after.crew.length, after.crew[0].loyalty]).toEqual([9000, 3, s.day + 14, 2, 35]);
-    for (let day = 1; day <= 4; day++) {
-      const before = after.crew[0].post!.stock;
-      after = { ...play({ ...after, pending: [], stars: 0, health: 100 }, { type: 'travel', to: day % 2 ? 'harlem' : 'midtown' }) };
-      expect(after.crew[0].post!.stock < before).toBe(day === 4);
-    }
+  test('roughing a thief up gets rid of them and scares everyone for longer, but costs two stars', () => {
+    const s = game({ stars: 1, stashSpace: 200, pending: [{ type: 'theft', runner: 1, amount: 9000 }], crew: [runner(1, { skimmed: 9000, post: { ...posted } }), runner(2)] });
+    const after = play(s, { type: 'theft', choice: 'roughUp' });
+    expect([after.cash - s.cash, after.stars, after.scaredUntil, after.crew.map(r => r.id), after.stash.acid]).toEqual([9000, 3, s.day + 14, [2], 100]);
     // A smaller scare never shortens a bigger one.
-    expect(play({ ...after, pending: [{ type: 'theft', runner: 1, amount: 10 }] }, { type: 'theft', choice: 'example' }).scaredUntil).toBe(s.day + 14);
+    expect(play({ ...after, pending: [{ type: 'theft', runner: 2, amount: 10 }] }, { type: 'theft', choice: 'example' }).scaredUntil).toBe(s.day + 14);
   });
 
   test('insults an honest runner', () => {

@@ -14,7 +14,7 @@ interface Props {
 export function TheftDialog({ theft }: Props) {
   const { state: s, play } = useGame();
   const name = findRunner(s, theft.runner)?.name ?? 'Your runner';
-  const { laidUp, scaredDays, stars } = CREW.roughUp;
+  const { scaredDays, stars } = CREW.roughUp;
   const all = money(theft.amount);
   const half = money(Math.round(theft.amount * CREW.recovered));
   return (
@@ -30,8 +30,8 @@ export function TheftDialog({ theft }: Props) {
       <ul className="outcomes">
         <li><b>Another chance.</b> They get more loyal, but the money is gone.</li>
         <li><b>Fire them.</b> They're gone, and nobody else learns anything.</li>
-        <li><b>Rough them up.</b> Nobody steals from you for {scaredDays} days, and you get {stars} stars. They stay, but can't work for {laidUp} days and hold a grudge.</li>
-        <li><b>Run them out of town.</b> Nobody steals from you for {RESPECT.scaredDays} days, and you get 1 star.</li>
+        <li><b>Rough them up.</b> They're gone, nobody steals from you for {scaredDays} days, and you get {stars} stars.</li>
+        <li><b>Run them out of town.</b> They're gone, nobody steals from you for {RESPECT.scaredDays} days, and you get 1 star.</li>
       </ul>
     </Dialog>
   );
