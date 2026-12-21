@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { LOTS } from '../src/game/config/estate';
 import { GOODS } from '../src/game/config/goods';
 import { PLACES } from '../src/game/config/places';
 import type { Move } from '../src/game/moves';
@@ -11,7 +12,9 @@ const randomMove = (dice: { rng: number }, crewIds: number[]): Move => {
   const id = pick(dice, crewIds);
   return pick<Move>(dice, [
     { type: 'travel', to: place }, { type: 'travel', to: place }, { type: 'buy', good, qty: 50 }, { type: 'sell', good, qty: 50 },
-    { type: 'hire', id }, { type: 'fire', id }, { type: 'raise', id }, { type: 'recall', id }, { type: 'checkBooks', id }, { type: 'promote', id }, { type: 'buyRoom' }, { type: 'hireLawyer' }, { type: 'fireLawyer' },
+    { type: 'hire', id }, { type: 'fire', id }, { type: 'raise', id }, { type: 'recall', id }, { type: 'checkBooks', id }, { type: 'promote', id }, { type: 'buyRoom' }, { type: 'hireLawyer' }, { type: 'fireLawyer' }, { type: 'buyStashSpace' },
+    { type: 'endDay' }, { type: 'endDay' }, { type: 'buyLot', lot: pick(dice, LOTS).id }, { type: 'buyLot', lot: pick(dice, LOTS).id }, { type: 'sellLot', lot: pick(dice, LOTS).id },
+    { type: 'setPush', lot: pick(dice, LOTS).id, push: pick(dice, ['low', 'normal', 'high']) }, { type: 'setFloor', amount: between(dice, 0, 1e6) }, { type: 'stash', good, dir: pick(dice, ['in', 'out']), qty: 20 },
     { type: 'hireMuscle', id }, { type: 'fireMuscle', id }, { type: 'guard', id, who: 'you' }, { type: 'guard', id, who: pick(dice, crewIds) },
     { type: 'assign', id, place, good, budget: between(dice, 1, 2e6) }, { type: 'assign', id, place, good, budget: between(dice, 1, 2e6) },
     { type: 'continue' }, { type: 'offer', yes: true }, { type: 'offer', yes: false },
@@ -27,6 +30,8 @@ test('random endless runs stay sane and replay exactly', () => {
     let run = startRun(0, seed);
     // Rich from the start, so the crew stage opens right away.
     run.state.cash = 5e6;
+    // Half of them start with a lieutenant, which opens real estate too.
+    if (seed % 2) Object.assign(run.state, { crew: [{ id: 900, name: 'Izzy', skill: 3, heat: 1, wage: 500, loyalty: 100, hiredOn: 1, post: null, reports: [], skimmed: 0 }], lieutenant: 900 });
     const start = structuredClone(run.state);
     for (let i = 0; i < 1500 && !run.state.over; i++) {
       const { crew, candidates, muscle, muscleCandidates } = run.state;
@@ -35,12 +40,13 @@ test('random endless runs stay sane and replay exactly', () => {
       run = next;
       const s = run.state;
       expect(Math.min(s.cash, s.bank, s.debt, s.health, ...s.crew.map(r => r.post?.budget ?? 0))).toBeGreaterThanOrEqual(0);
-      expect(Number.isInteger(s.cash)).toBe(true);
+      expect(Object.values(s.stash).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(s.stashSpace);
+      expect(Number.isInteger(s.cash) && Number.isInteger(s.bank)).toBe(true);
       expect(new Set(s.crew.filter(r => r.post).map(r => r.post?.place)).size).toBe(s.crew.filter(r => r.post).length);
     }
     const again = run.moves.reduce((r, move) => playMove(r, move), { ...run, moves: [] as Move[], state: start });
     expect(again.state).toEqual(run.state);
     if (seed === 1) expect(replay(0, seed, run.moves)).not.toEqual(run.state); // the extra cash isn't in the seed
   }
-  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer']) expect(used).toContain(type);
+  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor']) expect(used).toContain(type);
 }, 60000);

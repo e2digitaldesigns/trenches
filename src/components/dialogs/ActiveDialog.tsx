@@ -4,6 +4,7 @@ import { GuardDialog } from '../crew/GuardDialog';
 import { HireDialog } from '../crew/HireDialog';
 import { LawyerDialog } from '../crew/LawyerDialog';
 import { RunnerDialog } from '../crew/RunnerDialog';
+import { LotDialog } from '../office/LotDialog';
 import { AlertsDialog } from './AlertsDialog';
 import { AmountDialog } from './AmountDialog';
 import { BestRunsDialog } from './BestRunsDialog';
@@ -45,6 +46,7 @@ export function ActiveDialog({ request, onOpen, onClose }: Props) {
     case 'lawyer': return <LawyerDialog onClose={onClose} />;
     case 'guard': return <GuardDialog id={request.id} onClose={onClose} />;
     case 'runner': return <RunnerDialog id={request.id} onClose={onClose} />;
+    case 'lot': return <LotDialog id={request.id} onClose={onClose} />;
     case 'welcome': return <NewGameDialog onClose={onClose} />;
     case 'newGame': return <NewGameDialog playing onClose={onClose} />;
     case 'endGame': return <EndGameDialog onClose={onClose} />;

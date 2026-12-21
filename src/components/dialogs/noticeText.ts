@@ -1,3 +1,4 @@
+import { ESTATE } from '../../game/config/estate';
 import { goodById } from '../../game/config/goods';
 import { money } from '../../game/format';
 import type { GameState, Notice } from '../../game/types';
@@ -13,6 +14,10 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
     case 'mugged': return {
       title: 'You got mugged', button: 'Keep moving',
       line: `Somebody jumped you on the platform and took ${money(notice.lost)}. You have ${money(s.cash)} left on you. Muggers can't touch money in the bank.`,
+    };
+    case 'bankTip': return {
+      title: 'A tip from the bank', button: 'Good to know',
+      line: `A teller you know leans in. Soon they'll start asking where cash comes from. Up to ${money(ESTATE.cleanAtStart)} that's already in your account when that happens will count as clean. The rest gets handed back.`,
     };
     case 'found': {
       const { name, min, max } = goodById(notice.good);

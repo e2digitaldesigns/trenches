@@ -1,5 +1,5 @@
 /** Balance numbers. Change these to retune the game, and raise RULES_VERSION when you do. */
-export const RULES_VERSION = 4;
+export const RULES_VERSION = 5;
 
 export const RULES = {
   cash: 2000, debt: 5500, space: 100, health: 100,
@@ -20,5 +20,5 @@ export const RULES = {
 
   dirtyCopShare: 0.5, dirtyCopStars: 2,
   hospitalBase: 10, hospitalPerDay: 1,
-  coatBonus: 40, gunSpace: 5, maxGuns: 3,
+  coatBonus: 40, stashBonus: 40, stashPrice: 500, gunSpace: 5, maxGuns: 3,
 } as const;

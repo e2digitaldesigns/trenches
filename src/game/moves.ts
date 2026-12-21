@@ -6,9 +6,11 @@ import { assign, recall } from './crew/posts';
 import { promote } from './crew/promotion';
 import { buyRoom, fire, giveRaise, hire } from './crew/roster';
 import { donate } from './charity';
+import { endDay } from './estate/office';
+import { buyLot, isBoss, sellLot, setFloor, setPush } from './estate/properties';
 import { finish } from './finish';
 import { payGoons, runFromGoons, shootGoons } from './goons';
-import { moveMoney, moveStash, type MoneyMove } from './homeBase';
+import { buyStashSpace, moveMoney, moveStash, type MoneyMove } from './homeBase';
 import { heal } from './hospital';
 import { answerOffer } from './offers';
 import { answerMugging, answerRobbery, type MuggingChoice, type PaybackChoice } from './payback';
@@ -16,14 +18,14 @@ import { bribeCops, runFromCops, shootCops, surrender } from './police';
 import { checkStage } from './stages';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
-import type { GameState, GoodId, GuardPost, Pending, PlaceId } from './types';
+import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push } from './types';
 
 export type FreeMove =
   | { type: 'travel'; to: PlaceId }
   | { type: 'buy' | 'sell' | 'drop'; good: GoodId; qty: number }
   | { type: 'money'; kind: MoneyMove; amount: number }
   | { type: 'stash'; good: GoodId; dir: 'in' | 'out'; qty: number }
-  | { type: 'tossGun' | 'heal' | 'donate' | 'finish' };
+  | { type: 'tossGun' | 'buyStashSpace' | 'heal' | 'donate' | 'finish' };
 
 export type CrewMove =
   | { type: 'hire' | 'fire' | 'raise' | 'recall' | 'checkBooks' | 'promote'; id: number }
@@ -31,6 +33,12 @@ export type CrewMove =
   | { type: 'guard'; id: number; who: GuardPost }
   | { type: 'assign'; id: number; place: PlaceId; good: GoodId; budget: number }
   | { type: 'buyRoom' | 'hireLawyer' | 'fireLawyer' };
+
+export type EstateMove =
+  | { type: 'endDay' }
+  | { type: 'buyLot' | 'sellLot'; lot: string }
+  | { type: 'setPush'; lot: string; push: Push }
+  | { type: 'setFloor'; amount: number };
 
 /** Answers to whatever is waiting on the player. */
 export type Answer =
@@ -44,7 +52,7 @@ export type Answer =
   | { type: 'continue' };
 
 /** Everything a player can do. Moves are plain data, so a run can be recorded and replayed. */
-export type Move = FreeMove | CrewMove | Answer;
+export type Move = FreeMove | CrewMove | EstateMove | Answer;
 
 function answer(s: GameState, waiting: Pending, move: Move): boolean {
   switch (waiting.type) {
@@ -80,6 +88,18 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'hireLawyer': return hireLawyer(s);
     case 'fireLawyer': return fireLawyer(s);
     case 'guard': return setGuard(s, move.id, move.who);
+    default: return manageEstate(s, move);
+  }
+}
+
+function manageEstate(s: GameState, move: Move): boolean {
+  if (!isBoss(s)) return false;
+  switch (move.type) {
+    case 'endDay': return endDay(s);
+    case 'buyLot': return buyLot(s, move.lot);
+    case 'sellLot': return sellLot(s, move.lot);
+    case 'setPush': return setPush(s, move.lot, move.push);
+    case 'setFloor': return setFloor(s, move.amount);
     default: return false; // an answer with nothing waiting
   }
 }
@@ -93,6 +113,7 @@ function act(s: GameState, move: Move): boolean {
     case 'money': return moveMoney(s, move.kind, move.amount);
     case 'stash': return moveStash(s, move.good, move.dir, move.qty);
     case 'tossGun': return tossGun(s);
+    case 'buyStashSpace': return buyStashSpace(s);
     case 'heal': return heal(s);
     case 'donate': return donate(s);
     case 'finish': return finish(s);

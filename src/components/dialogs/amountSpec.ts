@@ -5,7 +5,7 @@ import { RULES } from '../../game/config/rules';
 import { money } from '../../game/format';
 import { inTrouble, moneyMax, stashMax } from '../../game/homeBase';
 import type { Move } from '../../game/moves';
-import { maxBuy, room } from '../../game/selectors';
+import { isEndless, maxBuy, room, stashRoom } from '../../game/selectors';
 import type { GameState } from '../../game/types';
 import type { AmountRequest } from './dialogRequest';
 
@@ -57,7 +57,7 @@ function stashSpec(s: GameState, { dir, good }: StashRequest): AmountSpec {
   return {
     title: leaving ? `Leave ${name}` : `Take ${name}`,
     verb: leaving ? 'Leave' : 'Take',
-    line: leaving ? `You have ${s.bag[good]} on you.` : `You have ${s.stash[good]} stashed, and room for ${room(s)} more in your coat.`,
+    line: leaving ? `You have ${s.bag[good]} on you.${isEndless(s) ? ` There's room for ${stashRoom(s)} in the stash.` : ''}` : `You have ${s.stash[good]} stashed, and room for ${room(s)} more in your coat.`,
     max,
     total: n => `${n} of ${max}`,
     move: qty => ({ type: 'stash', good, dir, qty }),

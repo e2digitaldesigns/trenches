@@ -1,7 +1,8 @@
 import { MODE_ORDER } from './config/modes';
-import { RULES_VERSION } from './config/rules';
+import { RULES, RULES_VERSION } from './config/rules';
 import { newGame } from './newGame';
 import { replay, type Run } from './run';
+import { stashed } from './selectors';
 import type { Pending } from './types';
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -16,7 +17,9 @@ export function restoreRun(saved: unknown): Run | null {
   if (!Number.isInteger(rules) || !Number.isInteger(seed) || !MODE_ORDER.includes(days)) return null;
   if (state.days !== days || !Number.isFinite(state.cash) || !Array.isArray(state.pending)) return null;
   const base = newGame(days, seed);
-  return { rules, seed, days, moves, state: { ...base, ...state, notices: [], pending: state.pending.map(fillArrest), record: { ...base.record, ...state.record } } };
+  // Stash space used to be free, so an older save gets enough to hold what's already in there.
+  const stashSpace = state.stashSpace ?? Math.ceil(stashed({ ...base, ...state }) / RULES.stashBonus) * RULES.stashBonus;
+  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, notices: [], pending: state.pending.map(fillArrest), record: { ...base.record, ...state.record } } };
 }
 
 /** Arrests saved before lawyers existed don't say what was seized. */

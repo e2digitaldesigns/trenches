@@ -1,7 +1,8 @@
 import type { Notice } from '../game/types';
 import { read, write } from './storage';
 
-export type AlertType = Notice['type'];
+/** The bank tip only comes once, so it can't be turned off. */
+export type AlertType = Exclude<Notice['type'], 'bankTip'>;
 export type AlertSettings = Record<AlertType, boolean>;
 
 /** Every pop-up the player can turn off, in the order they're listed. */

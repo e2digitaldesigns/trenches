@@ -1,0 +1,6 @@
+.day-panel dl{margin:10px 0 0}
+.day-panel dl>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.day-panel dt{color:var(--soft)}
+.day-panel dd{margin:0;font-weight:700}
+.day-panel .clean dd{color:var(--good)}
+.day-panel .button-row button{flex:1}

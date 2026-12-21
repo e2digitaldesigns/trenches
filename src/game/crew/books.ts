@@ -1,6 +1,7 @@
 import { CREW } from '../config/crew';
 import { RULES } from '../config/rules';
 import { passDay } from '../day';
+import { isBoss } from '../estate/properties';
 import { money } from '../format';
 import { say } from '../log';
 import type { GameState, Theft } from '../types';
@@ -13,7 +14,7 @@ export function checkBooks(s: GameState, id: number): boolean {
   const missing = r.skimmed;
   if (missing) s.pending.push({ type: 'theft', runner: id, amount: missing });
   else changeLoyalty(r, CREW.loyalty.insulted);
-  passDay(s, `You spent the day going over ${r.name}'s books.`, id);
+  passDay(s, { news: `You spent the day going over ${r.name}'s books.`, idleRunner: id, inOffice: isBoss(s) });
   say(s, missing ? `${money(missing)} is missing from ${r.name}'s books.` : `${r.name}'s books are clean. They didn't like being checked.`, missing ? 'bad' : '');
   return true;
 }

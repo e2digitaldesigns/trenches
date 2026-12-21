@@ -31,6 +31,7 @@ export function workDay(s: GameState, idle?: number) {
   payWages(s);
   if (results.length) {
     const total = results.reduce((sum, r) => sum + r.made, 0);
+    s.report.crew = total;
     say(s, `Crew: ${results.map(r => `${r.name} ${r.made < 0 ? 'lost' : 'made'} ${money(Math.abs(r.made))}`).join(', ')}.`, total < 0 ? 'bad' : 'good');
   }
   for (const r of working) if (!robbed(s, r)) checkArrest(s, r);
@@ -89,6 +90,7 @@ function payWages(s: GameState) {
   const fromCash = Math.min(s.cash, due);
   s.cash -= fromCash;
   s.bank -= due - fromCash;
+  s.report.wages = due;
 }
 
 function robbed(s: GameState, r: PostedRunner): boolean {

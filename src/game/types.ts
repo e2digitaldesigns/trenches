@@ -2,7 +2,9 @@ export type GoodId = 'coke' | 'heroin' | 'acid' | 'weed' | 'speed' | 'ludes';
 export type PlaceId = 'bronx' | 'harlem' | 'park' | 'midtown' | 'brooklyn' | 'coney';
 /** Days in a run. 0 is endless. */
 export type GameLength = 30 | 90 | 0;
-export type StageId = 'street' | 'crew';
+export type StageId = 'street' | 'crew' | 'estate';
+export type LotType = 'laundromat' | 'nightclub' | 'apartments' | 'builder';
+export type Push = 'low' | 'normal' | 'high';
 export type Tone = '' | 'good' | 'bad';
 export type Bag = Record<GoodId, number>;
 
@@ -121,9 +123,28 @@ export interface Robbery {
 
 export type Pending = CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews;
 
+export interface Property {
+  /** Lot id. */
+  lot: string;
+  paid: number;
+  push: Push;
+}
+
+/** Where the money came from and went during the last day. */
+export interface DayReport {
+  route: number;
+  crew: number;
+  wages: number;
+  rent: number;
+  /** Dirty money that went in, and clean money that came out. */
+  washed: number;
+  cleaned: number;
+}
+
 /** Something that just happened to the player. Nothing to decide, but worth seeing. */
 export type Notice =
   | { type: 'mugged'; lost: number }
+  | { type: 'bankTip' }
   | { type: 'found'; good: GoodId; count: number }
   | { type: 'freed'; line: string }
   | { type: 'payback'; won: boolean; line: string }
@@ -144,6 +165,9 @@ export interface PlayerRecord {
   paybacks: number;
   /** Arrests the dirty cop made disappear. He's keeping count. */
   dirtyFavors: number;
+  /** Clean money your businesses have made you. */
+  cleaned: number;
+  lotsBought: number;
 }
 
 export interface GameState {
@@ -151,7 +175,9 @@ export interface GameState {
   stage: StageId;
   day: number;
   at: PlaceId;
+  /** Dirty money, once the real estate stage opens. */
   cash: number;
+  /** Clean money, once the real estate stage opens. */
   bank: number;
   debt: number;
   space: number;
@@ -168,6 +194,8 @@ export interface GameState {
   graceUntil: number;
   bag: Bag;
   stash: Bag;
+  /** Room in the stash. Endless games only: the others never run out. */
+  stashSpace: number;
   /** Average price paid for what is in the bag. */
   paid: Bag;
   prices: Partial<Bag>;
@@ -190,6 +218,12 @@ export interface GameState {
   /** Id of the runner who runs the street for you. */
   lieutenant: number | null;
   nextRunnerId: number;
+  properties: Property[];
+  /** Your businesses never clean you down below this much cash. */
+  cashFloor: number;
+  /** Whether you've heard to put money in the bank. */
+  tipped: boolean;
+  report: DayReport;
   /** Random number generator state. Same seed and same moves always give the same run. */
   rng: number;
 }

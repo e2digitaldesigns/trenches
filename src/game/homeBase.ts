@@ -1,10 +1,11 @@
 import { GOONS } from './config/goons';
 import { SHARK } from './config/people';
 import { RULES } from './config/rules';
+import { isBoss } from './estate/properties';
 import { money } from './format';
 import { say } from './log';
 import { clampQty } from './quantity';
-import { place, room } from './selectors';
+import { isEndless, place, room, stashRoom } from './selectors';
 import type { GameState, GoodId } from './types';
 
 export type MoneyMove = 'repay' | 'borrow' | 'deposit' | 'withdraw';
@@ -13,7 +14,7 @@ export function moneyMax(s: GameState, kind: MoneyMove): number {
   switch (kind) {
     case 'repay': return Math.min(s.cash, s.debt);
     case 'borrow': return Math.max(0, RULES.debtLimit - s.debt);
-    case 'deposit': return s.cash;
+    case 'deposit': return isBoss(s) ? 0 : s.cash; // the bank wants clean money now
     case 'withdraw': return s.bank;
   }
 }
@@ -52,7 +53,20 @@ export function moveMoney(s: GameState, kind: MoneyMove, amount: number): boolea
 }
 
 /** The most you can move in or out of the stash right now. */
-export const stashMax = (s: GameState, id: GoodId, dir: 'in' | 'out') => (dir === 'in' ? s.bag[id] : Math.max(0, Math.min(s.stash[id], room(s))));
+export const stashMax = (s: GameState, id: GoodId, dir: 'in' | 'out') => (dir === 'in' ? Math.min(s.bag[id], stashRoom(s)) : Math.max(0, Math.min(s.stash[id], room(s))));
+
+/** Every addition costs more than the last: $500, $2,000, $4,500 and so on. */
+export const stashSpacePrice = (s: GameState) => RULES.stashPrice * (s.stashSpace / RULES.stashBonus + 1) ** 2;
+
+/** You can call this in from anywhere. */
+export function buyStashSpace(s: GameState): boolean {
+  const price = stashSpacePrice(s);
+  if (!isEndless(s) || s.cash < price) return false;
+  s.cash -= price;
+  s.stashSpace += RULES.stashBonus;
+  say(s, `You paid ${money(price)} for more stash space. It holds ${s.stashSpace} now.`, 'good');
+  return true;
+}
 
 export function moveStash(s: GameState, id: GoodId, dir: 'in' | 'out', qty: number): boolean {
   const n = clampQty(qty, stashMax(s, id, dir));
