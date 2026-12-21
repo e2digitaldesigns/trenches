@@ -12,7 +12,7 @@ export const ESTATE = {
   builderDiscount: 0.1,
 
   /** What the lieutenant makes running your route on days you stay in the office. */
-  routePerSpace: 1000, routeCashShare: 0.3, routeSkillBase: 0.5, routeSkillStep: 0.1, routeSpread: [0.5, 1.5],
+  routePerSpace: 2000, routeCashShare: 0.4, routeSkillBase: 0.5, routeSkillStep: 0.1, routeSpread: [0.5, 1.5],
 } as const;
 
 export interface LotKind {
