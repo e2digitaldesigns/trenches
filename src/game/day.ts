@@ -4,6 +4,7 @@ import { advise } from './consigliere/advise';
 import { payConsigliere } from './consigliere/hire';
 import { workDay } from './crew/workDay';
 import { estateDay } from './estate/estateDay';
+import { estateTrouble } from './estate/trouble';
 import { meetGoons } from './goons';
 import { book, closeBooks } from './ledger';
 import { say } from './log';
@@ -43,6 +44,7 @@ export function passDay(s: GameState, { news, idleRunner, inOffice = false }: Da
   estateDay(s, inOffice);
   payConsigliere(s);
   closeBooks(s);
+  estateTrouble(s);
   if (inOffice) meetGoons(s);
   else streetEvents(s);
   advise(s, inOffice);

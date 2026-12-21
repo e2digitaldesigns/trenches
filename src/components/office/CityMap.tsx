@@ -1,4 +1,5 @@
 import { LOTS } from '../../game/config/estate';
+import { CONTROL, RIVAL } from '../../game/config/trouble';
 import { PLACES } from '../../game/config/places';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
@@ -24,7 +25,7 @@ export function CityMap({ onOpen }: Props) {
         </svg>
         {PLACES.flatMap(p => LOTS.filter(lot => lot.place === p.id).map((lot, i) => <LotMarker key={lot.id} lot={lot} {...DISTRICTS[p.id].lots[i]} onOpen={onOpen} />))}
       </div>
-      <p className="hint">You own {properties.length} of {LOTS.length} buildings. The ones you own are light, and an outline means you can afford it. Pick any building to see what it does.</p>
+      <p className="hint">You own {properties.length} of {LOTS.length} buildings. Yours are light, {RIVAL.short}'s are teal, and an outline means you can afford it. Own {CONTROL.needs} in a neighborhood to run it: rent goes up {Math.round((CONTROL.rent - 1) * 100)}%, your crew gets robbed and arrested less there, and so do you.</p>
     </section>
   );
 }

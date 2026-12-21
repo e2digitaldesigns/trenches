@@ -1,5 +1,6 @@
 import { LOTS } from '../../game/config/estate';
 import { placeById } from '../../game/config/places';
+import { controls } from '../../game/estate/control';
 import { ownedLot } from '../../game/estate/properties';
 import type { PlaceId } from '../../game/types';
 import { useGame } from '../../state/useGame';
@@ -19,7 +20,7 @@ export function MapDistrict({ id }: Props) {
     <g>
       <path d={path} fill="#43303f" />
       <path d={path} fill="var(--hot)" opacity={(owned / lots.length) * 0.6} />
-      <text x={label.x} y={label.y}>{placeById(id).name}</text>
+      <text x={label.x} y={label.y}>{placeById(id).name}{controls(s, id) && ', yours'}</text>
     </g>
   );
 }

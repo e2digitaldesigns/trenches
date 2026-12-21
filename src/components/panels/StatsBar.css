@@ -11,9 +11,10 @@
 .stats .rating i{width:12px;height:12px;margin:0;border-radius:50%;overflow:visible}
 .stats .rating i::after{content:none}
 .stats.with-respect{grid-template-columns:repeat(8,minmax(0,1fr))}
+.stats.with-irs{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px 16px}
 @media(max-width:1080px){.stats .stars svg{width:16px;height:16px}}
 @media(max-width:820px){
-  .stats,.stats.with-respect{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+  .stats,.stats.with-respect,.stats.with-irs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
   .stats .wanted,.stats .respect{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
   .stats .stars,.stats .rating{margin:0}
 }

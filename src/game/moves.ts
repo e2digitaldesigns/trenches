@@ -9,6 +9,10 @@ import { promote } from './crew/promotion';
 import { buyRoom, fire, giveRaise, hire } from './crew/roster';
 import { donate } from './charity';
 import { endDay } from './estate/office';
+import { answerFire, repair, type FireChoice } from './estate/fires';
+import { answerAudit, type AuditChoice } from './estate/irs';
+import { answerRivalOffer, buyFromRival, leanOnRival } from './estate/rival';
+import { answerStrike, setRent, type StrikeChoice } from './estate/tenants';
 import { buyLot, isBoss, sellLot, setFloor, setPush } from './estate/properties';
 import { finish } from './finish';
 import { answerFundraiser } from './fundraisers';
@@ -23,7 +27,7 @@ import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
-import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push } from './types';
+import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push, Rent } from './types';
 
 export type FreeMove =
   | { type: 'travel'; to: PlaceId }
@@ -46,7 +50,9 @@ export type EstateMove =
   | { type: 'endDay' }
   | { type: 'buyLot' | 'sellLot'; lot: string }
   | { type: 'setPush'; lot: string; push: Push }
-  | { type: 'setFloor'; amount: number };
+  | { type: 'setFloor'; amount: number }
+  | { type: 'setRent'; lot: string; rent: Rent }
+  | { type: 'repair' | 'buyFromRival' | 'leanOnRival'; lot: string };
 
 export type SupplyMove =
   | { type: 'signDeal'; good: GoodId; size: number }
@@ -64,7 +70,10 @@ export type Answer =
   | { type: 'arrest'; choice: ArrestChoice }
   | { type: 'theft'; choice: TheftChoice }
   | { type: 'supplyDue'; choice: DueChoice }
-  | { type: 'fundraiser'; yes: boolean }
+  | { type: 'fundraiser' | 'rivalOffer'; yes: boolean }
+  | { type: 'audit'; choice: AuditChoice }
+  | { type: 'fireDamage'; choice: FireChoice }
+  | { type: 'strike'; choice: StrikeChoice }
   | { type: 'continue' };
 
 /** Everything a player can do. Moves are plain data, so a run can be recorded and replayed. */
@@ -81,8 +90,13 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
     case 'caught': return move.type === 'caught' && answerCaught(s, waiting, move.choice);
     case 'arrest': return move.type === 'arrest' && answerArrest(s, waiting, move.choice);
     case 'theft': return move.type === 'theft' && answerTheft(s, waiting, move.choice);
+    case 'audit': return move.type === 'audit' && answerAudit(s, waiting, move.choice);
+    case 'fire': return move.type === 'fireDamage' && answerFire(s, waiting, move.choice);
+    case 'strike': return move.type === 'strike' && answerStrike(s, waiting, move.choice);
+    case 'rivalOffer': return move.type === 'rivalOffer' && answerRivalOffer(s, waiting, move.yes);
     case 'fundraiser': return move.type === 'fundraiser' && answerFundraiser(s, waiting, move.yes);
     case 'supplyDue': return move.type === 'supplyDue' && answerDue(s, waiting, move.choice);
+    case 'doyle':
     case 'stage':
       if (move.type !== 'continue') return false;
       s.pending.shift();
@@ -131,6 +145,10 @@ function manageEstate(s: GameState, move: Move): boolean {
     case 'sellLot': return sellLot(s, move.lot);
     case 'setPush': return setPush(s, move.lot, move.push);
     case 'setFloor': return setFloor(s, move.amount);
+    case 'setRent': return setRent(s, move.lot, move.rent);
+    case 'repair': return repair(s, move.lot);
+    case 'buyFromRival': return buyFromRival(s, move.lot);
+    case 'leanOnRival': return leanOnRival(s, move.lot);
     default: return false; // an answer with nothing waiting
   }
 }
