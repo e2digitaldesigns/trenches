@@ -5,11 +5,14 @@ import { RULES } from '../../game/config/rules';
 import { supplierOf } from '../../game/config/suppliers';
 import { findRunner } from '../../game/crew/members';
 import { handOffMax } from '../../game/crew/posts';
-import { money } from '../../game/format';
+import { companyById } from '../../game/config/wall';
+import { money, moneyCents } from '../../game/format';
 import { inTrouble, moneyMax, stashMax } from '../../game/homeBase';
 import type { Move } from '../../game/moves';
 import { isEndless, maxBuy, room, sellPrice, stashRoom } from '../../game/selectors';
 import { orderMax, stillDue, unitPrice } from '../../game/suppliers/deal';
+import { stockPrice } from '../../game/wall/stocks';
+import { buyCost, maxSell, maxShares, saleValue } from '../../game/wall/trading';
 import type { GameState } from '../../game/types';
 import type { AmountRequest } from './dialogRequest';
 
@@ -28,6 +31,7 @@ type TradeRequest = Extract<AmountRequest, { type: 'trade' }>;
 type StashRequest = Extract<AmountRequest, { type: 'moveStash' }>;
 type OrderRequest = Extract<AmountRequest, { type: 'order' }>;
 type HandOffRequest = Extract<AmountRequest, { type: 'handOff' }>;
+type StockRequest = Extract<AmountRequest, { type: 'stock' }>;
 type MoneyRequest = Extract<AmountRequest, { type: 'money' }>;
 
 function tradeSpec(s: GameState, { action, good }: TradeRequest): AmountSpec {
@@ -95,10 +99,29 @@ function handOffSpec(s: GameState, { id }: HandOffRequest): AmountSpec {
   };
 }
 
+function stockSpec(s: GameState, { action, stock }: StockRequest): AmountSpec {
+  const { name } = companyById(stock);
+  const { shares, paid } = s.wall.stocks[stock];
+  const price = moneyCents(stockPrice(s, stock));
+  if (action === 'buy') return {
+    title: `Buy ${name}`, verb: 'Buy', max: maxShares(s, stock),
+    line: `${price} a share, and you have ${money(s.bank)} clean. Big orders push the price up as they go.`,
+    total: n => { const cost = buyCost(s, stock, n); return `Total ${money(cost)}, ${moneyCents(cost / Math.max(1, n))} a share`; },
+    move: qty => ({ type: 'buyStock', stock, qty }),
+  };
+  return {
+    title: `Sell ${name}`, verb: 'Sell', max: maxSell(s, stock),
+    line: `${price} a share. You have ${shares.toLocaleString('en-US')}, and paid ${moneyCents(paid)} each. Big orders push the price down as they go.`,
+    total: n => { const value = saleValue(s, stock, n); return `Total ${money(value)}, ${value >= n * paid ? 'up' : 'down'} ${money(Math.abs(Math.round(value - n * paid)))}`; },
+    move: qty => ({ type: 'sellStock', stock, qty }),
+  };
+}
+
 export function amountSpec(s: GameState, request: AmountRequest): AmountSpec {
   switch (request.type) {
     case 'trade': return tradeSpec(s, request);
     case 'money': return moneySpec(s, request);
+    case 'stock': return stockSpec(s, request);
     case 'handOff': return handOffSpec(s, request);
     case 'order': return orderSpec(s, request);
     case 'moveStash': return stashSpec(s, request);

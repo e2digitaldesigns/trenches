@@ -14,12 +14,13 @@ export const ALERTS: readonly { type: AlertType; label: string }[] = [
   { type: 'protected', label: 'Your muscle stops a robbery' },
   { type: 'payback', label: 'How a fight or payback turned out' },
   { type: 'freed', label: 'A runner gets out of jail' },
+  { type: 'stockTip', label: 'You hear a stock tip' },
   { type: 'rivalBought', label: 'Voss buys a building' },
   { type: 'supplierHit', label: 'A supplier comes after you' },
   { type: 'runnerQuit', label: 'A runner quits' },
 ];
 
-const ALL_ON: AlertSettings = { mugged: true, found: true, payback: true, protected: true, freed: true, runnerQuit: true, supplierHit: true, rivalBought: true };
+const ALL_ON: AlertSettings = { mugged: true, found: true, payback: true, protected: true, freed: true, runnerQuit: true, supplierHit: true, rivalBought: true, stockTip: true };
 
 export const loadAlertSettings = (): AlertSettings => ({ ...ALL_ON, ...(read('alerts') as Partial<AlertSettings> | null) });
 export const saveAlertSettings = (settings: AlertSettings) => write('alerts', settings);

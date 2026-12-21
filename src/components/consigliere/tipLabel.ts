@@ -1,6 +1,7 @@
 import { shortMoney } from '../../game/format';
 import type { Move } from '../../game/moves';
 import { sellPrice } from '../../game/selectors';
+import { buyCost } from '../../game/wall/trading';
 import type { GameState } from '../../game/types';
 
 /** Says what the button will do, with the price when there is one. */
@@ -12,6 +13,7 @@ export function tipLabel(s: GameState, move: Move): string {
     case 'checkBooks': return 'Check the books, takes a day';
     case 'assign': return 'Send them';
     case 'order': return `Order ${move.qty}`;
+    case 'buyStock': return `Buy ${move.qty.toLocaleString('en-US')} for ${shortMoney(buyCost(s, move.stock, move.qty))}`;
     case 'guard': return 'Assign them';
     case 'buyLot': return 'Buy it';
     default: return 'Do it';

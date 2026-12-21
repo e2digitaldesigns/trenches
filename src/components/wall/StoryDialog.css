@@ -1,0 +1,8 @@
+.story-pick{display:grid;gap:4px;margin-top:12px;font-size:14px;color:var(--soft)}
+.story-pick select{height:46px;padding:0 12px;border:2px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px;font-weight:600}
+.story-kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.story-kinds [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.front-page{margin:-22px -22px 16px;padding:18px 22px 16px;background:var(--ink);color:var(--bg);text-align:center}
+.front-page .masthead{margin:0;padding-bottom:6px;border-bottom:3px double var(--bg);font:700 24px/1.1 Georgia,"Times New Roman",serif}
+.front-page .dateline{margin:0;padding:4px 0;border-bottom:1px solid var(--bg);font-size:12px}
+.front-page .headline{margin:12px 0 0;font:700 26px/1.12 Georgia,"Times New Roman",serif;text-wrap:balance}

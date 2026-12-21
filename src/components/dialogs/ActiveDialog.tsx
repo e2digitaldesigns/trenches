@@ -8,6 +8,7 @@ import { LawyerDialog } from '../crew/LawyerDialog';
 import { RunnerDialog } from '../crew/RunnerDialog';
 import { LotDialog } from '../office/LotDialog';
 import { SupplierDialog } from '../suppliers/SupplierDialog';
+import { StoryDialog } from '../wall/StoryDialog';
 import { AlertsDialog } from './AlertsDialog';
 import { AmountDialog } from './AmountDialog';
 import { BestRunsDialog } from './BestRunsDialog';
@@ -42,6 +43,8 @@ export function ActiveDialog({ request, onOpen, onClose }: Props) {
 
   switch (request?.type) {
     case 'handOff': return <AmountDialog request={request} onClose={() => onOpen({ type: 'runner', id: request.id })} />;
+    case 'story': return <StoryDialog onClose={onClose} />;
+    case 'stock':
     case 'trade':
     case 'order':
     case 'money': return <AmountDialog request={request} onClose={onClose} />;

@@ -4,7 +4,10 @@ export type GoodId = 'coke' | 'heroin' | 'acid' | 'weed' | 'speed' | 'ludes';
 export type PlaceId = 'bronx' | 'harlem' | 'park' | 'midtown' | 'brooklyn' | 'coney';
 /** Days in a run. 0 is endless. */
 export type GameLength = 30 | 90 | 0;
-export type StageId = 'street' | 'crew' | 'estate';
+export type StageId = 'street' | 'crew' | 'estate' | 'wall';
+export type StockId = 'kestrel' | 'harbor' | 'royal' | 'fizz' | 'vantek' | 'orbit';
+/** A story that tears a company down, or one that flatters it. */
+export type StoryKind = 'smear' | 'puff';
 export type LotType = 'laundromat' | 'nightclub' | 'apartments' | 'builder';
 export type Push = 'low' | 'normal' | 'high';
 export type Rent = 'low' | 'fair' | 'high';
@@ -154,6 +157,14 @@ export interface DoyleVisit {
   type: 'doyle';
 }
 
+/** The SEC has questions about your trades. */
+export interface SecVisit {
+  type: 'sec';
+  fine: number;
+  /** You haven't met him before. */
+  first: boolean;
+}
+
 /** She's going through the books of one building. */
 export interface Audit {
   type: 'audit';
@@ -205,7 +216,7 @@ export interface FundraiserAsk {
   price: number;
 }
 
-export type Pending = DoyleVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
+export type Pending = DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
 
 /** What you agreed to buy straight from the source. */
 export interface SupplyDeal {
@@ -275,7 +286,8 @@ export type Notice =
   | { type: 'runnerQuit'; name: string; taken: string }
   /** An older save moved to paying the crew a percentage. */
   | { type: 'newCrewRules' }
-  | { type: 'rivalBought'; lot: string };
+  | { type: 'rivalBought'; lot: string }
+  | { type: 'stockTip'; stock: StockId };
 
 /** What the player has done so far. Later stages look back at this. */
 export interface PlayerRecord {
@@ -313,9 +325,57 @@ export interface MarketEvent {
 /** One kind of money made or spent. */
 export type LedgerLine =
   | 'sales' | 'crew' | 'commission' | 'route' | 'dealers' | 'rent' | 'loot'
-  | 'wages' | 'lieutenant' | 'consigliere' | 'muscle' | 'interest' | 'stolen' | 'law' | 'suppliers' | 'cleaning' | 'taxes' | 'buildings' | 'gear' | 'health' | 'donations';
+  | 'wages' | 'lieutenant' | 'consigliere' | 'muscle' | 'interest' | 'stolen' | 'law' | 'suppliers' | 'cleaning' | 'taxes' | 'stocks' | 'media' | 'fines' | 'buildings' | 'gear' | 'health' | 'donations';
 /** Money made is above zero, and money spent is below. */
 export type Ledger = Partial<Record<LedgerLine, number>>;
+
+export interface Stock {
+  /** What the company is really worth. */
+  fair: number;
+  /** Day-to-day noise and your own trading, both as powers of e. */
+  wobble: number;
+  push: number;
+  shares: number;
+  /** Average price you paid. */
+  paid: number;
+  /** Closing prices, newest first. */
+  history: number[];
+}
+
+/** Something your paper printed that isn't true. */
+export interface Story {
+  stock: StockId;
+  kind: StoryKind;
+  effect: number;
+  rivalEffect: number;
+  /** Day it falls apart by itself. */
+  ends: number;
+}
+
+/** A true secret that nobody else knows yet. */
+export interface StockTip {
+  stock: StockId;
+  change: number;
+  text: string;
+  /** Day everyone finds out. */
+  breaks: number;
+}
+
+export interface WallStreet {
+  stocks: Record<StockId, Stock>;
+  /** True news worth showing, newest first. */
+  news: { stock: StockId; text: string; up: boolean; until: number }[];
+  story: Story | null;
+  tip: StockTip | null;
+  /** Your trades over the last few days. */
+  trades: { stock: StockId; value: number; day: number }[];
+  /** How far people trust your newspaper, from 0 to 100, and when it can print again. */
+  paper: { trust: number; nextStory: number } | null;
+  sec: { heat: number; met: boolean; nextVisit: number };
+  frozenUntil: number;
+  /** Someone else runs the buildings. */
+  managers: boolean;
+}
 
 /** Your top adviser. */
 export interface Consigliere {
@@ -398,6 +458,7 @@ export interface GameState {
   lieutenant: number | null;
   nextRunnerId: number;
   properties: Property[];
+  wall: WallStreet;
   /** How interested the tax people are, from 0 to 100. */
   irs: { heat: number; met: boolean; nextVisit: number };
   /** Buildings the other developer owns, and when you can lean on him again. */

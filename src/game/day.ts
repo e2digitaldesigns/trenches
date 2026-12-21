@@ -14,6 +14,8 @@ import { endPerks } from './perks';
 import { fadeRespect } from './respect';
 import { supplyDay } from './suppliers/supplyDay';
 import { streetEvents } from './streetEvents';
+import { managersDay } from './wall/managers';
+import { wallDay } from './wall/wallDay';
 import type { GameState } from './types';
 
 interface DayPlan {
@@ -41,10 +43,12 @@ export function passDay(s: GameState, { news, idleRunner, inOffice = false }: Da
   workDay(s, idleRunner);
   supplyDay(s);
   if (s.over) return;
+  managersDay(s);
   estateDay(s, inOffice);
   payConsigliere(s);
   closeBooks(s);
   estateTrouble(s);
+  wallDay(s);
   if (inOffice) meetGoons(s);
   else streetEvents(s);
   advise(s, inOffice);

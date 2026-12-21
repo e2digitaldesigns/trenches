@@ -13,7 +13,7 @@ export function TipRow({ tip: { text, move }, index }: Props) {
   const take = { type: 'takeTip', index } as const;
   const possible = applyMove(state, take) !== null;
   // Advice about today's prices is old news once you've already bought or sold.
-  if (!possible && (move?.type === 'buy' || move?.type === 'sell')) return null;
+  if (!possible && (move?.type === 'buy' || move?.type === 'sell' || move?.type === 'buyStock')) return null;
   return (
     <li>
       <span>{text}</span>

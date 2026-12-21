@@ -4,11 +4,13 @@ import { rollFaces } from './crew/workDay';
 import { openEstate } from './estate/open';
 import { say } from './log';
 import { isEndless, worth } from './selectors';
+import { openWall } from './wall/stocks';
 import type { GameState, StageId } from './types';
 
 const OPENING: Partial<Record<StageId, (s: GameState) => void>> = {
   crew: rollFaces,
   estate: openEstate,
+  wall: openWall,
 };
 
 /** Opens the next stage once it's built and you've earned it. Only endless games have stages. */
@@ -19,7 +21,7 @@ export function checkStage(s: GameState, stages = STAGES) {
     s.notices.push({ type: 'bankTip' });
   }
   const next = stages[stages.findIndex(stage => stage.id === s.stage) + 1];
-  if (!next?.built || worth(s) < next.opensAt || (next.needsLieutenant && s.lieutenant === null)) return;
+  if (!next?.built || worth(s) < next.opensAt || s.record.cleaned < (next.cleaned ?? 0) || (next.needsLieutenant && s.lieutenant === null)) return;
   s.stage = next.id;
   OPENING[next.id]?.(s);
   s.pending.push({ type: 'stage', stage: next.id });

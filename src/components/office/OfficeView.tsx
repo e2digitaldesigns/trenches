@@ -1,3 +1,4 @@
+import type { View } from '../../state/view';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import { ConsiglierePanel } from '../consigliere/ConsiglierePanel';
 import { CrewPanel } from '../crew/CrewPanel';
@@ -13,15 +14,15 @@ import './OfficeView.css';
 
 interface Props {
   onOpen: OpenDialog;
-  onLeave: () => void;
+  onGo: (view: View) => void;
 }
 
-export function OfficeView({ onOpen, onLeave }: Props) {
+export function OfficeView({ onOpen, onGo }: Props) {
   return (
     <main className="office">
       <CityMap onOpen={onOpen} />
       <aside>
-        <DayPanel onLeave={onLeave} onOpen={onOpen} />
+        <DayPanel here="office" onGo={onGo} onOpen={onOpen} />
         <PerksPanel />
         <HomeBasePanel title="Bank and stash" onOpen={onOpen} />
         <MarketNewsPanel />

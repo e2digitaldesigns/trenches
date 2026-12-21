@@ -2,6 +2,7 @@ import type { GameState, Tip } from '../types';
 import { aboutBooks, aboutGuards, aboutRunners, aboutStock } from './crewTopics';
 import { aboutBank, aboutDebt, aboutSuppliers } from './moneyTopics';
 import { aboutBuildings, aboutPushing, aboutTaxes } from './estateTopics';
+import { aboutSec, aboutStocks } from './wallTopics';
 import { aboutBuying, aboutSelling } from './streetTopics';
 
 /** A good answer and a bad one to the same question. They read alike on purpose. */
@@ -23,6 +24,8 @@ export const TOPICS: readonly Topic[] = [
   { id: 'debt', think: aboutDebt },
   { id: 'books', think: aboutBooks },
   { id: 'taxes', think: aboutTaxes },
+  { id: 'sec', think: aboutSec },
+  { id: 'stocks', think: aboutStocks },
   { id: 'selling', streetOnly: true, think: aboutSelling },
   { id: 'stock', think: aboutStock },
   { id: 'runners', think: aboutRunners },

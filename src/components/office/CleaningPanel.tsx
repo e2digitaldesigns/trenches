@@ -3,6 +3,7 @@ import { IRS } from '../../game/config/trouble';
 import { lotOutput } from '../../game/estate/estateDay';
 import { irsMood } from '../../game/estate/irs';
 import { shortMoney } from '../../game/format';
+import { onWall } from '../../game/wall/stocks';
 import { useGame } from '../../state/useGame';
 import './CleaningPanel.css';
 
@@ -20,6 +21,12 @@ export function CleaningPanel() {
       <h2>Cleaning</h2>
       <p>{s.properties.length ? `Your places can take in ${shortMoney(capacity)} of dirty money a day.` : 'You need a business to clean money. Your first laundromat can be paid for in cash.'}</p>
       {s.irs.met && <p>{IRS.agent} is {{ Quiet: 'leaving you alone', Curious: 'keeping an eye on you', Digging: 'going through your records', 'Closing in': 'very close to something' }[irsMood(s.irs.heat)]}.</p>}
+      {onWall(s) && (
+        <label className="managers">
+          <input type="checkbox" checked={s.wall.managers} onChange={() => play({ type: 'toggleManagers' })} />
+          Let managers run my buildings. They push as hard as the IRS allows and fix what burns.
+        </label>
+      )}
       <label>Always keep this much dirty cash
         <input inputMode="numeric" autoComplete="off" value={text} onChange={e => setText(e.target.value)} onBlur={save} onKeyDown={e => e.key === 'Enter' && save()} />
       </label>
