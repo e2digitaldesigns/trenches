@@ -7,7 +7,7 @@ import { resaleValue } from '../selectors';
 import type { GameState, LotType, Push } from '../types';
 
 /** True once you run things from an office. */
-export const isBoss = (s: GameState) => s.stage === 'estate';
+export const isBoss = (s: GameState) => s.stage === 'estate' || s.stage === 'wall';
 
 export const ownedLot = (s: GameState, id: string) => s.properties.find(p => p.lot === id);
 export const owns = (s: GameState, type: LotType) => s.properties.filter(p => lotById(p.lot)?.type === type).length;

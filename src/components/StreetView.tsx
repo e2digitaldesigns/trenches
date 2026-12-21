@@ -1,4 +1,6 @@
 import { isBoss } from '../game/estate/properties';
+import type { View } from '../state/view';
+import { PlaceButtons } from './common/PlaceButtons';
 import { useGame } from '../state/useGame';
 import { ConsiglierePanel } from './consigliere/ConsiglierePanel';
 import { CrewPanel } from './crew/CrewPanel';
@@ -12,16 +14,16 @@ import { SuppliersPanel } from './suppliers/SuppliersPanel';
 
 interface Props {
   onOpen: OpenDialog;
-  onOffice: () => void;
+  onGo: (view: View) => void;
 }
 
-export function StreetView({ onOpen, onOffice }: Props) {
+export function StreetView({ onOpen, onGo }: Props) {
   const { state } = useGame();
   return (
     <main>
       <MarketPanel onOpen={onOpen} />
       <aside>
-        {isBoss(state) && <button className="hot" onClick={onOffice}>Back to the office</button>}
+        {isBoss(state) && <PlaceButtons here="street" onGo={onGo} />}
         <PerksPanel />
         <TravelPanel onOpen={onOpen} />
         <BasePanel onOpen={onOpen} />

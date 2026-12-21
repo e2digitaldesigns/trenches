@@ -3,16 +3,25 @@ import { irsMood } from '../../game/estate/irs';
 import { isBoss } from '../../game/estate/properties';
 import { money, shortMoney } from '../../game/format';
 import { isEndless, room } from '../../game/selectors';
+import { secMood } from '../../game/wall/sec';
+import { onWall, stocksValue } from '../../game/wall/stocks';
 import { useGame } from '../../state/useGame';
+import type { View } from '../../state/view';
 import { Rating } from '../common/Rating';
 import { WantedStars } from '../common/WantedStars';
 import { debtNote } from './debtNote';
 import { Stat } from './Stat';
 import './StatsBar.css';
 
-export function StatsBar() {
+interface Props {
+  place: View;
+}
+
+export function StatsBar({ place }: Props) {
   const { state: s } = useGame();
   const boss = isBoss(s);
+  // Your coat and your health only matter out on the street, so Wall Street gets their spots indoors.
+  const trading = onWall(s) && place !== 'street';
   const used = s.space - room(s);
   const gunNote = s.guns ? `${s.guns} gun${s.guns > 1 ? 's use' : ' uses'} ${s.guns * RULES.gunSpace}` : '';
   return (
@@ -20,10 +29,12 @@ export function StatsBar() {
       <Stat label="Day" value={isEndless(s) ? s.day : `${s.day} of ${s.days}`} />
       <Stat label={boss ? 'Dirty cash' : 'Cash'} value={shortMoney(s.cash)} title={money(s.cash)} />
       <Stat label={boss ? 'Clean money' : 'Bank'} value={shortMoney(s.bank)} title={money(s.bank)} />
+      {trading && <Stat label="Stocks" value={shortMoney(stocksValue(s))} title={money(stocksValue(s))} />}
       <Stat label="Debt" value={shortMoney(s.debt)} title={money(s.debt)} note={debtNote(s)} className="debt" />
-      <Stat label="Coat" value={`${used} of ${s.space}`} bar={(used / s.space) * 100} note={gunNote} />
-      <Stat label="Health" value={s.health} bar={s.health} />
+      {!trading && <Stat label="Coat" value={`${used} of ${s.space}`} bar={(used / s.space) * 100} note={gunNote} />}
+      {!trading && <Stat label="Health" value={s.health} bar={s.health} />}
       {boss && <Stat label="IRS" value={irsMood(s.irs.heat)} bar={s.irs.heat} title={`${Math.round(s.irs.heat)} of 100`} />}
+      {trading && <Stat label="SEC" value={secMood(s.wall.sec.heat)} bar={s.wall.sec.heat} title={`${Math.round(s.wall.sec.heat)} of 100`} />}
       {isEndless(s) && <div className="respect"><span>Respect</span><Rating value={s.respect} /></div>}
       <div className="wanted"><span>Wanted</span><WantedStars count={s.stars} /></div>
     </section>

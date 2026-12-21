@@ -10,3 +10,6 @@ export const listNames = (names: string[]) => (names.length < 2 ? names.join('')
 
 /** 0.125 as "12.5%". */
 export const percent = (share: number) => `${Math.round(share * 1000) / 10}%`;
+
+/** $84.25, for share prices. */
+export const moneyCents = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

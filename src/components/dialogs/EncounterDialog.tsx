@@ -6,6 +6,7 @@ import { DoyleDialog } from '../office/DoyleDialog';
 import { FireDialog } from '../office/FireDialog';
 import { RivalOfferDialog } from '../office/RivalOfferDialog';
 import { StrikeDialog } from '../office/StrikeDialog';
+import { SecDialog } from '../wall/SecDialog';
 import { DueDialog } from '../suppliers/DueDialog';
 import { CaughtDialog } from './CaughtDialog';
 import { CopsDialog } from './CopsDialog';
@@ -31,6 +32,7 @@ export function EncounterDialog({ encounter }: Props) {
     case 'arrest': return <ArrestDialog arrest={encounter} />;
     case 'theft': return <TheftDialog theft={encounter} />;
     case 'doyle': return <DoyleDialog />;
+    case 'sec': return <SecDialog visit={encounter} />;
     case 'audit': return <AuditDialog audit={encounter} />;
     case 'fire': return <FireDialog fire={encounter} />;
     case 'strike': return <StrikeDialog strike={encounter} />;

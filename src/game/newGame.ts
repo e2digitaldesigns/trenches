@@ -6,6 +6,7 @@ import { RULES } from './config/rules';
 import { money } from './format';
 import { say } from './log';
 import { rollPrices } from './market';
+import { newStocks } from './wall/stocks';
 import type { Bag, DayReport, GameLength, GameState } from './types';
 
 export const emptyBag = (): Bag => ({ coke: 0, heroin: 0, acid: 0, weed: 0, speed: 0, ludes: 0 });
@@ -21,6 +22,7 @@ export function newGame(days: GameLength, seed: number): GameState {
     prices: {}, flags: {}, market: { events: [], glut: emptyBag() }, log: [], pending: [], notices: [], over: null,
     record: { copFights: 0, copsDown: 0, goonFights: 0, beatings: 0, bribesPaid: 0, donated: 0, borrowed: 0, bailed: 0, abandoned: 0, examples: 0, paybacks: 0, dirtyFavors: 0, cleaned: 0, lotsBought: 0, audits: 0, sold: emptyBag() },
     crew: [], candidates: [], muscle: [], muscleCandidates: [], lawyer: null, lawyerCandidate: null, drivers: [], driverCandidates: [], scaredUntil: 0, consigliere: null, consigliereCandidate: null, tips: [], books: { today: {}, days: [] }, crewRoom: CREW.startRoom, lieutenant: null, nextRunnerId: 1,
+    wall: { stocks: newStocks(), news: [], story: null, tip: null, trades: [], paper: null, sec: { heat: 0, met: false, nextVisit: 0 }, frozenUntil: 0, managers: false },
     properties: [], irs: { heat: 0, met: false, nextVisit: 0 }, rival: { lots: [], leanAgain: 0 }, goodwill: { bronx: 0, harlem: 0, park: 0, midtown: 0, brooklyn: 0, coney: 0 }, cashFloor: ESTATE.startFloor, tipped: false, report: emptyReport(), supplies: {}, perks: {}, nextAsk: 0,
     rng: seed | 0,
   };

@@ -1,10 +1,11 @@
 import type { MoneyMove } from '../../game/homeBase';
-import type { GoodId } from '../../game/types';
+import type { GoodId, StockId } from '../../game/types';
 
 export type AmountRequest =
   | { type: 'trade'; action: 'buy' | 'sell' | 'drop'; good: GoodId }
   | { type: 'money'; kind: MoneyMove }
   | { type: 'order'; good: GoodId }
+  | { type: 'stock'; action: 'buy' | 'sell'; stock: StockId }
   | { type: 'handOff'; id: number }
   | { type: 'moveStash'; dir: 'in' | 'out'; good: GoodId };
 
@@ -14,6 +15,6 @@ export type DialogRequest =
   | { type: 'runner' | 'guard' | 'driver'; id: number }
   | { type: 'lot'; id: string }
   | { type: 'supplier'; good: GoodId }
-  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'hire' | 'lawyer' | 'alerts' | 'books' };
+  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'hire' | 'lawyer' | 'alerts' | 'books' | 'story' };
 
 export type OpenDialog = (request: DialogRequest) => void;

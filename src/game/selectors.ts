@@ -5,6 +5,7 @@ import { placeById } from './config/places';
 import { RULES } from './config/rules';
 import { FIRE } from './config/trouble';
 import { hasPerk } from './perks';
+import { stocksValue } from './wall/stocks';
 import type { GameState, GoodId, Property } from './types';
 
 export const place = (s: GameState) => placeById(s.at);
@@ -20,7 +21,7 @@ export const productCost = (s: GameState) => Math.round(crewStock(s) + (Object.k
 export const resaleValue = (p: Property) => Math.round(p.paid * (p.burned ? FIRE.ruin : ESTATE.resale));
 /** What you'd get for all your buildings. */
 export const estateValue = (s: GameState) => s.properties.reduce((sum, p) => sum + resaleValue(p), 0);
-export const worth = (s: GameState) => s.cash + s.bank + (isEndless(s) ? productCost(s) : 0) + estateValue(s) - s.debt;
+export const worth = (s: GameState) => s.cash + s.bank + (isEndless(s) ? productCost(s) : 0) + estateValue(s) + stocksValue(s) - s.debt;
 export const isEndless = (s: GameState) => s.days === 0;
 export const isLastDay = (s: GameState) => !isEndless(s) && s.day >= s.days;
 export const rank = (s: GameState) => MODES[s.days].ranks.find(r => worth(s) >= r.from)!.name;

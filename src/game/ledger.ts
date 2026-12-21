@@ -11,6 +11,8 @@ export const LEDGER_LINES: readonly { id: LedgerLine; label: string }[] = [
   { id: 'route', label: 'Your old route' },
   { id: 'dealers', label: 'Other dealers, minus what the product cost' },
   { id: 'rent', label: 'Rent' },
+  { id: 'stocks', label: 'Stocks' },
+  { id: 'media', label: 'The newspaper' },
   { id: 'loot', label: 'Cash off the cops' },
   { id: 'commission', label: "The crew's percentage" },
   { id: 'wages', label: 'Wages for muscle, drivers and lawyers' },
@@ -23,6 +25,7 @@ export const LEDGER_LINES: readonly { id: LedgerLine; label: string }[] = [
   { id: 'suppliers', label: 'Supplier fees' },
   { id: 'cleaning', label: 'Cost of cleaning money' },
   { id: 'taxes', label: 'Taxes and audits' },
+  { id: 'fines', label: 'SEC fines' },
   { id: 'buildings', label: 'Buildings and repairs' },
   { id: 'gear', label: 'Coats, guns, stash space and safe houses' },
   { id: 'health', label: 'Hospital and doctors' },
@@ -30,7 +33,7 @@ export const LEDGER_LINES: readonly { id: LedgerLine; label: string }[] = [
 ];
 
 /** What counts as bringing money in, for anyone paid a share of it. */
-const EARNINGS: readonly LedgerLine[] = ['sales', 'crew', 'commission', 'route', 'dealers', 'rent'];
+const EARNINGS: readonly LedgerLine[] = ['sales', 'crew', 'commission', 'route', 'dealers', 'rent', 'stocks'];
 
 /** Writes down money made (above zero) or spent (below zero). Moving your own money around doesn't count. */
 export function book(s: GameState, line: LedgerLine, amount: number) {

@@ -1,3 +1,4 @@
+import { companyById } from '../../game/config/wall';
 import { RIVAL } from '../../game/config/trouble';
 import { ESTATE, lotById } from '../../game/config/estate';
 import { goodById } from '../../game/config/goods';
@@ -33,6 +34,15 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
       title: 'The crew works differently now', button: 'Got it',
       line: `Runners sell your product now, and keep a percentage. The money they were holding is back in your cash. Put product in your stash, then hire a driver to bring it to them. There are two looking for work under Hire.`,
     };
+    case 'stockTip': {
+      const { tip, paper } = s.wall;
+      return {
+        title: 'Somebody talked', button: 'Good to know',
+        line: tip
+          ? `A regular at one of your clubs had one too many. "${tip.text}" Nobody else will know until day ${tip.breaks}. Trade on it, and the SEC may wonder how you knew.${paper ? ' Or print it first, and people will trust your paper more.' : ''}`
+          : `Somebody said too much about ${companyById(notice.stock).name}, but it's already out.`,
+      };
+    }
     case 'rivalBought': {
       const lot = lotById(notice.lot);
       return {

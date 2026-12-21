@@ -1,0 +1,3 @@
+.places{display:flex;gap:8px;margin-top:10px}
+.places button{flex:1}
+aside>.places{margin-top:0}

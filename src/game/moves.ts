@@ -27,7 +27,12 @@ import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
-import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push, Rent } from './types';
+import { toggleManagers } from './wall/managers';
+import { buyPaper, printCorrection, printTip, runStory } from './wall/paper';
+import { answerSec, type SecChoice } from './wall/sec';
+import { onWall } from './wall/stocks';
+import { buyStock, sellStock } from './wall/trading';
+import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push, Rent, StockId, StoryKind } from './types';
 
 export type FreeMove =
   | { type: 'travel'; to: PlaceId }
@@ -59,6 +64,11 @@ export type SupplyMove =
   | { type: 'order'; good: GoodId; qty: number }
   | { type: 'toggleDealers' | 'buyOut'; good: GoodId };
 
+export type WallMove =
+  | { type: 'buyStock' | 'sellStock'; stock: StockId; qty: number }
+  | { type: 'runStory'; stock: StockId; kind: StoryKind }
+  | { type: 'buyPaper' | 'printCorrection' | 'printTip' | 'toggleManagers' };
+
 /** Answers to whatever is waiting on the player. */
 export type Answer =
   | { type: 'offer'; yes: boolean }
@@ -72,12 +82,13 @@ export type Answer =
   | { type: 'supplyDue'; choice: DueChoice }
   | { type: 'fundraiser' | 'rivalOffer'; yes: boolean }
   | { type: 'audit'; choice: AuditChoice }
+  | { type: 'sec'; choice: SecChoice }
   | { type: 'fireDamage'; choice: FireChoice }
   | { type: 'strike'; choice: StrikeChoice }
   | { type: 'continue' };
 
 /** Everything a player can do. Moves are plain data, so a run can be recorded and replayed. */
-export type Move = FreeMove | CrewMove | EstateMove | SupplyMove | Answer;
+export type Move = FreeMove | CrewMove | EstateMove | SupplyMove | WallMove | Answer;
 
 function answer(s: GameState, waiting: Pending, move: Move): boolean {
   switch (waiting.type) {
@@ -90,6 +101,7 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
     case 'caught': return move.type === 'caught' && answerCaught(s, waiting, move.choice);
     case 'arrest': return move.type === 'arrest' && answerArrest(s, waiting, move.choice);
     case 'theft': return move.type === 'theft' && answerTheft(s, waiting, move.choice);
+    case 'sec': return move.type === 'sec' && answerSec(s, waiting, move.choice);
     case 'audit': return move.type === 'audit' && answerAudit(s, waiting, move.choice);
     case 'fire': return move.type === 'fireDamage' && answerFire(s, waiting, move.choice);
     case 'strike': return move.type === 'strike' && answerStrike(s, waiting, move.choice);
@@ -149,6 +161,20 @@ function manageEstate(s: GameState, move: Move): boolean {
     case 'repair': return repair(s, move.lot);
     case 'buyFromRival': return buyFromRival(s, move.lot);
     case 'leanOnRival': return leanOnRival(s, move.lot);
+    default: return manageWall(s, move);
+  }
+}
+
+function manageWall(s: GameState, move: Move): boolean {
+  if (!onWall(s)) return false;
+  switch (move.type) {
+    case 'buyStock': return buyStock(s, move.stock, move.qty);
+    case 'sellStock': return sellStock(s, move.stock, move.qty);
+    case 'buyPaper': return buyPaper(s);
+    case 'runStory': return runStory(s, move.stock, move.kind);
+    case 'printCorrection': return printCorrection(s);
+    case 'printTip': return printTip(s);
+    case 'toggleManagers': return toggleManagers(s);
     default: return false; // an answer with nothing waiting
   }
 }
