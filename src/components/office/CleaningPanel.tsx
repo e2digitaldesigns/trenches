@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { IRS } from '../../game/config/trouble';
 import { lotOutput } from '../../game/estate/estateDay';
+import { irsMood } from '../../game/estate/irs';
 import { shortMoney } from '../../game/format';
 import { useGame } from '../../state/useGame';
 import './CleaningPanel.css';
@@ -17,10 +19,11 @@ export function CleaningPanel() {
     <section className="cleaning" aria-label="Cleaning">
       <h2>Cleaning</h2>
       <p>{s.properties.length ? `Your places can take in ${shortMoney(capacity)} of dirty money a day.` : 'You need a business to clean money. Your first laundromat can be paid for in cash.'}</p>
+      {s.irs.met && <p>{IRS.agent} is {{ Quiet: 'leaving you alone', Curious: 'keeping an eye on you', Digging: 'going through your records', 'Closing in': 'very close to something' }[irsMood(s.irs.heat)]}.</p>}
       <label>Always keep this much dirty cash
         <input inputMode="numeric" autoComplete="off" value={text} onChange={e => setText(e.target.value)} onBlur={save} onKeyDown={e => e.key === 'Enter' && save()} />
       </label>
-      <p className="hint">Wages, bail, bribes and product are paid in dirty cash, so don't clean it all. You've made {shortMoney(s.record.cleaned)} clean so far.</p>
+      <p className="hint">Wages, bail, bribes and product are paid in dirty cash, so don't clean it all. Pushing a business hard gets the IRS interested, and pushing easy cools them off. You've made {shortMoney(s.record.cleaned)} clean so far.</p>
     </section>
   );
 }

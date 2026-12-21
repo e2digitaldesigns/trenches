@@ -1,4 +1,5 @@
-import { ESTATE } from '../../game/config/estate';
+import { RIVAL } from '../../game/config/trouble';
+import { ESTATE, lotById } from '../../game/config/estate';
 import { goodById } from '../../game/config/goods';
 import { supplierOf } from '../../game/config/suppliers';
 import { money } from '../../game/format';
@@ -32,6 +33,13 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
       title: 'The crew works differently now', button: 'Got it',
       line: `Runners sell your product now, and keep a percentage. The money they were holding is back in your cash. Put product in your stash, then hire a driver to bring it to them. There are two looking for work under Hire.`,
     };
+    case 'rivalBought': {
+      const lot = lotById(notice.lot);
+      return {
+        title: `${RIVAL.short} bought ${lot?.name}`, button: 'Got it',
+        line: `${RIVAL.name} is a developer who likes the same blocks you do. You can buy ${lot?.name} from him for more than it's worth, or send your muscle to lean on him. Pick it on the map.`,
+      };
+    }
     case 'booksClean': return {
       title: `${notice.name}'s books are clean`, button: 'Got it',
       line: `You went over every page and nothing is missing, so any short days were just slow ones. It took the whole day, and ${notice.name} didn't like being checked. A bigger percentage would smooth things over.`,

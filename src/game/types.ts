@@ -7,6 +7,7 @@ export type GameLength = 30 | 90 | 0;
 export type StageId = 'street' | 'crew' | 'estate';
 export type LotType = 'laundromat' | 'nightclub' | 'apartments' | 'builder';
 export type Push = 'low' | 'normal' | 'high';
+export type Rent = 'low' | 'fair' | 'high';
 export type Tone = '' | 'good' | 'bad';
 export type Bag = Record<GoodId, number>;
 
@@ -148,6 +149,39 @@ export interface Robbery {
   cost?: number;
 }
 
+/** The tax agent introduces herself. */
+export interface DoyleVisit {
+  type: 'doyle';
+}
+
+/** She's going through the books of one building. */
+export interface Audit {
+  type: 'audit';
+  lot: string;
+  owed: number;
+  /** Set once you've tried to bribe her. */
+  note: string;
+}
+
+export interface Fire {
+  type: 'fire';
+  lot: string;
+  cause: string;
+}
+
+/** Tenants stopped paying rent. */
+export interface Strike {
+  type: 'strike';
+  lot: string;
+}
+
+/** The other developer wants one of your buildings. */
+export interface RivalOffer {
+  type: 'rivalOffer';
+  lot: string;
+  price: number;
+}
+
 /** You got your things back, and you have the thief. */
 export interface Caught {
   type: 'caught';
@@ -171,7 +205,7 @@ export interface FundraiserAsk {
   price: number;
 }
 
-export type Pending = FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
+export type Pending = DoyleVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
 
 /** What you agreed to buy straight from the source. */
 export interface SupplyDeal {
@@ -202,6 +236,16 @@ export interface Property {
   lot: string;
   paid: number;
   push: Push;
+  /** What tenants pay. Apartment buildings only. */
+  rent: Rent;
+  /** How the tenants feel, from 0 to 100. */
+  mood: number;
+  /** Nobody pays rent through this day. */
+  strikeUntil: number;
+  /** Being repaired through this day. */
+  closedUntil: number;
+  /** Burned down, and not fixed yet. */
+  burned: boolean;
 }
 
 /** Where the money came from and went during the last day. */
@@ -230,7 +274,8 @@ export type Notice =
   | { type: 'payback'; won: boolean; line: string }
   | { type: 'runnerQuit'; name: string; taken: string }
   /** An older save moved to paying the crew a percentage. */
-  | { type: 'newCrewRules' };
+  | { type: 'newCrewRules' }
+  | { type: 'rivalBought'; lot: string };
 
 /** What the player has done so far. Later stages look back at this. */
 export interface PlayerRecord {
@@ -250,6 +295,7 @@ export interface PlayerRecord {
   /** Clean money your businesses have made you. */
   cleaned: number;
   lotsBought: number;
+  audits: number;
   /** Everything you and the crew have sold, by drug. */
   sold: Bag;
 }
@@ -267,7 +313,7 @@ export interface MarketEvent {
 /** One kind of money made or spent. */
 export type LedgerLine =
   | 'sales' | 'crew' | 'commission' | 'route' | 'dealers' | 'rent' | 'loot'
-  | 'wages' | 'lieutenant' | 'consigliere' | 'muscle' | 'interest' | 'stolen' | 'law' | 'suppliers' | 'cleaning' | 'buildings' | 'gear' | 'health' | 'donations';
+  | 'wages' | 'lieutenant' | 'consigliere' | 'muscle' | 'interest' | 'stolen' | 'law' | 'suppliers' | 'cleaning' | 'taxes' | 'buildings' | 'gear' | 'health' | 'donations';
 /** Money made is above zero, and money spent is below. */
 export type Ledger = Partial<Record<LedgerLine, number>>;
 
@@ -352,6 +398,12 @@ export interface GameState {
   lieutenant: number | null;
   nextRunnerId: number;
   properties: Property[];
+  /** How interested the tax people are, from 0 to 100. */
+  irs: { heat: number; met: boolean; nextVisit: number };
+  /** Buildings the other developer owns, and when you can lean on him again. */
+  rival: { lots: string[]; leanAgain: number };
+  /** What each neighborhood thinks of you as a landlord, from -100 to 100. */
+  goodwill: Record<PlaceId, number>;
   /** Your businesses never clean you down below this much cash. */
   cashFloor: number;
   /** Whether you've heard to put money in the bank. */

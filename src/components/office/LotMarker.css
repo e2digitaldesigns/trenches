@@ -3,3 +3,5 @@
 .lot.too-much{background:#2a1019;color:var(--soft)}
 .lot.can-buy{border-color:var(--ink);background:#2a1019;color:var(--ink)}
 .lot.yours{background:var(--ink);color:var(--bg)}
+.lot.rivals{background:#2f8f8b;color:#0f2f33}
+.lot.burned{border:2px dashed var(--hot);background:#2a1019;color:var(--hot)}

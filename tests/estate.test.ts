@@ -5,12 +5,13 @@ import { applyMove, type Move } from '../src/game/moves';
 import { newGame } from '../src/game/newGame';
 import { worth } from '../src/game/selectors';
 import { checkStage } from '../src/game/stages';
-import type { GameState, Runner } from '../src/game/types';
+import type { GameState, Property, Runner } from '../src/game/types';
 
 const boss: Runner = { id: 1, name: 'Izzy', skill: 3, heat: 1, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 };
 const game = (more: Partial<GameState> = {}): GameState => ({
   ...newGame(0, 5), stage: 'estate', day: 40, cash: 1e6, bank: 0, debt: 0, crew: [boss], lieutenant: 1, cashFloor: 0, ...more,
 });
+const building = (lot: string, more: Partial<Property> = {}): Property => ({ lot, paid: 100000, push: 'normal', rent: 'fair', mood: 60, strikeUntil: 0, closedUntil: 0, burned: false, ...more });
 const play = (s: GameState, ...moves: Move[]) => moves.reduce((state, move) => {
   const next = applyMove(state, move);
   if (!next) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
@@ -56,7 +57,7 @@ describe('dirty and clean money', () => {
   });
 
   test('cleaning adds up, and never goes below the floor', () => {
-    const start = game({ properties: [{ lot: 'brooklyn1', paid: 150000, push: 'high' }], cash: 260000, cashFloor: 250000, crew: [], lieutenant: null });
+    const start = game({ properties: [building('brooklyn1', { paid: 150000, push: 'high' })], cash: 260000, cashFloor: 250000, crew: [], lieutenant: null });
     const s = play(start, { type: 'endDay' });
     expect(s.report).toMatchObject({ rent: 1500, washed: 10000, cleaned: 6500 });
     expect([s.cash, s.bank, s.record.cleaned]).toEqual([250000, 8000, 8000]);
@@ -64,7 +65,7 @@ describe('dirty and clean money', () => {
 
   test('builders make everything else cheaper', () => {
     const price = (more: Partial<GameState>) => 9e6 - play(game({ bank: 9e6, ...more }), { type: 'buyLot', lot: 'brooklyn3' }).bank;
-    expect(price({ properties: [{ lot: 'coney4', paid: 1, push: 'low' }] })).toBe(price({}) * 0.9);
+    expect(price({ properties: [building('coney4', { paid: 1, push: 'low' })] })).toBe(price({}) * 0.9);
   });
 });
 

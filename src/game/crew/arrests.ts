@@ -3,6 +3,7 @@ import { LEGAL } from '../config/legal';
 import { DIRTY_COP } from '../config/people';
 import { supplierOf, usualPrice } from '../config/suppliers';
 import { RULES } from '../config/rules';
+import { calmer } from '../estate/control';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
@@ -16,7 +17,7 @@ import { changeLoyalty, findRunner, lieutenant, removeRunner } from './members';
 /** Chance of getting picked up on any one day. */
 export function arrestChance(s: GameState, r: Runner): number {
   if (!r.post || hasPerk(s, 'noCops')) return 0;
-  return (r.heat * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat;
+  return (r.heat * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat * calmer(s, r.post.place, 'arrests');
 }
 
 const bailFor = (s: GameState, r: Runner) => r.skill * (CREW.bailPerSkill + CREW.bailPerDay * s.day);

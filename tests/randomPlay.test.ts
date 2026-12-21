@@ -15,6 +15,7 @@ const equity = (s: GameState) => s.cash + s.bank - s.debt + crewStock(s) + GOODS
 const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Move => {
   // Now and then, buy something for a runner and take it to them.
   const runner = pick(dice, s.crew);
+  if (runner && chance(dice, 0.03)) return { type: 'promote', id: runner.id };
   if (runner?.post && chance(dice, 0.15)) {
     if (s.at === runner.post.place && s.bag[runner.post.good]) return { type: 'handOff', id: runner.id, qty: 20 };
     return s.bag[runner.post.good] ? { type: 'travel', to: runner.post.place } : { type: 'buy', good: runner.post.good, qty: 10 };
@@ -31,7 +32,9 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
     { type: 'assign', id, place, good }, { type: 'assign', id, place, good }, { type: 'hireDriver', id }, { type: 'hireDriver', id }, { type: 'caught', choice: pick(dice, ['example', 'letOff']) }, ...(chance(dice, 0.1) ? [{ type: 'fireDriver' as const, id }] : []),
     { type: 'signDeal', good, size: between(dice, 0, 2) }, { type: 'order', good, qty: between(dice, 1, 300) }, { type: 'order', good, qty: between(dice, 1, 300) }, { type: 'toggleDealers', good }, { type: 'supplyDue', choice: pick(dice, ['pay', 'makeUp', 'refuse']) },
     ...(chance(dice, 0.1) ? [{ type: 'buyOut' as const, good }] : []),
-    { type: 'fundraiser', yes: chance(dice, 0.7) },
+    { type: 'fundraiser', yes: chance(dice, 0.7) }, { type: 'rivalOffer', yes: chance(dice, 0.3) }, { type: 'audit', choice: pick(dice, ['pay', 'lawyer', 'shred', 'surrender', 'bribe']) },
+    { type: 'fireDamage', choice: pick(dice, ['repair', 'later', 'sell']) }, { type: 'strike', choice: pick(dice, ['demands', 'wait', 'force']) }, { type: 'setRent', lot: pick(dice, LOTS).id, rent: pick(dice, ['low', 'fair', 'high', 'high']) },
+    { type: 'repair', lot: s.properties.find(p => p.burned)?.lot ?? 'bronx1' }, { type: pick(dice, ['buyFromRival', 'leanOnRival']), lot: pick(dice, s.rival.lots.length ? s.rival.lots : ['bronx1']) },
     { type: 'continue' }, { type: 'offer', yes: true }, { type: 'offer', yes: false },
     { type: 'cops', choice: pick(dice, ['run', 'shoot', 'bribe', 'surrender']) }, { type: 'goons', choice: pick(dice, ['pay', 'run', 'shoot']) },
     { type: 'mugging', choice: pick(dice, ['fight', 'handOver']) }, { type: 'robbery', choice: pick(dice, ['self', 'crew', 'victim', 'letGo']) }, { type: 'arrest', choice: pick(dice, ['bail', 'lawyer', 'dirtyCop', 'leave']) }, { type: 'theft', choice: pick(dice, ['forgive', 'fire', 'example', 'roughUp']) },
@@ -40,13 +43,18 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
 
 test('random endless runs stay sane and replay exactly', () => {
   const used = new Set<string>();
-  for (let seed = 1; seed <= 80; seed++) {
+  for (let seed = 1; seed <= 140; seed++) {
     const dice = { rng: seed };
     let run = startRun(0, seed);
     // Rich from the start, so the crew stage opens right away.
     run.state.cash = 5e6;
     // Half of them start with a lieutenant, which opens real estate too.
     if (seed % 2) Object.assign(run.state, { crew: [{ id: 900, name: 'Izzy', skill: 3, heat: 1, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 }], lieutenant: 900 });
+    // And some have a few buildings that the IRS already has its eye on.
+    if (seed % 4 === 1) {
+      run.state.irs = { heat: 100, met: true, nextVisit: 0 };
+      run.state.properties = ['bronx1', 'bronx2', 'harlem3', 'coney2'].map(lot => ({ lot, paid: 500000, push: 'high', rent: 'high', mood: 40, strikeUntil: 0, closedUntil: 0, burned: lot === 'bronx1' }));
+    }
     run.state.record.sold = { coke: 1e4, heroin: 1e4, acid: 1e4, weed: 1e4, speed: 1e4, ludes: 1e4 };
     const start = structuredClone(run.state);
     for (let i = 0; i < 1500 && !run.state.over; i++) {
@@ -62,11 +70,13 @@ test('random endless runs stay sane and replay exactly', () => {
       const written = net(s.books.today) - net(before.books.today) + (s.day > before.day && !s.over ? net(s.books.days[0]) : 0);
       expect(Math.abs(equity(s) - equity(before) - written)).toBeLessThan(10);
       expect(Number.isInteger(s.cash) && Number.isInteger(s.bank)).toBe(true);
+      expect(s.irs.heat >= 0 && s.irs.heat <= 100).toBe(true);
+      expect(s.rival.lots.some(lot => s.properties.some(p => p.lot === lot))).toBe(false);
       expect(new Set(s.crew.filter(r => r.post).map(r => r.post?.place)).size).toBe(s.crew.filter(r => r.post).length);
     }
     const again = run.moves.reduce((r, move) => playMove(r, move), { ...run, moves: [] as Move[], state: start });
     expect(again.state).toEqual(run.state);
     if (seed === 1) expect(replay(0, seed, run.moves)).not.toEqual(run.state); // the extra cash isn't in the seed
   }
-  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser', 'hireConsigliere', 'fireConsigliere', 'takeTip', 'hireDriver', 'fireDriver', 'handOff', 'caught']) expect(used).toContain(type);
-}, 60000);
+  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser', 'hireConsigliere', 'fireConsigliere', 'takeTip', 'hireDriver', 'fireDriver', 'handOff', 'caught', 'rivalOffer', 'audit', 'fireDamage', 'strike', 'setRent', 'repair', 'buyFromRival', 'leanOnRival']) expect(used).toContain(type);
+}, 120000);

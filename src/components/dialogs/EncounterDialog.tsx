@@ -1,6 +1,11 @@
 import type { Pending } from '../../game/types';
 import { ArrestDialog } from '../crew/ArrestDialog';
 import { TheftDialog } from '../crew/TheftDialog';
+import { AuditDialog } from '../office/AuditDialog';
+import { DoyleDialog } from '../office/DoyleDialog';
+import { FireDialog } from '../office/FireDialog';
+import { RivalOfferDialog } from '../office/RivalOfferDialog';
+import { StrikeDialog } from '../office/StrikeDialog';
 import { DueDialog } from '../suppliers/DueDialog';
 import { CaughtDialog } from './CaughtDialog';
 import { CopsDialog } from './CopsDialog';
@@ -25,6 +30,11 @@ export function EncounterDialog({ encounter }: Props) {
     case 'caught': return <CaughtDialog caught={encounter} />;
     case 'arrest': return <ArrestDialog arrest={encounter} />;
     case 'theft': return <TheftDialog theft={encounter} />;
+    case 'doyle': return <DoyleDialog />;
+    case 'audit': return <AuditDialog audit={encounter} />;
+    case 'fire': return <FireDialog fire={encounter} />;
+    case 'strike': return <StrikeDialog strike={encounter} />;
+    case 'rivalOffer': return <RivalOfferDialog offer={encounter} />;
     case 'fundraiser': return <FundraiserDialog ask={encounter} />;
     case 'supplyDue': return <DueDialog due={encounter} />;
     case 'stage': return <StageDialog news={encounter} />;

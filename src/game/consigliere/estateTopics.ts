@@ -1,4 +1,5 @@
 import { lotById, LOTS, PUSH_ORDER, type Lot } from '../config/estate';
+import { IRS } from '../config/trouble';
 import { lotOutput } from '../estate/estateDay';
 import { canBuy, isBoss, lotPrice, ownedLot } from '../estate/properties';
 import { shortMoney } from '../format';
@@ -44,4 +45,14 @@ export function aboutPushing(s: GameState): Answers | null {
   const [harder, easier] = [change(1), change(-1)];
   if (!harder || !easier) return null;
   return pilingUp ? { good: harder, bad: easier } : { good: easier, bad: harder };
+}
+
+/** The IRS cares about the places you push the hardest. */
+export function aboutTaxes(s: GameState): Answers | null {
+  const [pushed] = s.properties.filter(p => p.push !== 'low' && !p.burned).sort((a, b) => PUSH_ORDER.indexOf(b.push) - PUSH_ORDER.indexOf(a.push) || lotOutput(b).volume - lotOutput(a).volume);
+  if (s.irs.heat < IRS.auditsAt || !pushed) return null;
+  return {
+    good: { text: `${IRS.agent} is getting close. Go easy at ${lotById(pushed.lot)!.name} until she loses interest.`, move: { type: 'setPush', lot: pushed.lot, push: 'low' } },
+    bad: { text: `Don't worry about ${IRS.agent}. She has nothing, so keep things running the way they are.` },
+  };
 }
