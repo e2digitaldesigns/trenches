@@ -1,0 +1,18 @@
+.market-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:4px 18px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.market-row b{font-size:18px}
+.market-row small{display:block;font-size:14px;color:var(--soft)}
+.market-row .actions{display:flex;gap:8px}
+.muted{color:var(--soft)}
+.price{font-size:21px;font-weight:700;line-height:1.2}
+.gauge{position:relative;height:6px;margin-top:7px;border-radius:3px;background:var(--line)}
+.gauge::after{content:"";position:absolute;left:var(--at);top:-4px;width:6px;height:14px;margin-left:-3px;border-radius:2px;background:var(--ink)}
+.spike .price{color:var(--hot)}
+.crash .price{color:var(--good)}
+.spike .gauge::after{background:var(--hot)}
+.crash .gauge::after{background:var(--good)}
+.coat-full{margin:10px 0 4px;padding:10px 14px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600}
+@media(max-width:820px){
+  .market-row{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .market-row .actions{grid-column:1/-1}
+  .market-row .actions button{flex:1}
+}

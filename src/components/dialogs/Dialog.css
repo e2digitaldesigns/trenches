@@ -1,0 +1,10 @@
+dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 24px 80px #000a;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
+dialog::backdrop{background:#14060bc0}
+dialog h2{font-size:26px;font-stretch:85%}
+dialog p{margin-top:8px}
+dialog>svg{display:block;width:calc(100% + 44px);margin:-22px -22px 16px;background:#160a1c}
+.dialog-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.dialog-buttons button{flex:1 1 110px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.choices .full{grid-column:1/-1}
+.heat{display:flex;align-items:center;gap:10px;margin-top:8px}

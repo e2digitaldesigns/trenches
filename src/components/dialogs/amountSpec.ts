@@ -1,0 +1,52 @@
+import { goodById } from '../../game/config/goods';
+import { GOONS } from '../../game/config/goons';
+import { SHARK } from '../../game/config/people';
+import { RULES } from '../../game/config/rules';
+import { money } from '../../game/format';
+import { inTrouble, moneyMax } from '../../game/homeBase';
+import type { Move } from '../../game/moves';
+import { maxBuy, room } from '../../game/selectors';
+import type { GameState } from '../../game/types';
+import type { AmountRequest } from './dialogRequest';
+
+/** Everything the amount window needs for one kind of move. */
+export interface AmountSpec {
+  title: string;
+  line: string;
+  verb: string;
+  max: number;
+  /** Line under the slider for a chosen amount. */
+  total: (n: number) => string;
+  move: (n: number) => Move;
+}
+
+type TradeRequest = Extract<AmountRequest, { type: 'trade' }>;
+type MoneyRequest = Extract<AmountRequest, { type: 'money' }>;
+
+function tradeSpec(s: GameState, { action, good }: TradeRequest): AmountSpec {
+  const name = goodById(good).name.toLowerCase();
+  const price = s.prices[good] ?? 0;
+  const total = (n: number) => `Total ${money(n * price)}`;
+  const move = (qty: number): Move => ({ type: action, good, qty });
+  switch (action) {
+    case 'buy': return { title: `Buy ${name}`, verb: 'Buy', max: maxBuy(s, good), line: `${money(price)} each. You can carry ${room(s)} more.`, total, move };
+    case 'sell': return { title: `Sell ${name}`, verb: 'Sell', max: s.bag[good], line: `${money(price)} each. You paid ${money(s.paid[good])}.`, total, move };
+    case 'drop': return {
+      title: `Drop ${name}`, verb: 'Drop', max: s.bag[good], move, total: n => `${n} of ${s.bag[good]}`,
+      line: 'Nobody is buying here. Dropping it frees up space, but you get nothing.',
+    };
+  }
+}
+
+function moneySpec(s: GameState, { kind }: MoneyRequest): AmountSpec {
+  const base = { max: moneyMax(s, kind), total: money, move: (amount: number): Move => ({ type: 'money', kind, amount }) };
+  const terms = inTrouble(s) ? "You're already in deep, so more money won't buy you more time." : `His goons stay away for ${GOONS.grace} days after a new loan.`;
+  switch (kind) {
+    case 'repay': return { ...base, title: `Pay ${SHARK}`, verb: 'Pay', line: `You owe ${money(s.debt)}.` };
+    case 'borrow': return { ...base, title: `Borrow from ${SHARK}`, verb: 'Borrow', line: `He'll let you owe up to ${money(RULES.debtLimit)}. ${terms}` };
+    case 'deposit': return { ...base, title: 'Deposit', verb: 'Deposit', line: `You're holding ${money(s.cash)}.` };
+    case 'withdraw': return { ...base, title: 'Withdraw', verb: 'Withdraw', line: `You have ${money(s.bank)} in the bank.` };
+  }
+}
+
+export const amountSpec = (s: GameState, request: AmountRequest) => (request.type === 'trade' ? tradeSpec(s, request) : moneySpec(s, request));

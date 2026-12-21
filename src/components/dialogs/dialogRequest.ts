@@ -1,0 +1,13 @@
+import type { MoneyMove } from '../../game/homeBase';
+import type { GoodId } from '../../game/types';
+
+export type AmountRequest =
+  | { type: 'trade'; action: 'buy' | 'sell' | 'drop'; good: GoodId }
+  | { type: 'money'; kind: MoneyMove };
+
+/** A window the player opened. Encounters and the end of a run open on their own. */
+export type DialogRequest =
+  | AmountRequest
+  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' };
+
+export type OpenDialog = (request: DialogRequest) => void;
