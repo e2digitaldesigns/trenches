@@ -1,19 +1,24 @@
 import type { Notice } from '../game/types';
 import { read, write } from './storage';
 
-export type AlertType = Notice['type'];
+/** Things that only come once, or that you asked for, can't be turned off. */
+const ALWAYS = ['bankTip', 'booksClean', 'newCrewRules', 'supplierCall'] as const;
+export type AlertType = Exclude<Notice['type'], (typeof ALWAYS)[number]>;
+export const canTurnOff = (type: Notice['type']): type is AlertType => !ALWAYS.some(t => t === type);
 export type AlertSettings = Record<AlertType, boolean>;
 
 /** Every pop-up the player can turn off, in the order they're listed. */
 export const ALERTS: readonly { type: AlertType; label: string }[] = [
   { type: 'mugged', label: 'You get mugged in a 30 or 90-day game' },
   { type: 'found', label: 'You find drugs' },
+  { type: 'protected', label: 'Your muscle stops a robbery' },
   { type: 'payback', label: 'How a fight or payback turned out' },
   { type: 'freed', label: 'A runner gets out of jail' },
+  { type: 'supplierHit', label: 'A supplier comes after you' },
   { type: 'runnerQuit', label: 'A runner quits' },
 ];
 
-const ALL_ON: AlertSettings = { mugged: true, found: true, payback: true, freed: true, runnerQuit: true };
+const ALL_ON: AlertSettings = { mugged: true, found: true, payback: true, protected: true, freed: true, runnerQuit: true, supplierHit: true };
 
 export const loadAlertSettings = (): AlertSettings => ({ ...ALL_ON, ...(read('alerts') as Partial<AlertSettings> | null) });
 export const saveAlertSettings = (settings: AlertSettings) => write('alerts', settings);

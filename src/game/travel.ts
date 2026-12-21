@@ -8,6 +8,6 @@ export function travel(s: GameState, to: PlaceId): boolean {
   if (to === s.at || isLastDay(s)) return false;
   s.at = to;
   const { line, name } = placeById(to);
-  passDay(s, `Took the ${line} train to ${name}.`);
+  passDay(s, { news: `Took the ${line} train to ${name}.` });
   return true;
 }

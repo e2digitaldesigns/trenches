@@ -1,36 +1,57 @@
+import { fireConsigliere, hireConsigliere } from './consigliere/hire';
 import { answerArrest, type ArrestChoice } from './crew/arrests';
 import { answerTheft, checkBooks, type TheftChoice } from './crew/books';
 import { fireLawyer, hireLawyer } from './crew/lawyer';
 import { fireMuscle, hireMuscle, setGuard } from './crew/muscle';
-import { assign, recall } from './crew/posts';
+import { fireDriver, hireDriver } from './crew/drivers';
+import { assign, handOff, recall } from './crew/posts';
 import { promote } from './crew/promotion';
 import { buyRoom, fire, giveRaise, hire } from './crew/roster';
 import { donate } from './charity';
+import { endDay } from './estate/office';
+import { buyLot, isBoss, sellLot, setFloor, setPush } from './estate/properties';
 import { finish } from './finish';
+import { answerFundraiser } from './fundraisers';
 import { payGoons, runFromGoons, shootGoons } from './goons';
-import { moveMoney, moveStash, type MoneyMove } from './homeBase';
+import { buyStashSpace, moveMoney, moveStash, type MoneyMove } from './homeBase';
 import { heal } from './hospital';
 import { answerOffer } from './offers';
-import { answerMugging, answerRobbery, type MuggingChoice, type PaybackChoice } from './payback';
+import { answerCaught, answerMugging, answerRobbery, type CaughtChoice, type MuggingChoice, type PaybackChoice } from './payback';
 import { bribeCops, runFromCops, shootCops, surrender } from './police';
 import { checkStage } from './stages';
+import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
+import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
-import type { GameState, GoodId, GuardPost, Pending, PlaceId } from './types';
+import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push } from './types';
 
 export type FreeMove =
   | { type: 'travel'; to: PlaceId }
   | { type: 'buy' | 'sell' | 'drop'; good: GoodId; qty: number }
   | { type: 'money'; kind: MoneyMove; amount: number }
   | { type: 'stash'; good: GoodId; dir: 'in' | 'out'; qty: number }
-  | { type: 'tossGun' | 'heal' | 'donate' | 'finish' };
+  | { type: 'tossGun' | 'buyStashSpace' | 'heal' | 'donate' | 'finish' };
 
 export type CrewMove =
   | { type: 'hire' | 'fire' | 'raise' | 'recall' | 'checkBooks' | 'promote'; id: number }
   | { type: 'hireMuscle' | 'fireMuscle'; id: number }
   | { type: 'guard'; id: number; who: GuardPost }
-  | { type: 'assign'; id: number; place: PlaceId; good: GoodId; budget: number }
-  | { type: 'buyRoom' | 'hireLawyer' | 'fireLawyer' };
+  | { type: 'assign'; id: number; place: PlaceId; good: GoodId }
+  | { type: 'hireDriver' | 'fireDriver'; id: number }
+  | { type: 'handOff'; id: number; qty: number }
+  | { type: 'buyRoom' | 'hireLawyer' | 'fireLawyer' | 'hireConsigliere' | 'fireConsigliere' }
+  | { type: 'takeTip'; index: number };
+
+export type EstateMove =
+  | { type: 'endDay' }
+  | { type: 'buyLot' | 'sellLot'; lot: string }
+  | { type: 'setPush'; lot: string; push: Push }
+  | { type: 'setFloor'; amount: number };
+
+export type SupplyMove =
+  | { type: 'signDeal'; good: GoodId; size: number }
+  | { type: 'order'; good: GoodId; qty: number }
+  | { type: 'toggleDealers' | 'buyOut'; good: GoodId };
 
 /** Answers to whatever is waiting on the player. */
 export type Answer =
@@ -39,12 +60,15 @@ export type Answer =
   | { type: 'goons'; choice: 'pay' | 'run' | 'shoot' }
   | { type: 'mugging'; choice: MuggingChoice }
   | { type: 'robbery'; choice: PaybackChoice }
+  | { type: 'caught'; choice: CaughtChoice }
   | { type: 'arrest'; choice: ArrestChoice }
   | { type: 'theft'; choice: TheftChoice }
+  | { type: 'supplyDue'; choice: DueChoice }
+  | { type: 'fundraiser'; yes: boolean }
   | { type: 'continue' };
 
 /** Everything a player can do. Moves are plain data, so a run can be recorded and replayed. */
-export type Move = FreeMove | CrewMove | Answer;
+export type Move = FreeMove | CrewMove | EstateMove | SupplyMove | Answer;
 
 function answer(s: GameState, waiting: Pending, move: Move): boolean {
   switch (waiting.type) {
@@ -54,14 +78,23 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
       return move.type === 'goons' && { pay: payGoons, run: runFromGoons, shoot: shootGoons }[move.choice](s, waiting);
     case 'mugging': return move.type === 'mugging' && answerMugging(s, waiting, move.choice);
     case 'robbery': return move.type === 'robbery' && answerRobbery(s, waiting, move.choice);
+    case 'caught': return move.type === 'caught' && answerCaught(s, waiting, move.choice);
     case 'arrest': return move.type === 'arrest' && answerArrest(s, waiting, move.choice);
     case 'theft': return move.type === 'theft' && answerTheft(s, waiting, move.choice);
+    case 'fundraiser': return move.type === 'fundraiser' && answerFundraiser(s, waiting, move.yes);
+    case 'supplyDue': return move.type === 'supplyDue' && answerDue(s, waiting, move.choice);
     case 'stage':
       if (move.type !== 'continue') return false;
       s.pending.shift();
       return true;
     default: return move.type === 'offer' && answerOffer(s, waiting, move.yes);
   }
+}
+
+/** Does what your consigliere suggested. */
+function takeTip(s: GameState, index: number): boolean {
+  const [tip] = s.tips.splice(index, 1);
+  return tip?.move !== undefined && act(s, tip.move);
 }
 
 function manageCrew(s: GameState, move: Move): boolean {
@@ -73,13 +106,31 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'recall': return recall(s, move.id);
     case 'checkBooks': return checkBooks(s, move.id);
     case 'promote': return promote(s, move.id);
-    case 'assign': return assign(s, move.id, move.place, move.good, move.budget);
+    case 'assign': return assign(s, move.id, move.place, move.good);
+    case 'handOff': return handOff(s, move.id, move.qty);
+    case 'hireDriver': return hireDriver(s, move.id);
+    case 'fireDriver': return fireDriver(s, move.id);
     case 'buyRoom': return buyRoom(s);
     case 'hireMuscle': return hireMuscle(s, move.id);
     case 'fireMuscle': return fireMuscle(s, move.id);
     case 'hireLawyer': return hireLawyer(s);
     case 'fireLawyer': return fireLawyer(s);
+    case 'hireConsigliere': return hireConsigliere(s);
+    case 'fireConsigliere': return fireConsigliere(s);
+    case 'takeTip': return takeTip(s, move.index);
     case 'guard': return setGuard(s, move.id, move.who);
+    default: return manageEstate(s, move);
+  }
+}
+
+function manageEstate(s: GameState, move: Move): boolean {
+  if (!isBoss(s)) return false;
+  switch (move.type) {
+    case 'endDay': return endDay(s);
+    case 'buyLot': return buyLot(s, move.lot);
+    case 'sellLot': return sellLot(s, move.lot);
+    case 'setPush': return setPush(s, move.lot, move.push);
+    case 'setFloor': return setFloor(s, move.amount);
     default: return false; // an answer with nothing waiting
   }
 }
@@ -93,9 +144,14 @@ function act(s: GameState, move: Move): boolean {
     case 'money': return moveMoney(s, move.kind, move.amount);
     case 'stash': return moveStash(s, move.good, move.dir, move.qty);
     case 'tossGun': return tossGun(s);
+    case 'buyStashSpace': return buyStashSpace(s);
     case 'heal': return heal(s);
     case 'donate': return donate(s);
     case 'finish': return finish(s);
+    case 'signDeal': return signDeal(s, move.good, move.size);
+    case 'order': return order(s, move.good, move.qty);
+    case 'toggleDealers': return toggleDealers(s, move.good);
+    case 'buyOut': return buyOut(s, move.good);
     default: return manageCrew(s, move);
   }
 }

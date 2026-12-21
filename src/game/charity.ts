@@ -1,5 +1,6 @@
 import { RULES as R } from './config/rules';
 import { money } from './format';
+import { book } from './ledger';
 import { say } from './log';
 import { place } from './selectors';
 import type { GameState } from './types';
@@ -21,6 +22,7 @@ export function donate(s: GameState): boolean {
   const fromCash = Math.min(s.cash, cost);
   s.cash -= fromCash;
   s.bank -= cost - fromCash;
+  book(s, 'donations', -cost);
   s.stars--;
   s.record.donated += cost;
   say(s, `You gave ${money(cost)} to the ${charity}. ${s.stars ? `Down to ${s.stars} star${s.stars > 1 ? 's' : ''}.` : "You're no longer wanted."}`, 'good');

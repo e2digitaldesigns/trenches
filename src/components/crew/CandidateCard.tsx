@@ -4,7 +4,8 @@ import './CandidateCard.css';
 
 interface Props {
   name: string;
-  wage: number;
+  /** Daily wage, or a line about how they're paid. */
+  wage: number | string;
   /** True when there's no room to hire anyone. */
   full: boolean;
   onHire: () => void;
@@ -18,7 +19,7 @@ export function CandidateCard({ name, wage, full, onHire, children }: Props) {
       <span>
         <b>{name}</b>
         {children}
-        <small>{money(wage)} a day</small>
+        <small>{typeof wage === 'number' ? `${money(wage)} a day` : wage}</small>
       </span>
       <button className="hot" disabled={full} onClick={onHire} aria-label={`Hire ${name}`}>Hire</button>
     </div>

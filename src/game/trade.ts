@@ -1,9 +1,12 @@
 import { goodById } from './config/goods';
 import { RULES } from './config/rules';
 import { money } from './format';
+import { book } from './ledger';
 import { say } from './log';
 import { clampQty } from './quantity';
-import { maxBuy } from './selectors';
+import { maxBuy, sellPrice } from './selectors';
+import { countSales } from './suppliers/sales';
+import { tradeOnMarket } from './supplyDemand';
 import type { GameState, GoodId } from './types';
 
 export function addToBag(s: GameState, id: GoodId, n: number, price: number) {
@@ -23,16 +26,19 @@ export function buy(s: GameState, id: GoodId, qty: number): boolean {
   if (!n || !price) return false;
   addToBag(s, id, n, price);
   s.cash -= n * price;
+  tradeOnMarket(s, id, -n);
   return true;
 }
 
 export function sell(s: GameState, id: GoodId, qty: number): boolean {
-  const price = s.prices[id];
+  const price = sellPrice(s, id);
   const n = clampQty(qty, s.bag[id]);
   if (!n || !price) return false;
   const profit = Math.round(n * (price - s.paid[id]));
   removeFromBag(s, id, n);
   s.cash += n * price;
+  book(s, 'sales', profit);
+  countSales(s, id, n);
   say(s, `Sold ${n} ${goodById(id).name.toLowerCase()} for ${money(n * price)}, ${profit >= 0 ? 'up' : 'down'} ${money(Math.abs(profit))}.`, profit >= 0 ? 'good' : 'bad');
   return true;
 }
@@ -40,6 +46,7 @@ export function sell(s: GameState, id: GoodId, qty: number): boolean {
 export function drop(s: GameState, id: GoodId, qty: number): boolean {
   const n = clampQty(qty, s.bag[id]);
   if (!n) return false;
+  book(s, 'stolen', -Math.round(n * s.paid[id]));
   removeFromBag(s, id, n);
   return true;
 }

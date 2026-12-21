@@ -1,8 +1,10 @@
 import { GOODS } from './config/goods';
 import { RULES } from './config/rules';
-import { exposure } from './crew/muscle';
+import { guardsStop } from './crew/muscle';
 import { money } from './format';
+import { meetFundraiser } from './fundraisers';
 import { meetGoons } from './goons';
+import { book } from './ledger';
 import { say } from './log';
 import { meetCops } from './police';
 import { robberyRate } from './respect';
@@ -14,18 +16,21 @@ import type { GameState } from './types';
 /** What happens on arrival. Cops and goons never show up on the same ride. */
 export function streetEvents(s: GameState) {
   if (meetCops(s) || meetGoons(s)) return;
-  if (s.cash > 500 && chance(s, RULES.mugChance * robberyRate(s) * exposure(s, 'you'))) getMugged(s);
+  if (s.cash > 500 && chance(s, RULES.mugChance * robberyRate(s))) getMugged(s);
   else if (room(s) > 0 && chance(s, RULES.findChance)) findBag(s);
   offerGear(s);
+  meetFundraiser(s);
 }
 
 function getMugged(s: GameState) {
   const lost = Math.round((s.cash * between(s, 10, 30)) / 100);
+  if (guardsStop(s, 'you', lost)) return;
   if (isEndless(s)) {
     s.pending.push({ type: 'mugging', demand: lost });
     return;
   }
   s.cash -= lost;
+  book(s, 'stolen', -lost);
   say(s, `You got mugged on the platform and lost ${money(lost)}.`, 'bad');
   s.notices.push({ type: 'mugged', lost });
 }

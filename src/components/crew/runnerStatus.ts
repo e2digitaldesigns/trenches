@@ -1,12 +1,14 @@
 import { goodById } from '../../game/config/goods';
 import { placeById } from '../../game/config/places';
-import { guardOf } from '../../game/crew/muscle';
+import { guardsOf } from '../../game/crew/muscle';
+import { listNames } from '../../game/format';
 import type { GameState, Runner } from '../../game/types';
 
 /** One line on what someone is doing. */
 export function runnerStatus(s: GameState, r: Runner): string {
   if (r.id === s.lieutenant) return 'Your lieutenant';
   if (!r.post) return 'Needs a corner';
-  const guard = guardOf(s, r.id);
-  return `${placeById(r.post.place).name}, ${goodById(r.post.good).name.toLowerCase()}${guard ? `, with ${guard.name}` : ''}`;
+  const { place, good, stock } = r.post;
+  const guards = guardsOf(s, r.id).map(g => g.name);
+  return `${placeById(place).name}, ${stock} ${goodById(good).name.toLowerCase()} left${guards.length ? `, with ${listNames(guards)}` : ''}`;
 }

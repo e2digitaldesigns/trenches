@@ -1,19 +1,40 @@
-import { GOODS } from './config/goods';
+import { GOODS, type Good } from './config/goods';
+import { MARKET } from './config/marketEvents';
 import { RULES } from './config/rules';
 import { say } from './log';
 import { between, chance, pick } from './rng';
+import { isEndless } from './selectors';
+import { moveMarket, priceLevel, supplyOf } from './supplyDemand';
 import type { GameState } from './types';
 
 /** Sets today's prices, with the odd bust or flood. */
 export function rollPrices(s: GameState, withNews = true) {
   s.prices = {};
   s.flags = {};
+  if (isEndless(s)) {
+    rollStreet(s, withNews);
+    return;
+  }
   for (const g of GOODS) if (chance(s, RULES.stockChance)) s.prices[g.id] = between(s, g.min, g.max);
   while (Object.keys(s.prices).length < RULES.minInStock) {
     const g = pick(s, GOODS);
     s.prices[g.id] = between(s, g.min, g.max);
   }
   if (withNews) rollNews(s);
+}
+
+/** Endless prices follow supply and demand, with the usual daily swings on top. */
+function rollStreet(s: GameState, withNews: boolean) {
+  if (withNews) moveMarket(s);
+  const price = ({ id, min, max }: Good) => {
+    const level = priceLevel(s, id);
+    s.prices[id] = Math.max(1, Math.round(between(s, min, max) * level));
+    if (level > MARKET.flagAbove) s.flags[id] = 'spike';
+    else if (level < MARKET.flagBelow) s.flags[id] = 'crash';
+  };
+  // Shortages mean fewer people have any.
+  for (const g of GOODS) if (chance(s, RULES.stockChance * Math.min(1, Math.sqrt(supplyOf(s, g.id))))) price(g);
+  while (Object.keys(s.prices).length < RULES.minInStock) price(pick(s, GOODS));
 }
 
 function rollNews(s: GameState) {

@@ -1,4 +1,5 @@
-import { exposure, guardOf } from '../../game/crew/muscle';
+import { MUSCLE } from '../../game/config/muscle';
+import { canGuard, exposure, guardsOf } from '../../game/crew/muscle';
 import { runners } from '../../game/crew/members';
 import { money } from '../../game/format';
 import type { GuardPost } from '../../game/types';
@@ -20,19 +21,21 @@ export function GuardDialog({ id, onClose }: Props) {
   const choices: { who: GuardPost; name: string; note: string }[] = [
     { who: 'you', name: 'You', note: 'Keeps muggers away' },
     ...runners(s).map(r => ({ who: r.id, name: r.name, note: runnerStatus(s, r) })),
+    ...s.drivers.map(d => ({ who: d.id, name: d.name, note: 'Driver' })),
   ];
   return (
     <Dialog onClose={onClose}>
       <h2>{guard.name}, muscle</h2>
       <div className="runner-facts"><Rating label="Strength" value={guard.strength} /></div>
-      <p>{money(guard.wage)} a day. {guard.guards !== null && `Stops about ${Math.round((1 - exposure(s, guard.guards)) * 100)}% of robberies.`}</p>
+      <p>{money(guard.wage)} a day, plus {Math.round(guard.strength * MUSCLE.cutPerStrength * 100)}% of any money they save or get back. {guard.guards !== null && `${guardsOf(s, guard.guards).length > 1 ? 'Together, their guards stop' : 'Stops'} about ${Math.round((1 - exposure(s, guard.guards)) * 100)}% of robberies.`}</p>
       <h3>Who should they guard?</h3>
       <div className="guard-choices">
         {choices.map(({ who, name, note }) => {
-          const other = guardOf(s, who);
+          const mine = guard.guards === who;
+          const count = guardsOf(s, who).length;
           return (
-            <button key={who} aria-pressed={guard.guards === who} onClick={() => play({ type: 'guard', id, who })}>
-              <b>{name}</b><small>{other && other !== guard ? `${note}. Swaps out ${other.name}` : note}</small>
+            <button key={who} aria-pressed={mine} disabled={!mine && !canGuard(s, who)} onClick={() => play({ type: 'guard', id, who: mine ? null : who })}>
+              <b>{name}</b><small>{note}. {count} of {MUSCLE.perPerson} guards</small>
             </button>
           );
         })}

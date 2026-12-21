@@ -1,9 +1,13 @@
 import { useGame } from '../../state/useGame';
 import { useNotices } from '../../state/useNotices';
+import { BooksDialog } from '../consigliere/BooksDialog';
+import { DriverDialog } from '../crew/DriverDialog';
 import { GuardDialog } from '../crew/GuardDialog';
 import { HireDialog } from '../crew/HireDialog';
 import { LawyerDialog } from '../crew/LawyerDialog';
 import { RunnerDialog } from '../crew/RunnerDialog';
+import { LotDialog } from '../office/LotDialog';
+import { SupplierDialog } from '../suppliers/SupplierDialog';
 import { AlertsDialog } from './AlertsDialog';
 import { AmountDialog } from './AmountDialog';
 import { BestRunsDialog } from './BestRunsDialog';
@@ -37,14 +41,20 @@ export function ActiveDialog({ request, onOpen, onClose }: Props) {
   if (waiting) return <EncounterDialog encounter={waiting} />;
 
   switch (request?.type) {
+    case 'handOff': return <AmountDialog request={request} onClose={() => onOpen({ type: 'runner', id: request.id })} />;
     case 'trade':
+    case 'order':
     case 'money': return <AmountDialog request={request} onClose={onClose} />;
     case 'moveStash': return <AmountDialog request={request} onClose={() => onOpen({ type: 'stash' })} />;
     case 'stash': return <StashDialog onOpen={onOpen} onClose={onClose} />;
+    case 'supplier': return <SupplierDialog good={request.good} onClose={onClose} />;
+    case 'books': return <BooksDialog onClose={onClose} />;
     case 'hire': return <HireDialog onClose={onClose} />;
     case 'lawyer': return <LawyerDialog onClose={onClose} />;
+    case 'driver': return <DriverDialog id={request.id} onClose={onClose} />;
     case 'guard': return <GuardDialog id={request.id} onClose={onClose} />;
-    case 'runner': return <RunnerDialog id={request.id} onClose={onClose} />;
+    case 'runner': return <RunnerDialog id={request.id} onOpen={onOpen} onClose={onClose} />;
+    case 'lot': return <LotDialog id={request.id} onClose={onClose} />;
     case 'welcome': return <NewGameDialog onClose={onClose} />;
     case 'newGame': return <NewGameDialog playing onClose={onClose} />;
     case 'endGame': return <EndGameDialog onClose={onClose} />;

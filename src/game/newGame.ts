@@ -1,23 +1,27 @@
 import { CREW } from './config/crew';
+import { ESTATE } from './config/estate';
 import { SHARK } from './config/people';
 import { RESPECT } from './config/respect';
 import { RULES } from './config/rules';
 import { money } from './format';
 import { say } from './log';
 import { rollPrices } from './market';
-import type { Bag, GameLength, GameState } from './types';
+import type { Bag, DayReport, GameLength, GameState } from './types';
 
 export const emptyBag = (): Bag => ({ coke: 0, heroin: 0, acid: 0, weed: 0, speed: 0, ludes: 0 });
+
+export const emptyReport = (): DayReport => ({ route: 0, crew: 0, dealers: 0, wages: 0, rent: 0, washed: 0, cleaned: 0 });
 
 export function newGame(days: GameLength, seed: number): GameState {
   const s: GameState = {
     days, stage: 'street', day: 1, at: 'bronx',
     cash: RULES.cash, bank: 0, debt: RULES.debt, space: RULES.space, guns: 0, health: RULES.health,
     stars: 0, respect: RESPECT.start, respectSince: 1, grudge: 0, graceUntil: 0,
-    bag: emptyBag(), stash: emptyBag(), paid: emptyBag(),
-    prices: {}, flags: {}, log: [], pending: [], notices: [], over: null,
-    record: { copFights: 0, copsDown: 0, goonFights: 0, beatings: 0, bribesPaid: 0, donated: 0, borrowed: 0, bailed: 0, abandoned: 0, examples: 0, paybacks: 0, dirtyFavors: 0 },
-    crew: [], candidates: [], muscle: [], muscleCandidates: [], lawyer: null, lawyerCandidate: null, crewRoom: CREW.startRoom, lieutenant: null, nextRunnerId: 1,
+    bag: emptyBag(), stash: emptyBag(), stashSpace: 0, stashPaid: emptyBag(), paid: emptyBag(),
+    prices: {}, flags: {}, market: { events: [], glut: emptyBag() }, log: [], pending: [], notices: [], over: null,
+    record: { copFights: 0, copsDown: 0, goonFights: 0, beatings: 0, bribesPaid: 0, donated: 0, borrowed: 0, bailed: 0, abandoned: 0, examples: 0, paybacks: 0, dirtyFavors: 0, cleaned: 0, lotsBought: 0, sold: emptyBag() },
+    crew: [], candidates: [], muscle: [], muscleCandidates: [], lawyer: null, lawyerCandidate: null, drivers: [], driverCandidates: [], scaredUntil: 0, consigliere: null, consigliereCandidate: null, tips: [], books: { today: {}, days: [] }, crewRoom: CREW.startRoom, lieutenant: null, nextRunnerId: 1,
+    properties: [], cashFloor: ESTATE.startFloor, tipped: false, report: emptyReport(), supplies: {}, perks: {}, nextAsk: 0,
     rng: seed | 0,
   };
   rollPrices(s, false);

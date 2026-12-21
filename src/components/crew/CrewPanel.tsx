@@ -3,9 +3,9 @@ import { muscleRoom } from '../../game/crew/muscle';
 import { roomPrice } from '../../game/crew/roster';
 import { payroll } from '../../game/crew/workDay';
 import { shortMoney } from '../../game/format';
-import { crewMoney } from '../../game/selectors';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
+import { DriverRow } from './DriverRow';
 import { GuardRow } from './GuardRow';
 import { LawyerRow } from './LawyerRow';
 import { RunnerRow } from './RunnerRow';
@@ -25,6 +25,7 @@ export function CrewPanel({ onOpen }: Props) {
     <section aria-label="Your crew">
       <h2>Your crew</h2>
       {team.map(r => <RunnerRow key={r.id} runner={r} onOpen={onOpen} />)}
+      {s.drivers.map(d => <DriverRow key={d.id} driver={d} onOpen={onOpen} />)}
       {s.muscle.map(m => <GuardRow key={m.id} guard={m} onOpen={onOpen} />)}
       {s.lawyer && <LawyerRow lawyer={s.lawyer} onOpen={onOpen} />}
       <div className="button-row">
@@ -33,8 +34,8 @@ export function CrewPanel({ onOpen }: Props) {
       </div>
       <p className="hint">
         {s.crew.length
-          ? `${runners(s).length} of ${s.crewRoom} runners, ${s.muscle.length} of ${muscleRoom(s)} guards. They're working with ${shortMoney(crewMoney(s))} of yours, and wages are ${shortMoney(payroll(s))} a day.`
-          : 'Runners trade for you every day, even in neighborhoods you never visit. Hire someone, then give them a corner.'}
+          ? `${runners(s).length} of ${s.crewRoom} runners, ${s.muscle.length} of ${muscleRoom(s)} guards. Runners keep a percentage of what they sell. Everyone else costs you ${shortMoney(payroll(s))} a day.`
+          : 'Runners sell your product every day for a percentage. Hire one, give them a corner, and get a driver to bring them product from your stash.'}
       </p>
     </section>
   );

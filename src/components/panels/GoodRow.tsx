@@ -1,9 +1,11 @@
 import type { Good } from '../../game/config/goods';
 import { money } from '../../game/format';
-import { maxBuy } from '../../game/selectors';
+import { maxBuy, sellPrice } from '../../game/selectors';
+import { whyPrice } from '../../game/supplyDemand';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import { PriceGauge } from './PriceGauge';
+import { PriceReason } from './PriceReason';
 
 interface Props {
   good: Good;
@@ -13,6 +15,7 @@ interface Props {
 export function GoodRow({ good, onOpen }: Props) {
   const { state: s } = useGame();
   const price = s.prices[good.id];
+  const reason = whyPrice(s, good.id, price);
   const have = s.bag[good.id];
   const paid = s.paid[good.id];
   const owned = have ? `You have ${have}${paid ? `, paid ${money(paid)}` : ''}` : 'None in your coat';
@@ -26,8 +29,9 @@ export function GoodRow({ good, onOpen }: Props) {
         <button onClick={open('buy')} disabled={!maxBuy(s, good.id)} aria-label={`Buy ${good.name}`}>Buy</button>
         {have > 0 && !price
           ? <button onClick={open('drop')} aria-label={`Drop ${good.name}`}>Drop</button>
-          : <button className={have && price && price > paid ? 'hot' : undefined} onClick={open('sell')} disabled={!have || !price} aria-label={`Sell ${good.name}`}>Sell</button>}
+          : <button className={have && (sellPrice(s, good.id) ?? 0) > paid ? 'hot' : undefined} onClick={open('sell')} disabled={!have || !price} aria-label={`Sell ${good.name}`}>Sell</button>}
       </div>
+      {reason && <PriceReason reason={reason} />}
     </div>
   );
 }

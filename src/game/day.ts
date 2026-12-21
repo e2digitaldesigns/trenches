@@ -1,20 +1,49 @@
 import { MODES } from './config/modes';
 import { RULES } from './config/rules';
+import { advise } from './consigliere/advise';
+import { payConsigliere } from './consigliere/hire';
 import { workDay } from './crew/workDay';
+import { estateDay } from './estate/estateDay';
+import { meetGoons } from './goons';
+import { book, closeBooks } from './ledger';
 import { say } from './log';
 import { rollPrices } from './market';
+import { emptyReport } from './newGame';
+import { endPerks } from './perks';
 import { fadeRespect } from './respect';
+import { supplyDay } from './suppliers/supplyDay';
 import { streetEvents } from './streetEvents';
 import type { GameState } from './types';
 
-/** Moves time forward one day. The news line says what you did with it. */
-export function passDay(s: GameState, news: string, idleRunner?: number) {
+interface DayPlan {
+  /** What you did with the day, for the log. */
+  news: string;
+  /** Runner who isn't working today. */
+  idleRunner?: number;
+  /** In the office, you stay out of trouble. Only the shark's goons know where to look. */
+  inOffice?: boolean;
+}
+
+/** Moves time forward one day. */
+export function passDay(s: GameState, { news, idleRunner, inOffice = false }: DayPlan) {
   s.day++;
+  if (inOffice) s.at = 'bronx'; // that's where the office is
+  s.report = emptyReport();
+  const owed = s.debt;
   s.debt = Math.min(RULES.debtMax, Math.round(s.debt * (1 + RULES.debtRate)));
+  book(s, 'interest', owed - s.debt);
   s.bank = Math.round(s.bank * (1 + MODES[s.days].bankRate));
   say(s, news);
   rollPrices(s);
+  endPerks(s);
   fadeRespect(s);
   workDay(s, idleRunner);
-  streetEvents(s);
+  supplyDay(s);
+  if (s.over) return;
+  estateDay(s, inOffice);
+  payConsigliere(s);
+  closeBooks(s);
+  if (inOffice) meetGoons(s);
+  else streetEvents(s);
+  advise(s, inOffice);
 }

@@ -1,0 +1,43 @@
+import { DRIVER_NAMES, DRIVERS } from '../config/drivers';
+import { money } from '../format';
+import { say } from '../log';
+import { between, pick } from '../rng';
+import type { Driver, GameState } from '../types';
+
+function newDriver(s: GameState): Driver {
+  const taken = new Set([...s.drivers, ...s.driverCandidates].map(d => d.name));
+  const skill = between(s, 1, 5);
+  return {
+    id: s.nextRunnerId++,
+    name: pick(s, DRIVER_NAMES.filter(name => !taken.has(name))),
+    skill,
+    wage: skill * DRIVERS.wagePerSkill + between(s, 0, DRIVERS.wageSpread),
+  };
+}
+
+export function rollDrivers(s: GameState) {
+  s.driverCandidates = [];
+  while (s.driverCandidates.length < DRIVERS.candidates) s.driverCandidates.push(newDriver(s));
+}
+
+export const findDriver = (s: GameState, id: number) => s.drivers.find(d => d.id === id);
+/** How many runners they can reach in a day. */
+export const stops = ({ skill }: Driver) => Math.floor(DRIVERS.stopsBase + skill * DRIVERS.stopsPerSkill);
+
+export function hireDriver(s: GameState, id: number): boolean {
+  const driver = s.driverCandidates.find(d => d.id === id);
+  if (!driver || s.drivers.length >= DRIVERS.max) return false;
+  s.driverCandidates = s.driverCandidates.filter(d => d.id !== id);
+  s.drivers.push(driver);
+  say(s, `${driver.name} drives for you now, for ${money(driver.wage)} a day.`, 'good');
+  return true;
+}
+
+export function fireDriver(s: GameState, id: number): boolean {
+  const driver = findDriver(s, id);
+  if (!driver) return false;
+  s.drivers = s.drivers.filter(d => d !== driver);
+  for (const m of s.muscle) if (m.guards === id) m.guards = null;
+  say(s, `You let ${driver.name} go.`);
+  return true;
+}

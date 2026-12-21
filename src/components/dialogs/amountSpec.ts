@@ -2,10 +2,14 @@ import { goodById } from '../../game/config/goods';
 import { GOONS } from '../../game/config/goons';
 import { SHARK } from '../../game/config/people';
 import { RULES } from '../../game/config/rules';
+import { supplierOf } from '../../game/config/suppliers';
+import { findRunner } from '../../game/crew/members';
+import { handOffMax } from '../../game/crew/posts';
 import { money } from '../../game/format';
 import { inTrouble, moneyMax, stashMax } from '../../game/homeBase';
 import type { Move } from '../../game/moves';
-import { maxBuy, room } from '../../game/selectors';
+import { isEndless, maxBuy, room, sellPrice, stashRoom } from '../../game/selectors';
+import { orderMax, stillDue, unitPrice } from '../../game/suppliers/deal';
 import type { GameState } from '../../game/types';
 import type { AmountRequest } from './dialogRequest';
 
@@ -22,16 +26,19 @@ export interface AmountSpec {
 
 type TradeRequest = Extract<AmountRequest, { type: 'trade' }>;
 type StashRequest = Extract<AmountRequest, { type: 'moveStash' }>;
+type OrderRequest = Extract<AmountRequest, { type: 'order' }>;
+type HandOffRequest = Extract<AmountRequest, { type: 'handOff' }>;
 type MoneyRequest = Extract<AmountRequest, { type: 'money' }>;
 
 function tradeSpec(s: GameState, { action, good }: TradeRequest): AmountSpec {
   const name = goodById(good).name.toLowerCase();
   const price = s.prices[good] ?? 0;
+  const selling = sellPrice(s, good) ?? 0;
   const total = (n: number) => `Total ${money(n * price)}`;
   const move = (qty: number): Move => ({ type: action, good, qty });
   switch (action) {
     case 'buy': return { title: `Buy ${name}`, verb: 'Buy', max: maxBuy(s, good), line: `${money(price)} each. You can carry ${room(s)} more.`, total, move };
-    case 'sell': return { title: `Sell ${name}`, verb: 'Sell', max: s.bag[good], line: `${money(price)} each. You paid ${money(s.paid[good])}.`, total, move };
+    case 'sell': return { title: `Sell ${name}`, verb: 'Sell', max: s.bag[good], line: `${money(selling)} each. You paid ${money(s.paid[good])}.`, total: n => `Total ${money(n * selling)}`, move };
     case 'drop': return {
       title: `Drop ${name}`, verb: 'Drop', max: s.bag[good], move, total: n => `${n} of ${s.bag[good]}`,
       line: 'Nobody is buying here. Dropping it frees up space, but you get nothing.',
@@ -57,10 +64,34 @@ function stashSpec(s: GameState, { dir, good }: StashRequest): AmountSpec {
   return {
     title: leaving ? `Leave ${name}` : `Take ${name}`,
     verb: leaving ? 'Leave' : 'Take',
-    line: leaving ? `You have ${s.bag[good]} on you.` : `You have ${s.stash[good]} stashed, and room for ${room(s)} more in your coat.`,
+    line: leaving ? `You have ${s.bag[good]} on you.${isEndless(s) ? ` There's room for ${stashRoom(s)} in the stash.` : ''}` : `You have ${s.stash[good]} stashed, and room for ${room(s)} more in your coat.`,
     max,
     total: n => `${n} of ${max}`,
     move: qty => ({ type: 'stash', good, dir, qty }),
+  };
+}
+
+function orderSpec(s: GameState, { good }: OrderRequest): AmountSpec {
+  const deal = s.supplies[good]?.deal;
+  const price = deal ? unitPrice(deal) : 0;
+  const due = deal ? stillDue(deal) : 0;
+  return {
+    title: `Order ${supplierOf(good).unit}`, verb: 'Order', max: deal ? orderMax(s, deal) : 0,
+    line: `${money(price)} each, delivered to your stash, which has room for ${stashRoom(s)}. ${due ? `You still have to buy ${due} this month.` : "You've bought enough for this month."}`,
+    total: n => `Total ${money(n * price)}`,
+    move: qty => ({ type: 'order', good, qty }),
+  };
+}
+
+function handOffSpec(s: GameState, { id }: HandOffRequest): AmountSpec {
+  const runner = findRunner(s, id);
+  const good = runner?.post?.good ?? 'coke';
+  const max = runner ? handOffMax(s, runner) : 0;
+  return {
+    title: `Hand over ${goodById(good).name.toLowerCase()}`, verb: 'Hand over', max,
+    line: `You have ${s.bag[good]} on you, and ${runner?.name} can take ${max} more.`,
+    total: n => `${n} of ${max}`,
+    move: qty => ({ type: 'handOff', id, qty }),
   };
 }
 
@@ -68,6 +99,8 @@ export function amountSpec(s: GameState, request: AmountRequest): AmountSpec {
   switch (request.type) {
     case 'trade': return tradeSpec(s, request);
     case 'money': return moneySpec(s, request);
+    case 'handOff': return handOffSpec(s, request);
+    case 'order': return orderSpec(s, request);
     case 'moveStash': return stashSpec(s, request);
   }
 }

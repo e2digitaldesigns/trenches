@@ -12,7 +12,6 @@ export function promote(s: GameState, id: number): boolean {
   const r = findRunner(s, id);
   if (!r || !canPromote(s, r)) return false;
   recall(s, id);
-  r.wage *= CREW.lieutenantWage;
   s.lieutenant = id;
   say(s, `${r.name} is your lieutenant now. They run the street for you.`, 'good');
   return true;

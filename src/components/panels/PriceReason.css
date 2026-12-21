@@ -1,0 +1,5 @@
+.price-reason{font-size:14px;line-height:1.4;color:var(--soft)}
+.price-reason.high b{color:var(--hot)}
+.price-reason.low b{color:var(--good)}
+.market-row .price-reason{grid-column:1/-1}
+.market-row .price-reason b{font-size:14px}

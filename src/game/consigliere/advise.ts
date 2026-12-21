@@ -1,0 +1,21 @@
+import { CONSIGLIERE as C } from '../config/consigliere';
+import { chance } from '../rng';
+import type { Consigliere, GameState } from '../types';
+import { TOPICS } from './topics';
+
+export const rightOdds = ({ skill }: Consigliere) => C.rightBase + skill * C.rightPerSkill;
+
+/**
+ * Fills in the day's advice, one piece per point of skill, most pressing first.
+ * They always have a good answer in mind, but every so often they give you a bad one, and nothing gives it away.
+ */
+export function advise(s: GameState, inOffice = false) {
+  s.tips = [];
+  if (!s.consigliere || s.over) return;
+  for (const topic of TOPICS) {
+    if (s.tips.length >= s.consigliere.skill) return;
+    if (inOffice && topic.streetOnly) continue;
+    const answers = topic.think(s);
+    if (answers) s.tips.push(chance(s, rightOdds(s.consigliere)) ? answers.good : answers.bad);
+  }
+}

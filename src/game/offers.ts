@@ -1,4 +1,5 @@
 import { RULES } from './config/rules';
+import { book } from './ledger';
 import { say } from './log';
 import type { GameState, Offer } from './types';
 
@@ -7,6 +8,7 @@ export function answerOffer(s: GameState, offer: Offer, yes: boolean): boolean {
   s.pending.shift();
   if (!yes) return true;
   s.cash -= offer.price;
+  book(s, offer.type === 'doctor' ? 'health' : 'gear', -offer.price);
   if (offer.type === 'coat') {
     s.space += RULES.coatBonus;
     say(s, `New coat. ${RULES.coatBonus} more pockets.`, 'good');

@@ -1,4 +1,5 @@
 import { RULES } from '../../game/config/rules';
+import { isBoss } from '../../game/estate/properties';
 import { money, shortMoney } from '../../game/format';
 import { isEndless, room } from '../../game/selectors';
 import { useGame } from '../../state/useGame';
@@ -10,13 +11,14 @@ import './StatsBar.css';
 
 export function StatsBar() {
   const { state: s } = useGame();
+  const boss = isBoss(s);
   const used = s.space - room(s);
   const gunNote = s.guns ? `${s.guns} gun${s.guns > 1 ? 's use' : ' uses'} ${s.guns * RULES.gunSpace}` : '';
   return (
     <section className={isEndless(s) ? 'stats with-respect' : 'stats'} aria-label="Your numbers">
       <Stat label="Day" value={isEndless(s) ? s.day : `${s.day} of ${s.days}`} />
-      <Stat label="Cash" value={shortMoney(s.cash)} title={money(s.cash)} />
-      <Stat label="Bank" value={shortMoney(s.bank)} title={money(s.bank)} />
+      <Stat label={boss ? 'Dirty cash' : 'Cash'} value={shortMoney(s.cash)} title={money(s.cash)} />
+      <Stat label={boss ? 'Clean money' : 'Bank'} value={shortMoney(s.bank)} title={money(s.bank)} />
       <Stat label="Debt" value={shortMoney(s.debt)} title={money(s.debt)} note={debtNote(s)} className="debt" />
       <Stat label="Coat" value={`${used} of ${s.space}`} bar={(used / s.space) * 100} note={gunNote} />
       <Stat label="Health" value={s.health} bar={s.health} />
