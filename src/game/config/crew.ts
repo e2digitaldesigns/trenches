@@ -51,7 +51,7 @@ export const CORNERS: Record<PlaceId, Corner> = {
 };
 
 /** How much an average corner sells in a day. */
-export const SELLS: Record<GoodId, number> = { coke: 8, heroin: 14, acid: 28, weed: 60, speed: 110, ludes: 160 };
+export const SELLS: Record<GoodId, number> = { coke: 10, heroin: 17, acid: 35, weed: 75, speed: 135, ludes: 200 };
 
 export const NAMES = [
   'Ace', 'Birdie', 'Dee', 'Echo', 'Fitz', 'Gil', 'Hutch', 'Izzy', 'Joss', 'Keys', 'Lou', 'Moe',

@@ -1,0 +1,3 @@
+.market-news ul{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.market-news li{padding:10px 12px;border-radius:6px;background:var(--panel)}
+.market-news li>div{display:flex;justify-content:space-between;gap:12px}

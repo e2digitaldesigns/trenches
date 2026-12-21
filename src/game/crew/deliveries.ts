@@ -1,8 +1,9 @@
 import { DRIVERS } from '../config/drivers';
-import { supplierOf, usualPrice } from '../config/suppliers';
+import { supplierOf } from '../config/suppliers';
 import { say } from '../log';
 import { robberyRate } from '../respect';
 import { chance } from '../rng';
+import { marketPrice } from '../supplyDemand';
 import type { Driver, GameState, Post, Runner } from '../types';
 import { stops } from './drivers';
 import { runners } from './members';
@@ -52,7 +53,7 @@ function drop(s: GameState, driver: Driver, r: Posted): boolean {
   if (chance(s, DRIVERS.robbed * (1 - (driver.skill - 1) * DRIVERS.saferPerSkill) * robberyRate(s))) {
     const cost = s.stashPaid[good];
     s.stash[good] -= units;
-    if (stolenFrom(s, { type: 'robbery', victim: driver.id, to: r.id, lost: Math.round(units * usualPrice(good)), good, units, cost }, `Somebody robbed ${driver.name}'s car and took ${units} ${supplierOf(good).unit}.`)) return false;
+    if (stolenFrom(s, { type: 'robbery', victim: driver.id, to: r.id, lost: Math.round(units * marketPrice(s, good)), good, units, cost }, `Somebody robbed ${driver.name}'s car and took ${units} ${supplierOf(good).unit}.`)) return false;
     s.stash[good] += units; // the guards stopped it
   }
   load(s, r);

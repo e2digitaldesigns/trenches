@@ -1,7 +1,7 @@
 import { SHARK_SHORT } from '../config/people';
 import { DEAL_NAMES, supplierOf, termsOf } from '../config/suppliers';
 import { money, shortMoney } from '../format';
-import { place } from '../selectors';
+import { canBank } from '../homeBase';
 import { supplies } from '../suppliers/deal';
 import type { GameState, Tip } from '../types';
 import type { Answers } from './topics';
@@ -10,7 +10,7 @@ export function aboutDebt(s: GameState): Answers | null {
   if (!s.debt || s.cash < s.debt) return null;
   return {
     good: {
-      text: `Pay ${SHARK_SHORT} off${place(s).home ? '' : " next time you're in the Bronx"}. You owe ${money(s.debt)}, and it grows 10% every day.`,
+      text: `Pay ${SHARK_SHORT} off${canBank(s) ? '' : " next time you're in the Bronx"}. You owe ${money(s.debt)}, and it grows 10% every day.`,
       move: { type: 'money', kind: 'repay', amount: s.debt },
     },
     bad: { text: `Let ${SHARK_SHORT} wait. You owe ${money(s.debt)}, and that money does more for you on the street.` },

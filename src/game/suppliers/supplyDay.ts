@@ -1,9 +1,10 @@
-import { SUPPLIERS, SUPPLY, supplierOf, usualPrice, type Supplier } from '../config/suppliers';
+import { SUPPLIERS, SUPPLY, supplierOf, type Supplier } from '../config/suppliers';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
 import { chance, spread } from '../rng';
 import { isEndless, worth } from '../selectors';
+import { marketPrice } from '../supplyDemand';
 import type { GameState, SupplyDeal } from '../types';
 import { stillDue, supplies } from './deal';
 import { countSales, dealerDemand } from './sales';
@@ -36,7 +37,7 @@ function sellToDealers(s: GameState, deal: SupplyDeal) {
   const { good } = deal;
   const n = Math.min(s.stash[good], Math.round(dealerDemand(s, deal) * spread(s, SUPPLY.dealerSpread)));
   if (!n) return;
-  const made = n * Math.round(usualPrice(good) * spread(s, SUPPLY.dealerPay));
+  const made = n * Math.round(marketPrice(s, good) * spread(s, SUPPLY.dealerPay));
   s.stash[good] -= n;
   s.cash += made;
   book(s, 'dealers', made - Math.round(n * s.stashPaid[good]));

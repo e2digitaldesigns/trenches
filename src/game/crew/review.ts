@@ -1,6 +1,7 @@
 import { CREW } from '../config/crew';
 import { supplierOf } from '../config/suppliers';
 import { money, percent } from '../format';
+import { whyPrice } from '../supplyDemand';
 import type { GameState, Runner } from '../types';
 import { dailySales } from './posts';
 
@@ -22,7 +23,9 @@ export function reviewRunner(s: GameState, r: Runner): Finding[] {
     ? [{ flag: 'Seems unhappy', text: 'They seem unhappy. Unhappy people steal and quit, and a bigger percentage would help.', fix: 'raise' }]
     : [];
   if (r.id === s.lieutenant || !r.post) return unhappy;
-  return [...lowOnProduct(s, r), ...missingMoney(r), ...badName(r), ...unhappy, ...lastDay(r)];
+  const market = whyPrice(s, r.post.good);
+  const news: Finding[] = market ? [{ text: `${market.direction === 'high' ? 'Prices are up, so their goal is too.' : 'Prices are down, so their goal is too.'} ${market.text}` }] : [];
+  return [...lowOnProduct(s, r), ...missingMoney(r), ...badName(r), ...unhappy, ...news, ...lastDay(r)];
 }
 
 function lowOnProduct(s: GameState, r: Runner): Finding[] {

@@ -2,11 +2,11 @@ import { CORNERS, CREW, SELLS } from '../config/crew';
 import { FUNDRAISERS } from '../config/fundraisers';
 import { goodById } from '../config/goods';
 import { placeById } from '../config/places';
-import { usualPrice } from '../config/suppliers';
 import { say } from '../log';
 import { hasPerk } from '../perks';
 import { clampQty } from '../quantity';
 import { place } from '../selectors';
+import { customers, marketPrice } from '../supplyDemand';
 import { removeFromBag } from '../trade';
 import type { GameState, GoodId, PlaceId, Post, Runner } from '../types';
 import { clearReports, findRunner, lieutenant } from './members';
@@ -21,11 +21,11 @@ export function dailySales(s: GameState, r: Runner, job: Job): number {
   const help = 1 + (boss ? boss.skill * CREW.lieutenantBonus : 0);
   const crowds = hasPerk(s, 'crewBoost') ? FUNDRAISERS.crewBoost : 1;
   const known = 1 + (r.rep - CREW.repStart) * CREW.repSales;
-  return SELLS[job.good] * CORNERS[job.place].take * skill * help * crowds * known;
+  return SELLS[job.good] * CORNERS[job.place].take * skill * help * crowds * known * customers(s, job.good);
 }
 
 /** What an honest runner should hand you on a normal day, after their percentage. */
-export const dailyGoal = (s: GameState, r: Runner, job: Job, units = dailySales(s, r, job)) => Math.round(units * usualPrice(job.good) * (1 - r.share));
+export const dailyGoal = (s: GameState, r: Runner, job: Job, units = dailySales(s, r, job)) => Math.round(units * marketPrice(s, job.good) * (1 - r.share));
 
 /** The most a runner can hold. */
 export const bagSize = (s: GameState, r: Runner, job: Job) => Math.ceil(dailySales(s, r, job) * CREW.bagDays);

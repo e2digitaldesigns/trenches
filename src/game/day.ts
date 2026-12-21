@@ -27,6 +27,7 @@ interface DayPlan {
 /** Moves time forward one day. */
 export function passDay(s: GameState, { news, idleRunner, inOffice = false }: DayPlan) {
   s.day++;
+  if (inOffice) s.at = 'bronx'; // that's where the office is
   s.report = emptyReport();
   const owed = s.debt;
   s.debt = Math.min(RULES.debtMax, Math.round(s.debt * (1 + RULES.debtRate)));

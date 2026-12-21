@@ -7,6 +7,7 @@ import { say } from '../log';
 import { isScared, robberyRate } from '../respect';
 import { between, chance, spread } from '../rng';
 import { countSales } from '../suppliers/sales';
+import { marketPrice } from '../supplyDemand';
 import type { GameState, Post, Runner } from '../types';
 import { checkArrest } from './arrests';
 import { rollCandidates } from './candidates';
@@ -52,7 +53,7 @@ export function rollFaces(s: GameState) {
 /** One runner's day. They keep their percentage and hand you the rest. Returns what they say you're owed. */
 function workCorner(s: GameState, r: PostedRunner): number {
   const { post } = r;
-  const price = usualPrice(post.good);
+  const price = marketPrice(s, post.good);
   const rate = dailySales(s, r, post);
   const goal = dailyGoal(s, r, post, Math.min(post.stock, rate));
   if (chance(s, CREW.badDay)) {

@@ -84,3 +84,19 @@ test('stash space has to be bought in endless games only', () => {
   expect([more.stash.weed, more.bag.weed, s.cash - more.cash]).toEqual([40, 20, 500]);
   expect(play({ ...newGame(30, 1), ...holding }, { type: 'stash', good: 'weed', dir: 'in', qty: 60 }).stash.weed).toBe(60);
 });
+
+test('with an office you can bank and send product to the stash from anywhere', () => {
+  const s = game({ at: 'harlem', bank: 5e5, debt: 2000, stashSpace: 80, bag: { ...newGame(0, 1).bag, weed: 30 } });
+  expect(play(s, { type: 'money', kind: 'withdraw', amount: 1e5 }).cash).toBe(1.1e6);
+  expect(play(s, { type: 'money', kind: 'repay', amount: 2000 }).debt).toBe(0);
+  const stashed = play(s, { type: 'stash', good: 'weed', dir: 'in', qty: 30 });
+  expect(stashed.stash.weed).toBe(30);
+  // Filling your coat takes being in the Bronx, and a day at the office puts you there.
+  expect(applyMove(stashed, { type: 'stash', good: 'weed', dir: 'out', qty: 30 })).toBeNull();
+  const next = play(stashed, { type: 'endDay' });
+  expect(next.at).toBe('bronx');
+  expect(play({ ...next, pending: [] }, { type: 'stash', good: 'weed', dir: 'out', qty: 30 }).bag.weed).toBe(30);
+  // Before the office, all of it takes a trip to the Bronx.
+  expect(applyMove({ ...s, stage: 'crew' }, { type: 'money', kind: 'withdraw', amount: 1e5 })).toBeNull();
+  expect(applyMove({ ...s, stage: 'crew' }, { type: 'stash', good: 'weed', dir: 'in', qty: 30 })).toBeNull();
+});

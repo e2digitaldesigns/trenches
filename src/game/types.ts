@@ -254,6 +254,16 @@ export interface PlayerRecord {
   sold: Bag;
 }
 
+/** Something in the news that's moving prices. */
+export interface MarketEvent {
+  /** Id in MARKET_NEWS. */
+  id: string;
+  /** Supply or demand compared to normal, at its strongest. */
+  change: number;
+  days: number;
+  left: number;
+}
+
 /** One kind of money made or spent. */
 export type LedgerLine =
   | 'sales' | 'crew' | 'commission' | 'route' | 'dealers' | 'rent' | 'loot'
@@ -307,6 +317,12 @@ export interface GameState {
   paid: Bag;
   prices: Partial<Bag>;
   flags: Partial<Record<GoodId, 'spike' | 'crash'>>;
+  /** Supply and demand. Endless games only. */
+  market: {
+    events: MarketEvent[];
+    /** How much your own trading has added to the street, compared to what the city sells in a day. */
+    glut: Bag;
+  };
   log: LogEntry[];
   pending: Pending[];
   /** What happened during the last move. */

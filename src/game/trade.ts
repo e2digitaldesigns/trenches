@@ -6,6 +6,7 @@ import { say } from './log';
 import { clampQty } from './quantity';
 import { maxBuy, sellPrice } from './selectors';
 import { countSales } from './suppliers/sales';
+import { tradeOnMarket } from './supplyDemand';
 import type { GameState, GoodId } from './types';
 
 export function addToBag(s: GameState, id: GoodId, n: number, price: number) {
@@ -25,6 +26,7 @@ export function buy(s: GameState, id: GoodId, qty: number): boolean {
   if (!n || !price) return false;
   addToBag(s, id, n, price);
   s.cash -= n * price;
+  tradeOnMarket(s, id, -n);
   return true;
 }
 

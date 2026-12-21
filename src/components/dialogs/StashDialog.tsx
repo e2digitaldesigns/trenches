@@ -1,6 +1,6 @@
 import { GOODS } from '../../game/config/goods';
-import { stashMax, stashSpacePrice } from '../../game/homeBase';
-import { isEndless, room, stashed } from '../../game/selectors';
+import { canStash, stashMax, stashSpacePrice } from '../../game/homeBase';
+import { isEndless, place, room, stashed } from '../../game/selectors';
 import { RULES } from '../../game/config/rules';
 import { money } from '../../game/format';
 import { useGame } from '../../state/useGame';
@@ -26,6 +26,7 @@ export function StashDialog({ onOpen, onClose }: Props) {
           <button disabled={s.cash < price} onClick={() => play({ type: 'buyStashSpace' })}>Add {RULES.stashBonus}, {money(price)}</button>
         </div>
       )}
+      {!canStash(s, 'out') && <p className="hint">You're in {place(s).name.replace('The ', 'the ')}. You can send product to the stash from here, but to take some you have to be in the Bronx. A day at the office gets you there.</p>}
       {GOODS.map(({ id, name }) => (
         <div key={id} className="stash-row">
           <span><b>{name}</b><br />{s.bag[id]} on you, {s.stash[id]} stashed</span>

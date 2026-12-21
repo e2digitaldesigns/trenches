@@ -21,6 +21,9 @@ export function moneyMax(s: GameState, kind: MoneyMove): number {
   }
 }
 
+/** The bank and the shark are in the Bronx, but once you have an office you can call them. */
+export const canBank = (s: GameState) => Boolean(place(s).home) || isBoss(s);
+
 /** Already in deep with the shark, so borrowing more doesn't buy extra time. */
 export const inTrouble = (s: GameState) => s.debt >= GOONS.start || s.grudge > 0;
 
@@ -43,7 +46,7 @@ function borrow(s: GameState, n: number) {
 
 export function moveMoney(s: GameState, kind: MoneyMove, amount: number): boolean {
   const n = clampQty(amount, moneyMax(s, kind));
-  if (!place(s).home || !n) return false;
+  if (!canBank(s) || !n) return false;
   if (kind === 'repay') repay(s, n);
   else if (kind === 'borrow') borrow(s, n);
   else {
@@ -54,8 +57,14 @@ export function moveMoney(s: GameState, kind: MoneyMove, amount: number): boolea
   return true;
 }
 
+/** With an office, somebody runs things back to the stash for you. Filling your own coat still takes being in the Bronx. */
+export const canStash = (s: GameState, dir: 'in' | 'out') => Boolean(place(s).home) || (dir === 'in' && isBoss(s));
+
 /** The most you can move in or out of the stash right now. */
-export const stashMax = (s: GameState, id: GoodId, dir: 'in' | 'out') => (dir === 'in' ? Math.min(s.bag[id], stashRoom(s)) : Math.max(0, Math.min(s.stash[id], room(s))));
+export function stashMax(s: GameState, id: GoodId, dir: 'in' | 'out'): number {
+  if (!canStash(s, dir)) return 0;
+  return dir === 'in' ? Math.min(s.bag[id], stashRoom(s)) : Math.max(0, Math.min(s.stash[id], room(s)));
+}
 
 /** Every addition costs more than the last: $500, $2,000, $4,500 and so on. */
 export const stashSpacePrice = (s: GameState) => RULES.stashPrice * (s.stashSpace / RULES.stashBonus + 1) ** 2;
@@ -79,7 +88,7 @@ export function addToStash(s: GameState, id: GoodId, n: number, price: number) {
 
 export function moveStash(s: GameState, id: GoodId, dir: 'in' | 'out', qty: number): boolean {
   const n = clampQty(qty, stashMax(s, id, dir));
-  if (!place(s).home || !n) return false;
+  if (!n) return false;
   if (dir === 'in') {
     addToStash(s, id, n, s.paid[id]);
     s.bag[id] -= n;
