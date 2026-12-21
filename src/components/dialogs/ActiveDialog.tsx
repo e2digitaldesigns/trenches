@@ -2,6 +2,7 @@ import { useGame } from '../../state/useGame';
 import { useNotices } from '../../state/useNotices';
 import { GuardDialog } from '../crew/GuardDialog';
 import { HireDialog } from '../crew/HireDialog';
+import { LawyerDialog } from '../crew/LawyerDialog';
 import { RunnerDialog } from '../crew/RunnerDialog';
 import { AlertsDialog } from './AlertsDialog';
 import { AmountDialog } from './AmountDialog';
@@ -41,6 +42,7 @@ export function ActiveDialog({ request, onOpen, onClose }: Props) {
     case 'moveStash': return <AmountDialog request={request} onClose={() => onOpen({ type: 'stash' })} />;
     case 'stash': return <StashDialog onOpen={onOpen} onClose={onClose} />;
     case 'hire': return <HireDialog onClose={onClose} />;
+    case 'lawyer': return <LawyerDialog onClose={onClose} />;
     case 'guard': return <GuardDialog id={request.id} onClose={onClose} />;
     case 'runner': return <RunnerDialog id={request.id} onClose={onClose} />;
     case 'welcome': return <NewGameDialog onClose={onClose} />;

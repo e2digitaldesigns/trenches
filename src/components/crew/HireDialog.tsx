@@ -33,6 +33,15 @@ export function HireDialog({ onClose }: Props) {
       ))}
       {!s.muscleCandidates.length && <p>Nobody is looking right now.</p>}
       <p className="hint">A guard keeps robbers off one runner, or off you. They're also the best people to send after somebody.</p>
+      <h3>Lawyer</h3>
+      {s.lawyerCandidate
+        ? (
+          <CandidateCard name={s.lawyerCandidate.name} wage={s.lawyerCandidate.wage} full={false} onHire={() => play({ type: 'hireLawyer' })}>
+            <Rating label="Skill" value={s.lawyerCandidate.skill} />
+          </CandidateCard>
+        )
+        : <p>Nobody is looking right now.</p>}
+      <p className="hint">When a runner gets arrested, a lawyer can get them off and get your money back.{s.lawyer && ` Hiring a new one replaces ${s.lawyer.name}.`}</p>
       <div className="dialog-buttons"><button onClick={onClose}>Done</button></div>
     </Dialog>
   );

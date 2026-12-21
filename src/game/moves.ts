@@ -1,5 +1,6 @@
-import { answerArrest } from './crew/arrests';
+import { answerArrest, type ArrestChoice } from './crew/arrests';
 import { answerTheft, checkBooks, type TheftChoice } from './crew/books';
+import { fireLawyer, hireLawyer } from './crew/lawyer';
 import { fireMuscle, hireMuscle, setGuard } from './crew/muscle';
 import { assign, recall } from './crew/posts';
 import { promote } from './crew/promotion';
@@ -29,7 +30,7 @@ export type CrewMove =
   | { type: 'hireMuscle' | 'fireMuscle'; id: number }
   | { type: 'guard'; id: number; who: GuardPost }
   | { type: 'assign'; id: number; place: PlaceId; good: GoodId; budget: number }
-  | { type: 'buyRoom' };
+  | { type: 'buyRoom' | 'hireLawyer' | 'fireLawyer' };
 
 /** Answers to whatever is waiting on the player. */
 export type Answer =
@@ -38,7 +39,7 @@ export type Answer =
   | { type: 'goons'; choice: 'pay' | 'run' | 'shoot' }
   | { type: 'mugging'; choice: MuggingChoice }
   | { type: 'robbery'; choice: PaybackChoice }
-  | { type: 'arrest'; choice: 'bail' | 'leave' }
+  | { type: 'arrest'; choice: ArrestChoice }
   | { type: 'theft'; choice: TheftChoice }
   | { type: 'continue' };
 
@@ -76,6 +77,8 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'buyRoom': return buyRoom(s);
     case 'hireMuscle': return hireMuscle(s, move.id);
     case 'fireMuscle': return fireMuscle(s, move.id);
+    case 'hireLawyer': return hireLawyer(s);
+    case 'fireLawyer': return fireLawyer(s);
     case 'guard': return setGuard(s, move.id, move.who);
     default: return false; // an answer with nothing waiting
   }

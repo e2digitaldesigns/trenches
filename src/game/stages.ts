@@ -1,5 +1,6 @@
 import { STAGES } from './config/stages';
 import { rollCandidates } from './crew/candidates';
+import { rollLawyer } from './crew/lawyer';
 import { rollMuscle } from './crew/muscle';
 import { say } from './log';
 import { isEndless, worth } from './selectors';
@@ -14,6 +15,7 @@ export function checkStage(s: GameState, stages = STAGES) {
   if (next.id === 'crew') {
     rollCandidates(s);
     rollMuscle(s);
+    rollLawyer(s);
   }
   s.pending.push({ type: 'stage', stage: next.id });
   say(s, `You've moved up. New stage: ${next.title.toLowerCase()}.`, 'good');

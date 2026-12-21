@@ -10,6 +10,6 @@ export type AmountRequest =
 export type DialogRequest =
   | AmountRequest
   | { type: 'runner' | 'guard'; id: number }
-  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'hire' | 'alerts' };
+  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'hire' | 'lawyer' | 'alerts' };
 
 export type OpenDialog = (request: DialogRequest) => void;

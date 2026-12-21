@@ -80,6 +80,17 @@ export interface Arrest {
   type: 'arrest';
   runner: number;
   bail: number;
+  /** What the cops took off them. */
+  seized: number;
+  lawyerTried: boolean;
+}
+
+export interface Lawyer {
+  id: number;
+  name: string;
+  /** From 1 to 5. */
+  skill: number;
+  wage: number;
 }
 
 /** You checked a runner's books and found money missing. */
@@ -114,6 +125,7 @@ export type Pending = CopEncounter | GoonEncounter | Offer | Mugging | Robbery |
 export type Notice =
   | { type: 'mugged'; lost: number }
   | { type: 'found'; good: GoodId; count: number }
+  | { type: 'freed'; line: string }
   | { type: 'payback'; won: boolean; line: string }
   | { type: 'runnerQuit'; name: string; taken: number };
 
@@ -130,6 +142,8 @@ export interface PlayerRecord {
   abandoned: number;
   examples: number;
   paybacks: number;
+  /** Arrests the dirty cop made disappear. He's keeping count. */
+  dirtyFavors: number;
 }
 
 export interface GameState {
@@ -168,6 +182,9 @@ export interface GameState {
   candidates: Candidate[];
   muscle: Guard[];
   muscleCandidates: MuscleCandidate[];
+  /** On retainer. */
+  lawyer: Lawyer | null;
+  lawyerCandidate: Lawyer | null;
   /** How many runners you have room for. The lieutenant doesn't count. */
   crewRoom: number;
   /** Id of the runner who runs the street for you. */

@@ -7,6 +7,7 @@ import { robberyRate } from '../respect';
 import type { GameState, Post, Robbery, Runner } from '../types';
 import { checkArrest } from './arrests';
 import { rollCandidates } from './candidates';
+import { rollLawyer } from './lawyer';
 import { changeLoyalty, lieutenant, removeRunner, runners } from './members';
 import { exposure, rollMuscle } from './muscle';
 import { expectedProfit } from './posts';
@@ -20,8 +21,9 @@ export function workDay(s: GameState, idle?: number) {
   if (s.day % CREW.newFacesEvery === 0) {
     rollCandidates(s);
     rollMuscle(s);
+    rollLawyer(s);
   }
-  if (!s.crew.length && !s.muscle.length) return;
+  if (!s.crew.length && !s.muscle.length && !s.lawyer) return;
 
   const working = runners(s).filter(isPosted).filter(r => r.id !== idle);
   const results = working.map(r => ({ name: r.name, made: workCorner(s, r) }));
@@ -72,15 +74,16 @@ function payLieutenant(s: GameState, crewMade: number, idle?: number) {
   report(boss, cut + extra);
 }
 
-export const payroll = (s: GameState) => [...s.crew, ...s.muscle].reduce((sum, member) => sum + member.wage, 0);
+export const payroll = (s: GameState) => [...s.crew, ...s.muscle].reduce((sum, member) => sum + member.wage, s.lawyer?.wage ?? 0);
 
 /** Wages come out of cash, then the bank. */
 function payWages(s: GameState) {
   const due = payroll(s);
   if (s.cash + s.bank < due) {
     for (const r of s.crew) changeLoyalty(r, CREW.loyalty.unpaid);
-    s.muscle = []; // they're only here for the money
-    say(s, "You couldn't make payroll. The crew won't forget it, and any muscle you had walked off.", 'bad');
+    s.muscle = []; // these two are only here for the money
+    s.lawyer = null;
+    say(s, "You couldn't make payroll. The crew won't forget it, and any muscle or lawyer you had walked off.", 'bad');
     return;
   }
   const fromCash = Math.min(s.cash, due);

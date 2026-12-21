@@ -22,6 +22,7 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
       };
     }
     case 'payback': return { title: notice.won ? 'The street got the message' : 'That went badly', button: 'Got it', line: notice.line };
+    case 'freed': return { title: "They're out", button: 'Good', line: notice.line };
     case 'runnerQuit': return {
       title: `${notice.name} quit`, button: 'Got it',
       line: `${notice.name} went to work for somebody else${notice.taken ? ` and took ${money(notice.taken)} of your money` : ''}.`,

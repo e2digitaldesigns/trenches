@@ -7,6 +7,7 @@ import { crewMoney } from '../../game/selectors';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import { GuardRow } from './GuardRow';
+import { LawyerRow } from './LawyerRow';
 import { RunnerRow } from './RunnerRow';
 
 interface Props {
@@ -25,6 +26,7 @@ export function CrewPanel({ onOpen }: Props) {
       <h2>Your crew</h2>
       {team.map(r => <RunnerRow key={r.id} runner={r} onOpen={onOpen} />)}
       {s.muscle.map(m => <GuardRow key={m.id} guard={m} onOpen={onOpen} />)}
+      {s.lawyer && <LawyerRow lawyer={s.lawyer} onOpen={onOpen} />}
       <div className="button-row">
         <button className={hasRoom(s) ? 'hot' : undefined} onClick={() => onOpen({ type: 'hire' })}>Hire</button>
         {price !== null && <button disabled={s.cash < price} onClick={() => play({ type: 'buyRoom' })}>Room for one more, {shortMoney(price)}</button>}
