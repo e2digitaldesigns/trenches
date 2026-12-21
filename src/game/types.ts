@@ -33,7 +33,101 @@ export interface Offer {
   price: number;
 }
 
-export type Pending = CopEncounter | GoonEncounter | Offer;
+export interface Post {
+  place: PlaceId;
+  good: GoodId;
+  /** Your money the runner is working with. */
+  budget: number;
+}
+
+export interface Candidate {
+  id: number;
+  name: string;
+  /** Both go from 1 to 5. */
+  skill: number;
+  heat: number;
+  wage: number;
+  /** 0 to 100. Players never see this. */
+  loyalty: number;
+}
+
+export interface Runner extends Candidate {
+  hiredOn: number;
+  post: Post | null;
+  /** What they said they made on recent days, newest first. */
+  reports: number[];
+  /** Taken from you since you last checked. Players never see this. */
+  skimmed: number;
+}
+
+/** Who a guard is protecting: you, a runner by id, or nobody yet. */
+export type GuardPost = 'you' | number | null;
+
+export interface MuscleCandidate {
+  id: number;
+  name: string;
+  /** From 1 to 5. */
+  strength: number;
+  wage: number;
+}
+
+export interface Guard extends MuscleCandidate {
+  guards: GuardPost;
+}
+
+/** A runner got picked up. */
+export interface Arrest {
+  type: 'arrest';
+  runner: number;
+  bail: number;
+  /** What the cops took off them. */
+  seized: number;
+  lawyerTried: boolean;
+}
+
+export interface Lawyer {
+  id: number;
+  name: string;
+  /** From 1 to 5. */
+  skill: number;
+  wage: number;
+}
+
+/** You checked a runner's books and found money missing. */
+export interface Theft {
+  type: 'theft';
+  runner: number;
+  amount: number;
+}
+
+export interface StageNews {
+  type: 'stage';
+  stage: StageId;
+}
+
+/** Somebody wants your money, and you still have it. */
+export interface Mugging {
+  type: 'mugging';
+  demand: number;
+}
+
+/** Somebody robbed you or one of your runners, and the street is watching what you do about it. */
+export interface Robbery {
+  type: 'robbery';
+  /** The runner who got robbed, or null if it was you. */
+  victim: number | null;
+  lost: number;
+}
+
+export type Pending = CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews;
+
+/** Something that just happened to the player. Nothing to decide, but worth seeing. */
+export type Notice =
+  | { type: 'mugged'; lost: number }
+  | { type: 'found'; good: GoodId; count: number }
+  | { type: 'freed'; line: string }
+  | { type: 'payback'; won: boolean; line: string }
+  | { type: 'runnerQuit'; name: string; taken: number };
 
 /** What the player has done so far. Later stages look back at this. */
 export interface PlayerRecord {
@@ -44,6 +138,12 @@ export interface PlayerRecord {
   bribesPaid: number;
   donated: number;
   borrowed: number;
+  bailed: number;
+  abandoned: number;
+  examples: number;
+  paybacks: number;
+  /** Arrests the dirty cop made disappear. He's keeping count. */
+  dirtyFavors: number;
 }
 
 export interface GameState {
@@ -58,6 +158,10 @@ export interface GameState {
   guns: number;
   health: number;
   stars: number;
+  /** How the street sees you, from 0 to 5. Letting robbers get away lowers it. */
+  respect: number;
+  /** Day the respect last changed. */
+  respectSince: number;
   /** How angry the shark is. Raised by shooting his goons, cleared by paying him off. */
   grudge: number;
   /** Goons stay away through this day. */
@@ -70,8 +174,22 @@ export interface GameState {
   flags: Partial<Record<GoodId, 'spike' | 'crash'>>;
   log: LogEntry[];
   pending: Pending[];
+  /** What happened during the last move. */
+  notices: Notice[];
   over: null | 'shot' | 'done';
   record: PlayerRecord;
+  crew: Runner[];
+  candidates: Candidate[];
+  muscle: Guard[];
+  muscleCandidates: MuscleCandidate[];
+  /** On retainer. */
+  lawyer: Lawyer | null;
+  lawyerCandidate: Lawyer | null;
+  /** How many runners you have room for. The lieutenant doesn't count. */
+  crewRoom: number;
+  /** Id of the runner who runs the street for you. */
+  lieutenant: number | null;
+  nextRunnerId: number;
   /** Random number generator state. Same seed and same moves always give the same run. */
   rng: number;
 }

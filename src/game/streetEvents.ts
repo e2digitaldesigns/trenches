@@ -1,26 +1,33 @@
 import { GOODS } from './config/goods';
 import { RULES } from './config/rules';
+import { exposure } from './crew/muscle';
 import { money } from './format';
 import { meetGoons } from './goons';
 import { say } from './log';
 import { meetCops } from './police';
+import { robberyRate } from './respect';
 import { between, chance, pick } from './rng';
-import { room } from './selectors';
+import { isEndless, room } from './selectors';
 import { addToBag } from './trade';
 import type { GameState } from './types';
 
 /** What happens on arrival. Cops and goons never show up on the same ride. */
 export function streetEvents(s: GameState) {
   if (meetCops(s) || meetGoons(s)) return;
-  if (s.cash > 500 && chance(s, RULES.mugChance)) getMugged(s);
+  if (s.cash > 500 && chance(s, RULES.mugChance * robberyRate(s) * exposure(s, 'you'))) getMugged(s);
   else if (room(s) > 0 && chance(s, RULES.findChance)) findBag(s);
   offerGear(s);
 }
 
 function getMugged(s: GameState) {
   const lost = Math.round((s.cash * between(s, 10, 30)) / 100);
+  if (isEndless(s)) {
+    s.pending.push({ type: 'mugging', demand: lost });
+    return;
+  }
   s.cash -= lost;
   say(s, `You got mugged on the platform and lost ${money(lost)}.`, 'bad');
+  s.notices.push({ type: 'mugged', lost });
 }
 
 function findBag(s: GameState) {
@@ -29,6 +36,7 @@ function findBag(s: GameState) {
   const n = Math.min(room(s), between(s, 2, 9));
   addToBag(s, g.id, n, 0);
   say(s, `Found ${n} ${g.name.toLowerCase()} in a bag somebody ditched on the train.`, 'good');
+  s.notices.push({ type: 'found', good: g.id, count: n });
 }
 
 function offerGear(s: GameState) {

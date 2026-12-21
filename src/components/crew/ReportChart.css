@@ -1,0 +1,5 @@
+.reports{margin-top:16px}
+.report-bars{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:88px;padding:0 6px;border-radius:6px;background:var(--bg)}
+.report-bars::after{content:"";position:absolute;left:0;right:0;bottom:var(--expected);border-top:2px dashed var(--ink)}
+.report-bars i{background:var(--good);border-radius:3px 3px 0 0}
+.report-bars .lost{background:var(--bad)}

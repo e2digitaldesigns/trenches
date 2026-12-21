@@ -18,7 +18,10 @@ export function EventLog({ onOpen }: Props) {
           <li key={log.length - i} className={entry.tone || undefined}><span>Day {entry.day}</span>{entry.text}</li>
         ))}
       </ol>
-      <button className="wide" onClick={() => onOpen({ type: 'saveCode' })}>Save code</button>
+      <div className="button-row">
+        <button onClick={() => onOpen({ type: 'alerts' })}>Alerts</button>
+        <button onClick={() => onOpen({ type: 'saveCode' })}>Save code</button>
+      </div>
     </section>
   );
 }

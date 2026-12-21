@@ -1,0 +1,46 @@
+import { CREW } from '../config/crew';
+import { RULES } from '../config/rules';
+import { passDay } from '../day';
+import { money } from '../format';
+import { say } from '../log';
+import type { GameState, Theft } from '../types';
+import { changeLoyalty, findRunner, removeRunner } from './members';
+
+/** Spends a day going over one person's books. Honest people don't like it. */
+export function checkBooks(s: GameState, id: number): boolean {
+  const r = findRunner(s, id);
+  if (!r) return false;
+  const missing = r.skimmed;
+  if (missing) s.pending.push({ type: 'theft', runner: id, amount: missing });
+  else changeLoyalty(r, CREW.loyalty.insulted);
+  passDay(s, `You spent the day going over ${r.name}'s books.`, id);
+  say(s, missing ? `${money(missing)} is missing from ${r.name}'s books.` : `${r.name}'s books are clean. They didn't like being checked.`, missing ? 'bad' : '');
+  return true;
+}
+
+export type TheftChoice = 'forgive' | 'fire' | 'example';
+
+export function answerTheft(s: GameState, { runner, amount }: Theft, choice: TheftChoice): boolean {
+  s.pending.shift();
+  const r = findRunner(s, runner);
+  if (!r) return true;
+  r.skimmed = 0;
+  if (choice === 'forgive') {
+    changeLoyalty(r, CREW.loyalty.forgiven);
+    say(s, `You let ${r.name} keep the job. They owe you one.`);
+    return true;
+  }
+  const share = choice === 'example' ? 1 : CREW.recovered;
+  const back = Math.round(amount * share);
+  s.cash += back;
+  removeRunner(s, r);
+  if (choice === 'fire') {
+    say(s, `You fired ${r.name} and got ${money(back)} back.`);
+    return true;
+  }
+  s.record.examples++;
+  s.stars = Math.min(RULES.maxStars, s.stars + 1);
+  for (const other of s.crew) changeLoyalty(other, CREW.loyalty.example);
+  say(s, `You ran ${r.name} out of town and got all ${money(back)} back. Everyone heard about it, including the cops.`);
+  return true;
+}

@@ -1,0 +1,5 @@
+.alert-switch{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-bottom:1px solid var(--line);font-weight:600;cursor:pointer}
+.alert-switch input{flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:14px;background:var(--line);appearance:none;cursor:pointer;transition:background .15s}
+.alert-switch input::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.alert-switch input:checked{background:var(--hot)}
+.alert-switch input:checked::after{transform:translateX(20px)}

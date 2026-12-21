@@ -3,7 +3,7 @@ import { GOONS } from '../../game/config/goons';
 import { SHARK } from '../../game/config/people';
 import { RULES } from '../../game/config/rules';
 import { money } from '../../game/format';
-import { inTrouble, moneyMax } from '../../game/homeBase';
+import { inTrouble, moneyMax, stashMax } from '../../game/homeBase';
 import type { Move } from '../../game/moves';
 import { maxBuy, room } from '../../game/selectors';
 import type { GameState } from '../../game/types';
@@ -21,6 +21,7 @@ export interface AmountSpec {
 }
 
 type TradeRequest = Extract<AmountRequest, { type: 'trade' }>;
+type StashRequest = Extract<AmountRequest, { type: 'moveStash' }>;
 type MoneyRequest = Extract<AmountRequest, { type: 'money' }>;
 
 function tradeSpec(s: GameState, { action, good }: TradeRequest): AmountSpec {
@@ -49,4 +50,24 @@ function moneySpec(s: GameState, { kind }: MoneyRequest): AmountSpec {
   }
 }
 
-export const amountSpec = (s: GameState, request: AmountRequest) => (request.type === 'trade' ? tradeSpec(s, request) : moneySpec(s, request));
+function stashSpec(s: GameState, { dir, good }: StashRequest): AmountSpec {
+  const name = goodById(good).name.toLowerCase();
+  const leaving = dir === 'in';
+  const max = stashMax(s, good, dir);
+  return {
+    title: leaving ? `Leave ${name}` : `Take ${name}`,
+    verb: leaving ? 'Leave' : 'Take',
+    line: leaving ? `You have ${s.bag[good]} on you.` : `You have ${s.stash[good]} stashed, and room for ${room(s)} more in your coat.`,
+    max,
+    total: n => `${n} of ${max}`,
+    move: qty => ({ type: 'stash', good, dir, qty }),
+  };
+}
+
+export function amountSpec(s: GameState, request: AmountRequest): AmountSpec {
+  switch (request.type) {
+    case 'trade': return tradeSpec(s, request);
+    case 'money': return moneySpec(s, request);
+    case 'moveStash': return stashSpec(s, request);
+  }
+}
