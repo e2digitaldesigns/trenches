@@ -51,8 +51,11 @@ export function moveMoney(s: GameState, kind: MoneyMove, amount: number): boolea
   return true;
 }
 
+/** The most you can move in or out of the stash right now. */
+export const stashMax = (s: GameState, id: GoodId, dir: 'in' | 'out') => (dir === 'in' ? s.bag[id] : Math.max(0, Math.min(s.stash[id], room(s))));
+
 export function moveStash(s: GameState, id: GoodId, dir: 'in' | 'out', qty: number): boolean {
-  const n = clampQty(qty, dir === 'in' ? s.bag[id] : Math.min(s.stash[id], room(s)));
+  const n = clampQty(qty, stashMax(s, id, dir));
   if (!place(s).home || !n) return false;
   const toStash = dir === 'in' ? n : -n;
   s.bag[id] -= toStash;

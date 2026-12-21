@@ -14,7 +14,7 @@ export function newGame(days: GameLength, seed: number): GameState {
     cash: RULES.cash, bank: 0, debt: RULES.debt, space: RULES.space, guns: 0, health: RULES.health,
     stars: 0, grudge: 0, graceUntil: 0,
     bag: emptyBag(), stash: emptyBag(), paid: emptyBag(),
-    prices: {}, flags: {}, log: [], pending: [], over: null,
+    prices: {}, flags: {}, log: [], pending: [], notices: [], over: null,
     record: { copFights: 0, copsDown: 0, goonFights: 0, beatings: 0, bribesPaid: 0, donated: 0, borrowed: 0, bailed: 0, abandoned: 0, examples: 0 },
     crew: [], candidates: [], crewRoom: CREW.startRoom, lieutenant: null, nextRunnerId: 1,
     rng: seed | 0,

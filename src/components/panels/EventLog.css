@@ -1,4 +1,5 @@
 .log ol{list-style:none;margin:10px 0 0;padding:0 10px 0 0;max-height:560px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
+.log .button-row button{flex:1}
 .log li{display:grid;grid-template-columns:52px minmax(0,1fr);padding:6px 0;font-size:15px;line-height:1.4}
 .log li span{color:var(--soft);font-size:14px}
 .log .good{color:var(--good)}

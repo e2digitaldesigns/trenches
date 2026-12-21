@@ -86,6 +86,7 @@ function robbed(s: GameState, r: PostedRunner): boolean {
   const lost = Math.round(r.post.budget * spread(s, CREW.robbedLoss));
   r.post.budget -= lost;
   say(s, `${r.name} says somebody robbed them. ${money(lost)} is gone.`, 'bad');
+  s.notices.push({ type: 'runnerRobbed', name: r.name, lost });
   return true;
 }
 
@@ -98,4 +99,5 @@ function settleMood(s: GameState, r: Runner) {
   if (r.post) r.post.budget -= taken;
   removeRunner(s, r);
   say(s, `${r.name} went to work for somebody else${taken ? ` and took ${money(taken)} of yours` : ''}.`, 'bad');
+  s.notices.push({ type: 'runnerQuit', name: r.name, taken });
 }

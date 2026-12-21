@@ -81,6 +81,13 @@ export interface StageNews {
 
 export type Pending = CopEncounter | GoonEncounter | Offer | Arrest | Theft | StageNews;
 
+/** Something that just happened to the player. Nothing to decide, but worth seeing. */
+export type Notice =
+  | { type: 'mugged'; lost: number }
+  | { type: 'found'; good: GoodId; count: number }
+  | { type: 'runnerRobbed'; name: string; lost: number }
+  | { type: 'runnerQuit'; name: string; taken: number };
+
 /** What the player has done so far. Later stages look back at this. */
 export interface PlayerRecord {
   copFights: number;
@@ -119,6 +126,8 @@ export interface GameState {
   flags: Partial<Record<GoodId, 'spike' | 'crash'>>;
   log: LogEntry[];
   pending: Pending[];
+  /** What happened during the last move. */
+  notices: Notice[];
   over: null | 'shot' | 'done';
   record: PlayerRecord;
   crew: Runner[];

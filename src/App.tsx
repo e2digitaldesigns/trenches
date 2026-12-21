@@ -31,7 +31,7 @@ export function App({ firstVisit }: Props) {
         </aside>
         <EventLog onOpen={setRequest} />
       </main>
-      <ActiveDialog request={request} onClose={close} />
+      <ActiveDialog request={request} onOpen={setRequest} onClose={close} />
     </>
   );
 }

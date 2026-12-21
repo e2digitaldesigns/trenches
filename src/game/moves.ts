@@ -90,6 +90,7 @@ function act(s: GameState, move: Move): boolean {
 export function applyMove(state: GameState, move: Move): GameState | null {
   if (state.over) return null;
   const s = structuredClone(state);
+  s.notices = [];
   const waiting = s.pending[0];
   if (!(waiting ? answer(s, waiting, move) : act(s, move))) return null;
   checkStage(s);

@@ -21,6 +21,7 @@ function getMugged(s: GameState) {
   const lost = Math.round((s.cash * between(s, 10, 30)) / 100);
   s.cash -= lost;
   say(s, `You got mugged on the platform and lost ${money(lost)}.`, 'bad');
+  s.notices.push({ type: 'mugged', lost });
 }
 
 function findBag(s: GameState) {
@@ -29,6 +30,7 @@ function findBag(s: GameState) {
   const n = Math.min(room(s), between(s, 2, 9));
   addToBag(s, g.id, n, 0);
   say(s, `Found ${n} ${g.name.toLowerCase()} in a bag somebody ditched on the train.`, 'good');
+  s.notices.push({ type: 'found', good: g.id, count: n });
 }
 
 function offerGear(s: GameState) {
