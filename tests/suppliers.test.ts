@@ -29,7 +29,7 @@ describe('getting the call', () => {
   test('selling 250 bricks brings the cartel, once', () => {
     const s = game({ record: { ...newGame(0, 1).record, sold: { ...emptyBag(), coke: 249 } } });
     expect(wait(s).supplies.coke).toBeUndefined();
-    countSales(s, 'coke', 1);
+    countSales(s, 'coke', 1, 0);
     const called = wait(s);
     expect(called.notices).toEqual([{ type: 'supplierCall', good: 'coke' }]);
     expect(wait(called).notices).toEqual([]);

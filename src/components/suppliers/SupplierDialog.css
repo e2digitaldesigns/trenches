@@ -4,3 +4,4 @@
 .leave-deal{margin-top:16px}
 .dealers{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;cursor:pointer}
 .dealers input{flex:none;width:20px;height:20px;accent-color:var(--hot)}
+.deal button{flex:none}

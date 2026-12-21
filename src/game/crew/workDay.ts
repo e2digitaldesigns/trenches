@@ -71,7 +71,7 @@ function workCorner(s: GameState, r: PostedRunner): number {
   book(s, 'crew', sales - taken - Math.round(units * post.paid));
   book(s, 'commission', -theirs);
   post.stock -= units;
-  countSales(s, post.good, units);
+  countSales(s, post.good, units, sales);
   return report(r, sales - theirs - taken, goal);
 }
 

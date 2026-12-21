@@ -289,6 +289,21 @@ export type Notice =
   | { type: 'rivalBought'; lot: string }
   | { type: 'stockTip'; stock: StockId };
 
+/** What sold of one drug in one day, by you, the crew and the dealers who buy from you. */
+export interface DaySales {
+  day: number;
+  good: GoodId;
+  units: number;
+  /** What the buyers paid, before anybody's cut. */
+  made: number;
+}
+
+/** Recent sales. Older saves only have them from the day they were updated. */
+export interface SalesLog {
+  since: number;
+  days: DaySales[];
+}
+
 /** What the player has done so far. Later stages look back at this. */
 export interface PlayerRecord {
   copFights: number;
@@ -435,6 +450,7 @@ export interface GameState {
   notices: Notice[];
   over: null | 'shot' | 'done';
   record: PlayerRecord;
+  salesLog: SalesLog;
   crew: Runner[];
   candidates: Candidate[];
   muscle: Guard[];

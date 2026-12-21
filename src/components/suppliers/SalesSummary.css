@@ -1,0 +1,4 @@
+.sales-summary{margin:14px 0 0}
+.sales-summary div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sales-summary dt{color:var(--soft)}
+.sales-summary dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}

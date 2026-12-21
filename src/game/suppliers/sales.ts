@@ -2,13 +2,15 @@ import { goodById } from '../config/goods';
 import { SUPPLY, supplierOf, termsOf } from '../config/suppliers';
 import { say } from '../log';
 import { isEndless } from '../selectors';
+import { logSales } from './salesLog';
 import { customers, tradeOnMarket } from '../supplyDemand';
 import type { GameState, GoodId, SupplyDeal } from '../types';
 
-/** Counts what you and the crew sell. Suppliers are watching the totals. */
-export function countSales(s: GameState, good: GoodId, n: number) {
+/** Counts what you and the crew sell, and what buyers paid for it. Suppliers are watching the totals. */
+export function countSales(s: GameState, good: GoodId, n: number, made: number) {
   const before = s.record.sold[good];
   s.record.sold[good] += n;
+  logSales(s, good, n, made);
   tradeOnMarket(s, good, n);
   const rumorAt = supplierOf(good).callsAt / 2;
   if (isEndless(s) && before < rumorAt && s.record.sold[good] >= rumorAt) {

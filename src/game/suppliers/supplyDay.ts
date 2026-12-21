@@ -42,7 +42,7 @@ function sellToDealers(s: GameState, deal: SupplyDeal) {
   s.cash += made;
   book(s, 'dealers', made - Math.round(n * s.stashPaid[good]));
   s.report.dealers += made;
-  countSales(s, good, n);
+  countSales(s, good, n, made);
   say(s, `Other dealers bought ${n} ${supplierOf(good).unit} from your stash for ${money(made)}.`, 'good');
 }
 
