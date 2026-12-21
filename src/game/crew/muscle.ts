@@ -1,7 +1,7 @@
 import { MUSCLE, MUSCLE_NAMES } from '../config/muscle';
-import { money } from '../format';
+import { listNames, money } from '../format';
 import { say } from '../log';
-import { between, pick } from '../rng';
+import { between, chance, pick } from '../rng';
 import type { GameState, Guard, GuardPost, MuscleCandidate } from '../types';
 import { findRunner } from './members';
 
@@ -29,6 +29,23 @@ export const canGuard = (s: GameState, who: GuardPost) => who === null || guards
 /** How much of the usual trouble still gets through. */
 export function exposure(s: GameState, who: GuardPost): number {
   return guardsOf(s, who).reduce((left, { strength }) => left * (1 - MUSCLE.stopBase - strength * MUSCLE.stopPerStrength), 1);
+}
+
+/** What guards keep of the money they protect. Several guards split what the strongest would get, so it never tops 10%. */
+export const muscleCut = (guards: readonly MuscleCandidate[], amount: number) =>
+  Math.round(amount * MUSCLE.cutPerStrength * Math.max(0, ...guards.map(g => g.strength)));
+
+/** Somebody tried to rob one of your people. Returns true if the guards stopped it, and pays them for it. */
+export function guardsStop(s: GameState, who: GuardPost, amount: number): boolean {
+  const guards = guardsOf(s, who);
+  if (!guards.length || chance(s, exposure(s, who))) return false;
+  const cut = Math.min(s.cash, muscleCut(guards, amount));
+  s.cash -= cut;
+  const target = typeof who === 'number' ? findRunner(s, who)?.name : 'you';
+  const line = `${listNames(guards.map(g => g.name))} stopped somebody from robbing ${target} and saved ${money(amount)}. Their cut was ${money(cut)}.`;
+  s.notices.push({ type: 'protected', line });
+  say(s, line, 'good');
+  return true;
 }
 
 export const strongest = (s: GameState): Guard | undefined => [...s.muscle].sort((a, b) => b.strength - a.strength)[0];

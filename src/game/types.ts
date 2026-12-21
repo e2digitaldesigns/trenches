@@ -197,6 +197,7 @@ export type Notice =
   | { type: 'supplierHit'; good: GoodId; line: string }
   | { type: 'found'; good: GoodId; count: number }
   | { type: 'freed'; line: string }
+  | { type: 'protected'; line: string }
   | { type: 'payback'; won: boolean; line: string }
   | { type: 'runnerQuit'; name: string; taken: number };
 

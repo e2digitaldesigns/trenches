@@ -2,8 +2,8 @@ import { MUSCLE } from './config/muscle';
 import { RESPECT } from './config/respect';
 import { RULES } from './config/rules';
 import { changeLoyalty, findRunner, lieutenant } from './crew/members';
-import { guardsOf, strongest } from './crew/muscle';
-import { money } from './format';
+import { guardsOf, muscleCut, strongest } from './crew/muscle';
+import { listNames, money } from './format';
 import { say } from './log';
 import { changeRespect } from './respect';
 import { between, chance } from './rng';
@@ -15,6 +15,8 @@ export type PaybackChoice = 'self' | 'crew' | 'letGo';
 export interface Enforcer {
   name: string;
   odds: number;
+  /** Share of the money they keep if it works out. */
+  cut: number;
   /** Set when it's one of the crew rather than hired muscle. */
   runner?: Runner;
 }
@@ -23,9 +25,9 @@ export interface Enforcer {
 export function enforcer(s: GameState, robbery: Robbery): Enforcer | undefined {
   const boss = lieutenant(s) ? RESPECT.crewLieutenant : 0;
   const guard = strongest(s);
-  if (guard) return { name: guard.name, odds: Math.min(RESPECT.topOdds, MUSCLE.paybackBase + guard.strength * MUSCLE.paybackPerStrength + boss) };
+  if (guard) return { name: guard.name, cut: guard.strength * MUSCLE.cutPerStrength, odds: Math.min(RESPECT.topOdds, MUSCLE.paybackBase + guard.strength * MUSCLE.paybackPerStrength + boss) };
   const runner = s.crew.filter(r => r.id !== robbery.victim).sort((a, b) => b.skill - a.skill)[0];
-  return runner && { name: runner.name, runner, odds: Math.min(RESPECT.topOdds, RESPECT.crewBase + runner.skill * RESPECT.crewPerSkill + boss) };
+  return runner && { name: runner.name, runner, cut: RESPECT.crewCut, odds: Math.min(RESPECT.topOdds, RESPECT.crewBase + runner.skill * RESPECT.crewPerSkill + boss) };
 }
 
 export const selfOdds = (s: GameState) => RESPECT.selfBase + s.guns * RESPECT.selfPerGun;
@@ -90,7 +92,10 @@ function fightBack(s: GameState, demand: number) {
   const won = chance(s, fightOdds(s));
   const noticed = s.guns ? drawAttention(s, RESPECT.selfStar) : '';
   if (won) {
-    report(s, true, `You fought off a mugger and kept your ${money(demand)}. People saw it.${noticed}`);
+    const guards = guardsOf(s, 'you');
+    const cut = muscleCut(guards, demand);
+    s.cash -= cut;
+    report(s, true, `You fought off a mugger and kept your ${money(demand)}. People saw it.${cut ? ` ${listNames(guards.map(g => g.name))} got ${money(cut)} of it for helping.` : ''}${noticed}`);
     return;
   }
   s.cash -= demand;
@@ -98,13 +103,13 @@ function fightBack(s: GameState, demand: number) {
 }
 
 /** Sends someone after the robber. They keep a cut if it works out. */
-export function sendCrew(s: GameState, robbery: Robbery, { name, odds, runner }: Enforcer) {
+export function sendCrew(s: GameState, robbery: Robbery, { name, odds, cut, runner }: Enforcer) {
   const won = chance(s, odds);
   const noticed = drawAttention(s, RESPECT.crewStar);
   if (won) {
-    const back = Math.round(robbery.lost * (1 - RESPECT.crewCut));
+    const back = Math.round(robbery.lost * (1 - cut));
     giveBack(s, robbery, back);
-    report(s, true, `${name} found who did it and got ${money(back)} back, after a cut.${noticed}`);
+    report(s, true, `${name} found who did it and got ${money(back)} back, after a ${Math.round(cut * 100)}% cut.${noticed}`);
     return;
   }
   if (runner) changeLoyalty(runner, RESPECT.crewFailed);

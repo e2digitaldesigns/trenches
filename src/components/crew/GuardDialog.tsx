@@ -26,7 +26,7 @@ export function GuardDialog({ id, onClose }: Props) {
     <Dialog onClose={onClose}>
       <h2>{guard.name}, muscle</h2>
       <div className="runner-facts"><Rating label="Strength" value={guard.strength} /></div>
-      <p>{money(guard.wage)} a day. {guard.guards !== null && `${guardsOf(s, guard.guards).length > 1 ? 'Together, their guards stop' : 'Stops'} about ${Math.round((1 - exposure(s, guard.guards)) * 100)}% of robberies.`}</p>
+      <p>{money(guard.wage)} a day, plus {Math.round(guard.strength * MUSCLE.cutPerStrength * 100)}% of any money they save or get back. {guard.guards !== null && `${guardsOf(s, guard.guards).length > 1 ? 'Together, their guards stop' : 'Stops'} about ${Math.round((1 - exposure(s, guard.guards)) * 100)}% of robberies.`}</p>
       <h3>Who should they guard?</h3>
       <div className="guard-choices">
         {choices.map(({ who, name, note }) => {

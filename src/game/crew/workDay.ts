@@ -11,7 +11,7 @@ import { checkArrest } from './arrests';
 import { rollCandidates } from './candidates';
 import { rollLawyer } from './lawyer';
 import { changeLoyalty, lieutenant, removeRunner, runners } from './members';
-import { exposure, rollMuscle } from './muscle';
+import { guardsStop, rollMuscle } from './muscle';
 import { expectedProfit } from './posts';
 
 type PostedRunner = Runner & { post: Post };
@@ -99,8 +99,9 @@ function payWages(s: GameState) {
 }
 
 function robbed(s: GameState, r: PostedRunner): boolean {
-  if (!chance(s, CREW.robbed * robberyRate(s) * exposure(s, r.id))) return false;
+  if (!chance(s, CREW.robbed * robberyRate(s))) return false;
   const lost = Math.round(r.post.budget * spread(s, CREW.robbedLoss));
+  if (guardsStop(s, r.id, lost)) return false;
   r.post.budget -= lost;
   say(s, `${r.name} says somebody robbed them. ${money(lost)} is gone.`, 'bad');
   const robbery: Robbery = { type: 'robbery', victim: r.id, lost };

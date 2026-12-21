@@ -30,7 +30,7 @@ export function RobberyDialog({ robbery }: Props) {
       </div>
       <p className="hint">
         Win and you get the money back and more respect, so fewer people try it. {s.guns ? 'Guns help, but the cops might notice.' : 'A gun would help your odds.'}{' '}
-        If you lose, you get hurt.{helper && ` ${helper.name} takes a cut, and you stay out of it.`} Let it go and you look weak, so it happens more often.
+        If you lose, you get hurt.{helper && ` ${helper.name} takes a ${percent(helper.cut)} cut, and you stay out of it.`} Let it go and you look weak, so it happens more often.
       </p>
     </Dialog>
   );

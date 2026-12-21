@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { exposure } from '../src/game/crew/muscle';
+import { exposure, guardsStop, muscleCut } from '../src/game/crew/muscle';
 import { applyMove } from '../src/game/moves';
 import { newGame } from '../src/game/newGame';
 import type { GameState, Guard, GuardPost } from '../src/game/types';
@@ -38,4 +38,29 @@ test('a guard is free again when their runner leaves', () => {
 
 test('muscle walks off when you miss payroll', () => {
   expect(applyMove(game({ cash: 10, muscle: [guard(1)] }), { type: 'travel', to: 'harlem' })!.muscle).toHaveLength(0);
+});
+
+test('guards keep up to 10% of what they save, based on strength', () => {
+  const weak = { ...guard(1, 'you'), strength: 1 };
+  expect(muscleCut([], 10000)).toBe(0);
+  expect(muscleCut([weak], 10000)).toBe(200);
+  expect(muscleCut([guard(2)], 10000)).toBe(1000);
+  expect(muscleCut([weak, guard(2), guard(3)], 10000)).toBe(1000); // they split it
+});
+
+test('stopping a robbery pays the guards and tells you about it', () => {
+  const tries = Array.from({ length: 50 }, (_, i) => {
+    const s = game({ rng: i * 7919, muscle: [guard(1, 'you')] });
+    return { s, stopped: guardsStop(s, 'you', 10000) };
+  });
+  expect(tries.filter(t => t.stopped).length).toBeGreaterThan(40);
+  for (const { s, stopped } of tries) expect([s.cash, s.notices.length]).toEqual(stopped ? [49000, 1] : [50000, 0]);
+  expect(guardsStop(game({}), 'you', 10000)).toBe(false);
+});
+
+test('muscle takes its own cut after a robber or in a fight', () => {
+  const muscle = [guard(1, 'you')];
+  const won = (move: Parameters<typeof applyMove>[1], more: Partial<GameState>) => Array.from({ length: 30 }, (_, i) => applyMove(game({ rng: i * 7919, muscle, ...more }), move)!).find(s => s.respect > 3)!;
+  expect(won({ type: 'robbery', choice: 'crew' }, { pending: [{ type: 'robbery', victim: null, lost: 10000 }] }).cash).toBe(59000);
+  expect(won({ type: 'mugging', choice: 'fight' }, { pending: [{ type: 'mugging', demand: 10000 }] }).cash).toBe(49000);
 });

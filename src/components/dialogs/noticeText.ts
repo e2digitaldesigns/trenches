@@ -39,6 +39,7 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
         line: `Somebody ditched a bag on the train. It's in your coat now. It usually goes for ${money(min)} to ${money(max)} each.`,
       };
     }
+    case 'protected': return { title: 'Your muscle earned their pay', button: 'Nice', line: notice.line };
     case 'payback': return { title: notice.won ? 'The street got the message' : 'That went badly', button: 'Got it', line: notice.line };
     case 'freed': return { title: "They're out", button: 'Good', line: notice.line };
     case 'runnerQuit': return {

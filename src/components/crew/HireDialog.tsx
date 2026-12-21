@@ -33,7 +33,7 @@ export function HireDialog({ onClose }: Props) {
         </CandidateCard>
       ))}
       {!s.muscleCandidates.length && <p>Nobody is looking right now.</p>}
-      <p className="hint">A guard keeps robbers off one runner, or off you. Each of you can have up to {MUSCLE.perPerson}. They're also the best people to send after somebody.</p>
+      <p className="hint">A guard keeps robbers off one runner, or off you. Each of you can have up to {MUSCLE.perPerson}. They're also the best people to send after somebody. They keep up to 10% of any money they save or get back, and stronger ones keep more.</p>
       <h3>Lawyer</h3>
       {s.lawyerCandidate
         ? (

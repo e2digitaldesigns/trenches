@@ -1,4 +1,4 @@
-import { guardsOf } from '../../game/crew/muscle';
+import { guardsOf, muscleCut } from '../../game/crew/muscle';
 import { listNames, money } from '../../game/format';
 import { fightOdds } from '../../game/payback';
 import type { Mugging } from '../../game/types';
@@ -13,7 +13,9 @@ interface Props {
 
 export function MuggingDialog({ mugging }: Props) {
   const { state: s, play } = useGame();
-  const guards = guardsOf(s, 'you').map(g => g.name);
+  const team = guardsOf(s, 'you');
+  const guards = team.map(g => g.name);
+  const cut = muscleCut(team, mugging.demand);
   return (
     <Dialog>
       <MuggedScene escaping={false} />
@@ -25,7 +27,7 @@ export function MuggingDialog({ mugging }: Props) {
         <button onClick={() => play({ type: 'mugging', choice: 'handOver' })}>Hand it over</button>
       </div>
       <p className="hint">
-        Win and you keep it all and earn respect. Lose and you get hurt, and they take it anyway. {s.guns ? 'Your guns help, but the cops might notice.' : 'A gun or a guard would help your odds.'}{' '}
+        {cut ? `Win and you keep it, minus ${money(cut)} for your muscle, and earn respect.` : 'Win and you keep it all and earn respect.'} Lose and you get hurt, and they take it anyway. {s.guns ? 'Your guns help, but the cops might notice.' : 'A gun or a guard would help your odds.'}{' '}
         If you hand it over, you can still go after them.
       </p>
     </Dialog>
