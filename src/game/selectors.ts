@@ -7,7 +7,9 @@ export const place = (s: GameState) => placeById(s.at);
 export const carried = (s: GameState) => Object.values(s.bag).reduce((a, b) => a + b, 0);
 export const stashed = (s: GameState) => Object.values(s.stash).reduce((a, b) => a + b, 0);
 export const room = (s: GameState) => s.space - carried(s) - s.guns * RULES.gunSpace;
-export const worth = (s: GameState) => s.cash + s.bank - s.debt;
+/** Your money that runners are working with. */
+export const crewMoney = (s: GameState) => s.crew.reduce((sum, r) => sum + (r.post?.budget ?? 0), 0);
+export const worth = (s: GameState) => s.cash + s.bank + crewMoney(s) - s.debt;
 export const isEndless = (s: GameState) => s.days === 0;
 export const isLastDay = (s: GameState) => !isEndless(s) && s.day >= s.days;
 export const rank = (s: GameState) => MODES[s.days].ranks.find(r => worth(s) >= r.from)!.name;

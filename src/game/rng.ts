@@ -13,6 +13,9 @@ export function roll(s: HasRng): number {
 /** Whole number from low to high, both included. */
 export const between = (s: HasRng, low: number, high: number) => Math.floor(low + roll(s) * (high - low + 1));
 
+/** Any number from low to high, such as a share. */
+export const spread = (s: HasRng, [low, high]: readonly [number, number]) => low + roll(s) * (high - low);
+
 export const chance = (s: HasRng, p: number) => roll(s) < p;
 
 export const pick = <T>(s: HasRng, list: readonly T[]): T => list[between(s, 0, list.length - 1)];

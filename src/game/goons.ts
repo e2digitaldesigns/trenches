@@ -4,6 +4,7 @@ import { SHARK_SHORT } from './config/people';
 import { endEncounter, playerHits, takeFire } from './combat';
 import { money } from './format';
 import { chance } from './rng';
+import { crewMoney } from './selectors';
 import type { GameState, GoonEncounter } from './types';
 
 /** Big debts bring them out. A grudge keeps them coming until the debt is fully paid. */
@@ -22,7 +23,7 @@ export function meetGoons(s: GameState): boolean {
 /** Cash they can take without wiping you out. Product counts at its usual low price, on you or stashed. */
 function takeable(s: GameState): number {
   const product = GOODS.reduce((sum, g) => sum + (s.bag[g.id] + s.stash[g.id]) * g.min, 0);
-  const keep = Math.max(0, G.leave - s.bank - product);
+  const keep = Math.max(0, G.leave - s.bank - crewMoney(s) - product);
   return Math.max(0, s.cash - keep);
 }
 
