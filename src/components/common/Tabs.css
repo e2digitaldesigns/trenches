@@ -1,0 +1,9 @@
+.tabs{display:flex;margin:14px -22px 0;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1 0 auto;min-width:max-content;padding:8px 7px;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--soft);font-size:15px}
+.tabs button:hover{color:var(--ink)}
+.tabs [aria-selected=true]{border-color:var(--hot);color:var(--ink)}
+.tabs :focus-visible{outline-offset:-3px}
+@media(max-width:480px){
+  .tabs{padding:0 2px}
+  .tabs button{padding:8px 3px;font-size:13px}
+}
