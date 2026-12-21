@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { CrewPanel } from './components/crew/CrewPanel';
 import { ActiveDialog } from './components/dialogs/ActiveDialog';
 import type { DialogRequest } from './components/dialogs/dialogRequest';
 import { Header } from './components/Header';
@@ -26,6 +27,7 @@ export function App({ firstVisit }: Props) {
         <aside>
           <TravelPanel onOpen={setRequest} />
           <BasePanel onOpen={setRequest} />
+          <CrewPanel onOpen={setRequest} />
         </aside>
         <EventLog onOpen={setRequest} />
       </main>

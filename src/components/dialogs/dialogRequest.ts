@@ -8,6 +8,7 @@ export type AmountRequest =
 /** A window the player opened. Encounters and the end of a run open on their own. */
 export type DialogRequest =
   | AmountRequest
-  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' };
+  | { type: 'runner'; id: number }
+  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'hire' };
 
 export type OpenDialog = (request: DialogRequest) => void;

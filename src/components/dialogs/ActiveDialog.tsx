@@ -1,4 +1,6 @@
 import { useGame } from '../../state/useGame';
+import { HireDialog } from '../crew/HireDialog';
+import { RunnerDialog } from '../crew/RunnerDialog';
 import { AmountDialog } from './AmountDialog';
 import { BestRunsDialog } from './BestRunsDialog';
 import type { DialogRequest } from './dialogRequest';
@@ -29,6 +31,8 @@ export function ActiveDialog({ request, onClose }: Props) {
     case 'trade':
     case 'money': return <AmountDialog request={request} onClose={onClose} />;
     case 'stash': return <StashDialog onClose={onClose} />;
+    case 'hire': return <HireDialog onClose={onClose} />;
+    case 'runner': return <RunnerDialog id={request.id} onClose={onClose} />;
     case 'welcome': return <NewGameDialog onClose={onClose} />;
     case 'newGame': return <NewGameDialog playing onClose={onClose} />;
     case 'endGame': return <EndGameDialog onClose={onClose} />;
