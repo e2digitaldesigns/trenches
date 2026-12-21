@@ -22,7 +22,6 @@ export function OfficeView({ onOpen, onLeave }: Props) {
       <CityMap onOpen={onOpen} />
       <aside>
         <DayPanel onLeave={onLeave} onOpen={onOpen} />
-        <ConsiglierePanel onOpen={onOpen} />
         <PerksPanel />
         <HomeBasePanel title="Bank and stash" onOpen={onOpen} />
         <MarketNewsPanel />
@@ -30,6 +29,7 @@ export function OfficeView({ onOpen, onLeave }: Props) {
         <SuppliersPanel onOpen={onOpen} />
         <CrewPanel onOpen={onOpen} />
       </aside>
+      <ConsiglierePanel onOpen={onOpen} />
       <EventLog onOpen={onOpen} />
     </main>
   );

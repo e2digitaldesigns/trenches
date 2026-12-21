@@ -22,13 +22,13 @@ export function StreetView({ onOpen, onOffice }: Props) {
       <MarketPanel onOpen={onOpen} />
       <aside>
         {isBoss(state) && <button className="hot" onClick={onOffice}>Back to the office</button>}
-        <ConsiglierePanel onOpen={onOpen} />
         <PerksPanel />
         <TravelPanel onOpen={onOpen} />
         <BasePanel onOpen={onOpen} />
         <SuppliersPanel onOpen={onOpen} />
         <CrewPanel onOpen={onOpen} />
       </aside>
+      <ConsiglierePanel onOpen={onOpen} />
       <EventLog onOpen={onOpen} />
     </main>
   );
