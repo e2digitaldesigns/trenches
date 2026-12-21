@@ -9,7 +9,7 @@ import { worth } from '../src/game/selectors';
 import type { Arrest, GameState, Runner } from '../src/game/types';
 
 const runner = (id: number, more: Partial<Runner> = {}): Runner => ({
-  id, name: `Runner ${id}`, skill: 3, heat: 1, wage: 3000, loyalty: 100, hiredOn: 1, post: null, reports: [], skimmed: 0, ...more,
+  id, name: `Runner ${id}`, skill: 3, heat: 1, wage: 3000, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more,
 });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 7), stage: 'crew', day: 30, cash: 3e6, debt: 0, crew: [runner(1), runner(2)], ...more });
 const posted = { place: 'midtown', good: 'acid', budget: 50000 } as const;

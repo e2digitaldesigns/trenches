@@ -28,6 +28,10 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
       };
     }
     case 'supplierHit': return { title: `${supplierOf(notice.good).name} came for you`, button: 'Got it', line: notice.line };
+    case 'booksClean': return {
+      title: `${notice.name}'s books are clean`, button: 'Got it',
+      line: `You went over every page and nothing is missing, so any short days were just slow ones. It took the whole day, and ${notice.name} didn't like being checked. A raise would smooth things over.`,
+    };
     case 'found': {
       const { name, min, max } = goodById(notice.good);
       return {

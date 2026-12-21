@@ -34,7 +34,7 @@ test('random endless runs stay sane and replay exactly', () => {
     // Rich from the start, so the crew stage opens right away.
     run.state.cash = 5e6;
     // Half of them start with a lieutenant, which opens real estate too.
-    if (seed % 2) Object.assign(run.state, { crew: [{ id: 900, name: 'Izzy', skill: 3, heat: 1, wage: 500, loyalty: 100, hiredOn: 1, post: null, reports: [], skimmed: 0 }], lieutenant: 900 });
+    if (seed % 2) Object.assign(run.state, { crew: [{ id: 900, name: 'Izzy', skill: 3, heat: 1, wage: 500, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 }], lieutenant: 900 });
     run.state.record.sold = { coke: 1e4, heroin: 1e4, acid: 1e4, weed: 1e4, speed: 1e4, ludes: 1e4 };
     const start = structuredClone(run.state);
     for (let i = 0; i < 1500 && !run.state.over; i++) {

@@ -8,7 +8,7 @@ import { countSales } from '../src/game/suppliers/sales';
 import { supplyDay } from '../src/game/suppliers/supplyDay';
 import type { GameState, GoodId, Runner, SupplyDeal } from '../src/game/types';
 
-const runner = (id: number): Runner => ({ id, name: `R${id}`, skill: 3, heat: 1, wage: 0, loyalty: 80, hiredOn: 1, post: null, reports: [], skimmed: 0 });
+const runner = (id: number): Runner => ({ id, name: `R${id}`, skill: 3, heat: 1, wage: 0, loyalty: 80, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 5), stage: 'crew', day: 40, cash: 2e7, debt: 0, stashSpace: 400, ...more });
 const known = (good: GoodId, deal: Partial<SupplyDeal> | null = null): Partial<GameState> => ({
   supplies: { [good]: { good, war: null, awayUntil: 0, deal: deal && { good, size: 0, endsOn: 70, bought: 0, owed: 0, dealers: false, ...deal } } },

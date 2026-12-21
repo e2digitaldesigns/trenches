@@ -6,7 +6,7 @@ import { fightOdds, type PaybackChoice } from '../src/game/payback';
 import type { GameState, Runner } from '../src/game/types';
 
 const runner = (id: number): Runner => ({
-  id, name: `Runner ${id}`, skill: 5, heat: 1, wage: 3000, loyalty: 50, hiredOn: 1, reports: [], skimmed: 0, post: { place: 'park', good: 'acid', budget: 5000 },
+  id, name: `Runner ${id}`, skill: 5, heat: 1, wage: 3000, loyalty: 50, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'park', good: 'acid', budget: 5000 },
 });
 const robbed = (seed: number, victim: number | null = null, crew: Runner[] = []): GameState => ({
   ...newGame(0, seed), cash: 1000, crew, pending: [{ type: 'robbery', victim, lost: 4000 }],

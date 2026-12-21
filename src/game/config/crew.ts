@@ -13,6 +13,10 @@ export const CREW = {
 
   /** Below this, a runner may start skimming. */
   honestAt: 60,
+  /** Below this, it shows. */
+  looksUnhappy: 40,
+  /** Averaging under this share of the goal over this many days looks bad. */
+  trendDays: 4, trendShare: 0.7,
   /** How fast stealing gets more likely as loyalty drops. 100% of days at honestAt minus this. */
   skimRange: 60, skimShare: [0.4, 0.8],
   quitsBelow: 15, quitChance: 0.1,

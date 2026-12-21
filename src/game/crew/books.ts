@@ -5,7 +5,7 @@ import { isBoss } from '../estate/properties';
 import { money } from '../format';
 import { say } from '../log';
 import type { GameState, Theft } from '../types';
-import { changeLoyalty, findRunner, removeRunner } from './members';
+import { changeLoyalty, clearReports, findRunner, removeRunner } from './members';
 
 /** Spends a day going over one person's books. Honest people don't like it. */
 export function checkBooks(s: GameState, id: number): boolean {
@@ -13,7 +13,11 @@ export function checkBooks(s: GameState, id: number): boolean {
   if (!r) return false;
   const missing = r.skimmed;
   if (missing) s.pending.push({ type: 'theft', runner: id, amount: missing });
-  else changeLoyalty(r, CREW.loyalty.insulted);
+  else {
+    changeLoyalty(r, CREW.loyalty.insulted);
+    s.notices.push({ type: 'booksClean', name: r.name });
+  }
+  clearReports(r); // the old numbers are explained now, so start fresh
   passDay(s, { news: `You spent the day going over ${r.name}'s books.`, idleRunner: id, inOffice: isBoss(s) });
   say(s, missing ? `${money(missing)} is missing from ${r.name}'s books.` : `${r.name}'s books are clean. They didn't like being checked.`, missing ? 'bad' : '');
   return true;

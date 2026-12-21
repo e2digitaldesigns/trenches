@@ -7,7 +7,7 @@ import { say } from '../log';
 import { hasPerk } from '../perks';
 import { clampQty } from '../quantity';
 import type { GameState, GoodId, PlaceId, Post, Runner } from '../types';
-import { findRunner, lieutenant } from './members';
+import { clearReports, findRunner, lieutenant } from './members';
 
 /** The most a runner can work with. They can only carry so much. */
 export const maxBudget = (good: GoodId) => goodById(good).min * CREW.capacity;
@@ -32,9 +32,9 @@ export function assign(s: GameState, id: number, place: PlaceId, good: GoodId, a
   const old = r.post?.budget ?? 0;
   const budget = clampQty(amount, Math.min(maxBudget(good), s.cash + old));
   if (!budget) return false;
-  if (r.post?.place !== place || r.post.good !== good) r.reports = [];
+  if (r.post?.place !== place || r.post.good !== good) clearReports(r);
   s.cash += old - budget;
-  r.post = { place, good, budget };
+  r.post = { place, good, budget, given: budget };
   say(s, `${r.name} is working ${placeById(place).name} with ${money(budget)} of ${goodById(good).name.toLowerCase()}.`);
   return true;
 }
@@ -45,6 +45,6 @@ export function recall(s: GameState, id: number): boolean {
   s.cash += r.post.budget;
   say(s, `${r.name} came in and brought back ${money(r.post.budget)}.`);
   r.post = null;
-  r.reports = [];
+  clearReports(r);
   return true;
 }

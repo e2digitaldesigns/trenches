@@ -1,8 +1,8 @@
 import type { Notice } from '../game/types';
 import { read, write } from './storage';
 
-/** These only come once each, so they can't be turned off. */
-const ALWAYS = ['bankTip', 'supplierCall'] as const;
+/** Things that only come once, or that you asked for, can't be turned off. */
+const ALWAYS = ['bankTip', 'booksClean', 'supplierCall'] as const;
 export type AlertType = Exclude<Notice['type'], (typeof ALWAYS)[number]>;
 export const canTurnOff = (type: Notice['type']): type is AlertType => !ALWAYS.some(t => t === type);
 export type AlertSettings = Record<AlertType, boolean>;

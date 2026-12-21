@@ -30,7 +30,7 @@ test('one person can have up to three guards, and each one helps', () => {
 });
 
 test('a guard is free again when their runner leaves', () => {
-  const runner = { id: 7, name: 'Izzy', skill: 1, heat: 1, wage: 1, loyalty: 50, hiredOn: 1, post: null, reports: [], skimmed: 0 };
+  const runner = { id: 7, name: 'Izzy', skill: 1, heat: 1, wage: 1, loyalty: 50, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 };
   const s = game({ crew: [runner], muscle: [guard(1, 7)] });
   expect(exposure(s, 7)).toBeLessThan(0.1);
   expect(applyMove(s, { type: 'fire', id: 7 })!.muscle[0].guards).toBeNull();

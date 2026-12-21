@@ -9,6 +9,7 @@ import { AssignForm } from './AssignForm';
 import { ReportChart } from './ReportChart';
 import { RunnerActions } from './RunnerActions';
 import './RunnerDialog.css';
+import { RunnerReview } from './RunnerReview';
 
 interface Props {
   id: number;
@@ -28,7 +29,8 @@ export function RunnerDialog({ id, onClose }: Props) {
       <p>{money(r.wage)} a day. {days ? `With you for ${days} day${days > 1 ? 's' : ''}.` : 'Started today.'}</p>
       {isBoss && <p>Runs the street for a cut of what the crew brings in.{r.reports.length > 0 && ` Last time they took ${money(r.reports[0])}.`}</p>}
       {r.post && <ReportChart reports={r.reports} expected={expectedProfit(s, r, r.post)} />}
-      {!isBoss && <AssignForm key={r.post ? 'posted' : 'idle'} runner={r} />}
+      <RunnerReview runner={r} onDone={onClose} />
+      {!isBoss && <AssignForm key={r.post?.budget ?? 'idle'} runner={r} />}
       <RunnerActions runner={r} onDone={onClose} />
       <div className="dialog-buttons"><button onClick={onClose}>Done</button></div>
     </Dialog>

@@ -3,7 +3,7 @@ import { RULES, RULES_VERSION } from './config/rules';
 import { newGame } from './newGame';
 import { replay, type Run } from './run';
 import { stashed } from './selectors';
-import type { Pending } from './types';
+import type { Pending, Runner } from './types';
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -19,8 +19,11 @@ export function restoreRun(saved: unknown): Run | null {
   const base = newGame(days, seed);
   // Stash space used to be free, so an older save gets enough to hold what's already in there.
   const stashSpace = state.stashSpace ?? Math.ceil(stashed({ ...base, ...state }) / RULES.stashBonus) * RULES.stashBonus;
-  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, notices: [], pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
+  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, crew: (state.crew ?? []).map(fillGoals), notices: [], pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
 }
+
+/** Runners saved before goals were kept start their history over, so the two always line up. */
+const fillGoals = (r: Runner): Runner => (r.goals ? r : { ...r, reports: [], goals: [], post: r.post && { ...r.post, given: r.post.budget } });
 
 /** Arrests saved before lawyers existed don't say what was seized. */
 const fillArrest = (p: Pending): Pending => (p.type === 'arrest' ? { ...p, seized: p.seized ?? 0, lawyerTried: p.lawyerTried ?? false } : p);

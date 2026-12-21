@@ -8,7 +8,7 @@ import { emptyBag, newGame } from '../src/game/newGame';
 import { hasPerk } from '../src/game/perks';
 import type { GameLength, GameState, PerkId, Runner } from '../src/game/types';
 
-const posted: Runner = { id: 1, name: 'Izzy', skill: 3, heat: 3, wage: 0, loyalty: 90, hiredOn: 1, post: { place: 'bronx', good: 'coke', budget: 100000 }, reports: [], skimmed: 0 };
+const posted: Runner = { id: 1, name: 'Izzy', skill: 3, heat: 3, wage: 0, loyalty: 90, hiredOn: 1, post: { place: 'bronx', good: 'coke', budget: 100000 }, reports: [], goals: [], skimmed: 0 };
 const game = (more: Partial<GameState> = {}, days: GameLength = 0): GameState => ({ ...newGame(days, 5), stage: 'crew', day: 20, cash: 100000, debt: 0, ...more });
 const play = (s: GameState, move: Move) => {
   const next = applyMove(s, move);

@@ -10,6 +10,11 @@ export function changeLoyalty(r: Runner, by: number) {
   r.loyalty = Math.max(0, Math.min(100, r.loyalty + by));
 }
 
+export function clearReports(r: Runner) {
+  r.reports = [];
+  r.goals = [];
+}
+
 /** Takes someone off the crew. Whatever is left of their budget comes back to you. */
 export function removeRunner(s: GameState, r: Runner) {
   s.cash += r.post?.budget ?? 0;

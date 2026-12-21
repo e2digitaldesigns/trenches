@@ -40,6 +40,8 @@ export interface Post {
   good: GoodId;
   /** Your money the runner is working with. */
   budget: number;
+  /** What you handed them at first. Losses and robberies eat into it. */
+  given?: number;
 }
 
 export interface Candidate {
@@ -58,6 +60,8 @@ export interface Runner extends Candidate {
   post: Post | null;
   /** What they said they made on recent days, newest first. */
   reports: number[];
+  /** What they should have made on each of those days. */
+  goals: number[];
   /** Taken from you since you last checked. Players never see this. */
   skimmed: number;
 }
@@ -188,6 +192,7 @@ export interface DayReport {
 export type Notice =
   | { type: 'mugged'; lost: number }
   | { type: 'bankTip' }
+  | { type: 'booksClean'; name: string }
   | { type: 'supplierCall'; good: GoodId }
   | { type: 'supplierHit'; good: GoodId; line: string }
   | { type: 'found'; good: GoodId; count: number }

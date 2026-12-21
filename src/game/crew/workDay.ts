@@ -43,18 +43,20 @@ export function workDay(s: GameState, idle?: number) {
 /** One runner's day. Returns what they say they made. */
 function workCorner(s: GameState, r: PostedRunner): number {
   countSales(s, r.post.good, Math.round(r.post.budget / usualPrice(r.post.good)));
+  const goal = expectedProfit(s, r, r.post);
   if (chance(s, CREW.badDay)) {
     const lost = Math.round(r.post.budget * spread(s, CREW.badDayLoss));
     r.post.budget -= lost;
-    return report(r, -lost);
+    return report(r, -lost, goal);
   }
-  const made = Math.round(expectedProfit(s, r, r.post) * spread(s, [1 - CREW.daySpread, 1 + CREW.daySpread]));
+  const made = Math.round(goal * spread(s, [1 - CREW.daySpread, 1 + CREW.daySpread]));
   const taken = skim(s, r, made);
   s.cash += made - taken;
-  return report(r, made - taken);
+  return report(r, made - taken, goal);
 }
 
-function report(r: Runner, made: number): number {
+function report(r: Runner, made: number, goal: number): number {
+  r.goals = [goal, ...r.goals].slice(0, CREW.reportsKept);
   r.reports = [made, ...r.reports].slice(0, CREW.reportsKept);
   return made;
 }
@@ -75,7 +77,7 @@ function payLieutenant(s: GameState, crewMade: number, idle?: number) {
   const cut = Math.round(crewMade * CREW.lieutenantCut);
   const extra = Math.min(s.cash, skim(s, boss, cut));
   s.cash = Math.max(0, s.cash - cut - extra);
-  report(boss, cut + extra);
+  report(boss, cut + extra, cut);
 }
 
 export const payroll = (s: GameState) => [...s.crew, ...s.muscle].reduce((sum, member) => sum + member.wage, s.lawyer?.wage ?? 0);

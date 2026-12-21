@@ -8,7 +8,7 @@ export function hire(s: GameState, id: number): boolean {
   const candidate = s.candidates.find(c => c.id === id);
   if (!candidate || !hasRoom(s)) return false;
   s.candidates = s.candidates.filter(c => c.id !== id);
-  s.crew.push({ ...candidate, hiredOn: s.day, post: null, reports: [], skimmed: 0 });
+  s.crew.push({ ...candidate, hiredOn: s.day, post: null, reports: [], goals: [], skimmed: 0 });
   say(s, `${candidate.name} works for you now, for ${money(candidate.wage)} a day.`, 'good');
   return true;
 }
