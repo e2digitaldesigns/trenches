@@ -11,6 +11,8 @@ test('a stage opens once it is built and you are rich enough', () => {
   const s = richGame(0);
   checkStage(s, allBuilt);
   expect(s.stage).toBe('crew');
+  expect(s.pending).toEqual([{ type: 'stage', stage: 'crew' }]);
+  expect(s.candidates).toHaveLength(3);
 });
 
 test.each([
