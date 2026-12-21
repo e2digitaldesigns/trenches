@@ -6,7 +6,7 @@ import { chance } from '../rng';
 import { marketPrice } from '../supplyDemand';
 import type { Driver, GameState, Post, Runner } from '../types';
 import { stops } from './drivers';
-import { runners } from './members';
+import { isLaidUp, runners } from './members';
 import { bagSize } from './posts';
 import { stolenFrom } from './robberies';
 import { addStock } from './stock';
@@ -19,7 +19,7 @@ const fullness = (s: GameState, r: Posted) => r.post.stock / bagSize(s, r, r.pos
 /** Moves product from the stash to whoever needs it most. Someone working the Bronx picks up their own. */
 export function deliver(s: GameState, idle?: number) {
   const waiting = runners(s)
-    .filter((r): r is Posted => r.post !== null && r.id !== idle && fullness(s, { ...r, post: r.post }) < DRIVERS.refillBelow)
+    .filter((r): r is Posted => r.post !== null && r.id !== idle && !isLaidUp(s, r) && fullness(s, { ...r, post: r.post }) < DRIVERS.refillBelow)
     .sort((a, b) => fullness(s, a) - fullness(s, b));
   const left = new Map(s.drivers.map(d => [d, stops(d)]));
   const visited: string[] = [];

@@ -5,7 +5,10 @@ import type { GameState } from './types';
 
 /** Word is out about what happens to people who steal from you. */
 export const isScared = (s: GameState) => s.day <= s.scaredUntil;
-export const scareThieves = (s: GameState) => { s.scaredUntil = s.day + RESPECT.scaredDays; };
+/** A longer scare is never cut short by a smaller one. */
+export function scareThieves(s: GameState, days: number = RESPECT.scaredDays) {
+  s.scaredUntil = Math.max(s.scaredUntil, s.day + days);
+}
 
 /** How often robberies happen, compared to normal. */
 export const robberyRate = (s: GameState) => (isScared(s) || hasPerk(s, 'noRobberies') ? 0 : isEndless(s) ? RESPECT.robberies[s.respect] : 1);

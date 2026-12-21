@@ -59,6 +59,8 @@ export interface Candidate {
 
 export interface Runner extends Candidate {
   hiredOn: number;
+  /** Too hurt to work through this day. */
+  laidUpUntil?: number;
   /** How the street sees them, from 0 to 5. */
   rep: number;
   post: Post | null;

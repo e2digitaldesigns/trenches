@@ -1,11 +1,13 @@
 import { goodById } from '../../game/config/goods';
 import { placeById } from '../../game/config/places';
+import { isLaidUp } from '../../game/crew/members';
 import { guardsOf } from '../../game/crew/muscle';
 import { listNames } from '../../game/format';
 import type { GameState, Runner } from '../../game/types';
 
 /** One line on what someone is doing. */
 export function runnerStatus(s: GameState, r: Runner): string {
+  if (isLaidUp(s, r)) return `Laid up through day ${r.laidUpUntil}`;
   if (r.id === s.lieutenant) return 'Your lieutenant';
   if (!r.post) return 'Needs a corner';
   const { place, good, stock } = r.post;

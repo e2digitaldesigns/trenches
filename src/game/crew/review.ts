@@ -3,6 +3,7 @@ import { supplierOf } from '../config/suppliers';
 import { money, percent } from '../format';
 import { whyPrice } from '../supplyDemand';
 import type { GameState, Runner } from '../types';
+import { isLaidUp } from './members';
 import { dailySales } from './posts';
 
 export interface Finding {
@@ -22,6 +23,7 @@ export function reviewRunner(s: GameState, r: Runner): Finding[] {
   const unhappy: Finding[] = r.loyalty < CREW.looksUnhappy
     ? [{ flag: 'Seems unhappy', text: 'They seem unhappy. Unhappy people steal and quit, and a bigger percentage would help.', fix: 'raise' }]
     : [];
+  if (isLaidUp(s, r)) return [{ text: `They're still hurt from being roughed up, and can't work through day ${r.laidUpUntil}.` }, ...unhappy];
   if (r.id === s.lieutenant || !r.post) return unhappy;
   const market = whyPrice(s, r.post.good);
   const news: Finding[] = market ? [{ text: `${market.direction === 'high' ? 'Prices are up, so their goal is too.' : 'Prices are down, so their goal is too.'} ${market.text}` }] : [];
