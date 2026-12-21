@@ -3,39 +3,57 @@ import { RESPECT } from '../src/game/config/respect';
 import { applyMove } from '../src/game/moves';
 import { newGame } from '../src/game/newGame';
 import { fightOdds, type PaybackChoice } from '../src/game/payback';
+import { robberyRate } from '../src/game/respect';
 import type { GameState, Runner } from '../src/game/types';
 
 const runner = (id: number): Runner => ({
-  id, name: `Runner ${id}`, skill: 5, heat: 1, wage: 3000, loyalty: 50, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'park', good: 'acid', budget: 5000 },
+  id, name: `Runner ${id}`, skill: 5, heat: 1, share: 0.15, rep: 3, loyalty: 50, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'park', good: 'acid', stock: 50, paid: 1000 },
 });
 const robbed = (seed: number, victim: number | null = null, crew: Runner[] = []): GameState => ({
-  ...newGame(0, seed), cash: 1000, crew, pending: [{ type: 'robbery', victim, lost: 4000 }],
+  ...newGame(0, seed), cash: 1000, crew, pending: [victim === null ? { type: 'robbery', victim, lost: 4000 } : { type: 'robbery', victim, lost: 100000, good: 'acid', units: 40, cost: 1000 }],
 });
 const answer = (s: GameState, choice: PaybackChoice) => applyMove(s, { type: 'robbery', choice })!;
 const seeds = Array.from({ length: 60 }, (_, i) => i);
 
 describe('after a robbery', () => {
-  test('winning brings back the money and respect', () => {
+  test('winning brings back the money, and the thief', () => {
     const results = seeds.map(seed => answer(robbed(seed), 'self'));
     const won = results.filter(s => s.cash === 5000);
     const lost = results.filter(s => s.cash === 1000);
     expect(won.length + lost.length).toBe(seeds.length);
     expect(won.length).toBeGreaterThan(0);
     expect(lost.length).toBeGreaterThan(0);
-    for (const s of won) expect([s.respect, s.health]).toEqual([RESPECT.start + 1, 100]);
+    for (const s of won) expect([s.respect, s.health, s.pending]).toEqual([RESPECT.start, 100, [{ type: 'caught', victim: null }]]);
     for (const s of lost) expect([s.respect, s.health < 100]).toEqual([RESPECT.start, true]);
   });
 
-  test('letting it go costs respect and hurts the runner', () => {
+  test('letting it go costs both of you your reputation', () => {
     const s = answer(robbed(1, 1, [runner(1)]), 'letGo');
     expect(s.respect).toBe(RESPECT.start - 1);
-    expect(s.crew[0].loyalty).toBe(50 + RESPECT.leftHanging);
+    expect([s.crew[0].loyalty, s.crew[0].rep]).toEqual([50 + RESPECT.leftHanging, 2]);
   });
 
-  test('a runner gets their budget back, minus the cut', () => {
-    const won = seeds.map(seed => answer(robbed(seed, 1, [runner(1), runner(2)]), 'crew')).find(s => s.respect > RESPECT.start)!;
-    expect(won.crew[0].post?.budget).toBe(5000 + 4000 * (1 - RESPECT.crewCut));
+  test('a runner gets their product back, minus the cut for whoever went', () => {
+    const won = seeds.map(seed => answer(robbed(seed, 1, [runner(1), runner(2)]), 'crew')).find(s => s.pending.length)!;
+    expect(won.crew[0].post?.stock).toBe(50 + 40 * (1 - RESPECT.crewCut));
     expect(won.cash).toBe(1000);
+  });
+
+  test('the runner can go and fix it, and failing costs you both', () => {
+    const results = seeds.map(seed => answer(robbed(seed, 1, [runner(1)]), 'victim'));
+    const [won, lost] = [results.find(s => s.pending.length)!, results.find(s => !s.pending.length)!];
+    expect([won.crew[0].post?.stock, won.crew[0].rep, won.respect]).toEqual([90, 3, RESPECT.start]);
+    expect([lost.crew[0].post?.stock, lost.crew[0].rep, lost.respect]).toEqual([50, 2, RESPECT.start - 1]);
+  });
+
+  test('making an example raises both reputations and scares off thieves', () => {
+    const caught: GameState = { ...robbed(1, 1, [{ ...runner(1), loyalty: 0 }]), day: 20, stage: 'crew', pending: [{ type: 'caught', victim: 1 }] };
+    const feared = applyMove(caught, { type: 'caught', choice: 'example' })!;
+    expect([feared.crew[0].rep, feared.respect, feared.stars, feared.scaredUntil]).toEqual([4, RESPECT.start + 1, 1, 20 + RESPECT.scaredDays]);
+    expect(robberyRate(feared)).toBe(0);
+    expect(robberyRate({ ...feared, day: feared.scaredUntil + 1 })).toBeGreaterThan(0);
+    const walked = applyMove(caught, { type: 'caught', choice: 'letOff' })!;
+    expect([walked.crew[0].rep, walked.respect, walked.stars]).toEqual([3, RESPECT.start, 0]);
   });
 
   test('nobody can go after their own robber', () => {

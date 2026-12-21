@@ -1,21 +1,13 @@
 import { ESTATE } from './config/estate';
 import { STAGES } from './config/stages';
-import { rollConsigliere } from './consigliere/hire';
-import { rollCandidates } from './crew/candidates';
-import { rollLawyer } from './crew/lawyer';
-import { rollMuscle } from './crew/muscle';
+import { rollFaces } from './crew/workDay';
 import { openEstate } from './estate/open';
 import { say } from './log';
 import { isEndless, worth } from './selectors';
 import type { GameState, StageId } from './types';
 
 const OPENING: Partial<Record<StageId, (s: GameState) => void>> = {
-  crew: s => {
-    rollCandidates(s);
-    rollMuscle(s);
-    rollLawyer(s);
-    rollConsigliere(s);
-  },
+  crew: rollFaces,
   estate: openEstate,
 };
 

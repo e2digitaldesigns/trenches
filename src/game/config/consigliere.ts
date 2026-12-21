@@ -6,6 +6,8 @@ export const CONSIGLIERE = {
   rightBase: 0.79, rightPerSkill: 0.02,
   /** Only suggests changes that beat what you have by this much. */
   worthwhile: 1.15,
+  /** Warns you when the crew has less than this many days of product. */
+  stockDays: 4,
 } as const;
 
 export const CONSIGLIERE_NAMES = ['Mr. Feldman', 'Nonna Carmela', 'Old Man Reyes', 'Ms. Baptiste', 'Uncle Teo', 'Mrs. Kowalski', 'Mr. Osei', 'Aunt Lucille'] as const;

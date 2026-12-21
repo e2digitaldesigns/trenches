@@ -5,11 +5,14 @@ export const CREW = {
   startRoom: 3, maxRoom: 6, roomPrices: [100000, 250000, 500000],
   candidates: 3, newFacesEvery: 5,
 
-  wagePerSkill: 1000, wageSpread: 600, raise: 0.5,
-  /** Units a runner can carry. Sets the biggest budget for each product. */
-  capacity: 100,
+  /** Their percentage of what they sell: base plus this much per point of skill. */
+  shareBase: 0.075, sharePerSkill: 0.025, raise: 0.02, shareMax: 0.4,
+  /** Days of sales a runner can hold. */
+  bagDays: 4,
+  /** Reputation, from 0 to 5. A point is worth this much in sales, and robbers pick on the ones without any. */
+  repStart: 3, repMax: 5, repSales: 0.05, repRobbed: [2, 1.6, 1.3, 1, 0.7, 0.4],
   skillBase: 0.5, skillStep: 0.2,
-  daySpread: 0.6, badDay: 0.12, badDayLoss: [0.02, 0.06],
+  daySpread: 0.6, badDay: 0.12, badDayLoss: [0.2, 0.6],
 
   /** Below this, a runner may start skimming. */
   honestAt: 60,
@@ -20,14 +23,14 @@ export const CREW = {
   /** How fast stealing gets more likely as loyalty drops. 100% of days at honestAt minus this. */
   skimRange: 60, skimShare: [0.4, 0.8],
   quitsBelow: 15, quitChance: 0.1,
-  robbed: 0.015, robbedLoss: [0.1, 0.35],
-  arrestPerHeat: 0.004, arrestPerStar: 0.002, seized: 0.3,
+  robbed: 0.02, robbedLoss: [0.2, 0.6],
+  arrestPerHeat: 0.004, arrestPerStar: 0.002, seized: 0.5,
   bailPerSkill: 8000, bailPerDay: 100,
 
-  loyalty: { low: 20, high: 90, raise: 15, bail: 10, insulted: -10, unpaid: -15, forgiven: 20, example: 10, driftDown: -1, driftUp: 1 },
+  loyalty: { low: 20, high: 90, raise: 15, bail: 10, insulted: -10, forgiven: 20, example: 10, driftDown: -1, driftUp: 1 },
   recovered: 0.5,
 
-  lieutenantAfter: 20, lieutenantWage: 2, lieutenantCut: 0.1, lieutenantBonus: 0.04, lieutenantSkimCut: 0.5,
+  lieutenantAfter: 20, lieutenantCut: 0.6, lieutenantBonus: 0.04, lieutenantSkimCut: 0.5,
   reportsKept: 7,
 } as const;
 
@@ -47,8 +50,8 @@ export const CORNERS: Record<PlaceId, Corner> = {
   coney: { take: 1.1, heat: 1.2 },
 };
 
-/** Daily profit as a share of the budget. Cheap product turns over faster. */
-export const DAILY_RATE: Record<GoodId, number> = { coke: 0.06, heroin: 0.08, acid: 0.1, weed: 0.13, speed: 0.17, ludes: 0.2 };
+/** How much an average corner sells in a day. */
+export const SELLS: Record<GoodId, number> = { coke: 8, heroin: 14, acid: 28, weed: 60, speed: 110, ludes: 160 };
 
 export const NAMES = [
   'Ace', 'Birdie', 'Dee', 'Echo', 'Fitz', 'Gil', 'Hutch', 'Izzy', 'Joss', 'Keys', 'Lou', 'Moe',

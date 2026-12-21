@@ -1,10 +1,12 @@
 import { CREW } from '../config/crew';
+import { RESPECT } from '../config/respect';
 import { RULES } from '../config/rules';
 import { passDay } from '../day';
 import { isBoss } from '../estate/properties';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
+import { changeRespect, scareThieves } from '../respect';
 import type { GameState, Theft } from '../types';
 import { changeLoyalty, clearReports, findRunner, removeRunner } from './members';
 
@@ -45,9 +47,11 @@ export function answerTheft(s: GameState, { runner, amount }: Theft, choice: The
     say(s, `You fired ${r.name} and got ${money(back)} back.`);
     return true;
   }
+  scareThieves(s);
+  changeRespect(s, 1);
   s.record.examples++;
   s.stars = Math.min(RULES.maxStars, s.stars + 1);
   for (const other of s.crew) changeLoyalty(other, CREW.loyalty.example);
-  say(s, `You ran ${r.name} out of town and got all ${money(back)} back. Everyone heard about it, including the cops.`);
+  say(s, `You ran ${r.name} out of town and got all ${money(back)} back. Nobody will try to steal from you for ${RESPECT.scaredDays} days, but the cops heard about it too.`);
   return true;
 }

@@ -1,3 +1,5 @@
+import { CREW } from '../config/crew';
+import { emptyBagOf } from './stock';
 import type { GameState, Runner } from '../types';
 
 export const findRunner = (s: GameState, id: number) => s.crew.find(r => r.id === id);
@@ -15,9 +17,13 @@ export function clearReports(r: Runner) {
   r.goals = [];
 }
 
-/** Takes someone off the crew. Whatever is left of their budget comes back to you. */
+export function changeRep(r: Runner, by: 1 | -1) {
+  r.rep = Math.max(0, Math.min(CREW.repMax, r.rep + by));
+}
+
+/** Takes someone off the crew. Whatever they're holding goes back to the stash. */
 export function removeRunner(s: GameState, r: Runner) {
-  s.cash += r.post?.budget ?? 0;
+  if (r.post) emptyBagOf(s, r.post);
   s.crew = s.crew.filter(other => other.id !== r.id);
   if (s.lieutenant === r.id) s.lieutenant = null;
   for (const m of s.muscle) if (m.guards === r.id) m.guards = null;

@@ -21,6 +21,7 @@ export function GuardDialog({ id, onClose }: Props) {
   const choices: { who: GuardPost; name: string; note: string }[] = [
     { who: 'you', name: 'You', note: 'Keeps muggers away' },
     ...runners(s).map(r => ({ who: r.id, name: r.name, note: runnerStatus(s, r) })),
+    ...s.drivers.map(d => ({ who: d.id, name: d.name, note: 'Driver' })),
   ];
   return (
     <Dialog onClose={onClose}>

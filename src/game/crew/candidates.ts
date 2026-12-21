@@ -2,6 +2,9 @@ import { CREW, NAMES } from '../config/crew';
 import { between, pick } from '../rng';
 import type { Candidate, GameState } from '../types';
 
+/** Better people cost a bigger percentage. */
+export const shareFor = (skill: number) => CREW.shareBase + skill * CREW.sharePerSkill;
+
 function newCandidate(s: GameState): Candidate {
   const taken = new Set([...s.crew, ...s.candidates].map(r => r.name));
   const skill = between(s, 1, 5);
@@ -10,7 +13,7 @@ function newCandidate(s: GameState): Candidate {
     name: pick(s, NAMES.filter(name => !taken.has(name))),
     skill,
     heat: between(s, 1, 5),
-    wage: skill * CREW.wagePerSkill + between(s, 0, CREW.wageSpread),
+    share: shareFor(skill),
     loyalty: between(s, CREW.loyalty.low, CREW.loyalty.high),
   };
 }

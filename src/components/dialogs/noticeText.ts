@@ -28,9 +28,13 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
       };
     }
     case 'supplierHit': return { title: `${supplierOf(notice.good).name} came for you`, button: 'Got it', line: notice.line };
+    case 'newCrewRules': return {
+      title: 'The crew works differently now', button: 'Got it',
+      line: `Runners sell your product now, and keep a percentage. The money they were holding is back in your cash. Put product in your stash, then hire a driver to bring it to them. There are two looking for work under Hire.`,
+    };
     case 'booksClean': return {
       title: `${notice.name}'s books are clean`, button: 'Got it',
-      line: `You went over every page and nothing is missing, so any short days were just slow ones. It took the whole day, and ${notice.name} didn't like being checked. A raise would smooth things over.`,
+      line: `You went over every page and nothing is missing, so any short days were just slow ones. It took the whole day, and ${notice.name} didn't like being checked. A bigger percentage would smooth things over.`,
     };
     case 'found': {
       const { name, min, max } = goodById(notice.good);
@@ -44,7 +48,7 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
     case 'freed': return { title: "They're out", button: 'Good', line: notice.line };
     case 'runnerQuit': return {
       title: `${notice.name} quit`, button: 'Got it',
-      line: `${notice.name} went to work for somebody else${notice.taken ? ` and took ${money(notice.taken)} of your money` : ''}.`,
+      line: `${notice.name} went to work for somebody else${notice.taken ? ` and took ${notice.taken} with them` : ''}.`,
     };
   }
 }

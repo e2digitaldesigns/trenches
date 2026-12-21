@@ -11,6 +11,7 @@ export function tipLabel(s: GameState, move: Move): string {
     case 'money': return `Pay ${shortMoney(move.amount)}`;
     case 'checkBooks': return 'Check the books, takes a day';
     case 'assign': return 'Send them';
+    case 'order': return `Order ${move.qty}`;
     case 'guard': return 'Assign them';
     case 'buyLot': return 'Buy it';
     default: return 'Do it';

@@ -8,7 +8,7 @@ import { emptyBag, newGame } from '../src/game/newGame';
 import type { Consigliere, GameState, Runner } from '../src/game/types';
 
 const adviser = (skill = 5): Consigliere => ({ id: 90, name: 'Mr. Feldman', skill });
-const runner = (id: number, more: Partial<Runner> = {}): Runner => ({ id, name: `R${id}`, skill: 3, heat: 1, wage: 100, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more });
+const runner = (id: number, more: Partial<Runner> = {}): Runner => ({ id, name: `R${id}`, skill: 3, heat: 1, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 5), stage: 'crew', day: 20, cash: 100000, debt: 0, prices: { coke: 16000, acid: 4300 }, ...more });
 const play = (s: GameState, move: Move) => {
   const next = applyMove(s, move);
@@ -58,9 +58,15 @@ describe('what they think', () => {
   });
 
   test('finds a runner a better job', () => {
-    const { good, bad } = think('runners', game({ crew: [runner(1)] }))!;
+    const { good, bad } = think('runners', game({ crew: [runner(1)], stashSpace: 400, stash: { ...emptyBag(), acid: 300 }, stashPaid: { ...emptyBag(), acid: 1000 } }))!;
     expect(good.move).toMatchObject({ type: 'assign', id: 1, place: 'midtown' });
     expect(bad.move).not.toEqual(good.move);
+  });
+
+  test('warns you before the crew runs out', () => {
+    const s = game({ crew: [runner(1, { post: { place: 'bronx', good: 'acid', stock: 5, paid: 1000 } })] });
+    expect(think('stock', s)!.good.text).toContain('run out of acid');
+    expect(think('stock', { ...s, stash: { ...emptyBag(), acid: 1000 } })).toBeNull();
   });
 
   test('picks buildings you can afford', () => {
@@ -78,7 +84,7 @@ test('taking a tip does it and crosses it off', () => {
 });
 
 test('the books add up', () => {
-  const s = play(game({ crew: [runner(1, { wage: 3000 })], debt: 1000 }), { type: 'travel', to: 'harlem' });
+  const s = play(game({ drivers: [{ id: 3, name: 'Dash', skill: 1, wage: 3000 }], debt: 1000 }), { type: 'travel', to: 'harlem' });
   expect(s.books.days[0]).toMatchObject({ wages: -3000, interest: -100 });
   expect(net(addUp([{ sales: 5, wages: -2 }, { sales: 1 }]))).toBe(4);
 });

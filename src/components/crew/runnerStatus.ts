@@ -8,6 +8,7 @@ import type { GameState, Runner } from '../../game/types';
 export function runnerStatus(s: GameState, r: Runner): string {
   if (r.id === s.lieutenant) return 'Your lieutenant';
   if (!r.post) return 'Needs a corner';
+  const { place, good, stock } = r.post;
   const guards = guardsOf(s, r.id).map(g => g.name);
-  return `${placeById(r.post.place).name}, ${goodById(r.post.good).name.toLowerCase()}${guards.length ? `, with ${listNames(guards)}` : ''}`;
+  return `${placeById(place).name}, ${stock} ${goodById(good).name.toLowerCase()} left${guards.length ? `, with ${listNames(guards)}` : ''}`;
 }

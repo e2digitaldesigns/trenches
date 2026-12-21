@@ -1,50 +1,71 @@
-import { CORNERS, CREW, DAILY_RATE } from '../config/crew';
+import { CORNERS, CREW, SELLS } from '../config/crew';
 import { FUNDRAISERS } from '../config/fundraisers';
 import { goodById } from '../config/goods';
 import { placeById } from '../config/places';
-import { money } from '../format';
+import { usualPrice } from '../config/suppliers';
 import { say } from '../log';
 import { hasPerk } from '../perks';
 import { clampQty } from '../quantity';
+import { place } from '../selectors';
+import { removeFromBag } from '../trade';
 import type { GameState, GoodId, PlaceId, Post, Runner } from '../types';
 import { clearReports, findRunner, lieutenant } from './members';
+import { addStock, emptyBagOf } from './stock';
 
-/** The most a runner can work with. They can only carry so much. */
-export const maxBudget = (good: GoodId) => goodById(good).min * CREW.capacity;
+type Job = Pick<Post, 'place' | 'good'>;
 
-/** What an honest runner should make on a normal day. */
-export function expectedProfit(s: GameState, r: Runner, post: Post): number {
+/** How much a runner sells on a normal day, if they have enough product. */
+export function dailySales(s: GameState, r: Runner, job: Job): number {
   const boss = lieutenant(s);
   const skill = CREW.skillBase + CREW.skillStep * r.skill;
   const help = 1 + (boss ? boss.skill * CREW.lieutenantBonus : 0);
   const crowds = hasPerk(s, 'crewBoost') ? FUNDRAISERS.crewBoost : 1;
-  return Math.round(post.budget * DAILY_RATE[post.good] * CORNERS[post.place].take * skill * help * crowds);
+  const known = 1 + (r.rep - CREW.repStart) * CREW.repSales;
+  return SELLS[job.good] * CORNERS[job.place].take * skill * help * crowds * known;
 }
 
-export const runnerAt = (s: GameState, place: PlaceId) => s.crew.find(r => r.post?.place === place);
+/** What an honest runner should hand you on a normal day, after their percentage. */
+export const dailyGoal = (s: GameState, r: Runner, job: Job, units = dailySales(s, r, job)) => Math.round(units * usualPrice(job.good) * (1 - r.share));
 
-/** Sends a runner to a corner. Money from their last budget is used first. */
-export function assign(s: GameState, id: number, place: PlaceId, good: GoodId, amount: number): boolean {
+/** The most a runner can hold. */
+export const bagSize = (s: GameState, r: Runner, job: Job) => Math.ceil(dailySales(s, r, job) * CREW.bagDays);
+
+export const runnerAt = (s: GameState, at: PlaceId) => s.crew.find(r => r.post?.place === at);
+
+/** Sends a runner to a corner. If they switch product, what they had goes back to the stash. */
+export function assign(s: GameState, id: number, at: PlaceId, good: GoodId): boolean {
   const r = findRunner(s, id);
-  if (!r || r.id === s.lieutenant) return false;
-  const there = runnerAt(s, place);
+  if (!r || r.id === s.lieutenant || (r.post?.place === at && r.post.good === good)) return false;
+  const there = runnerAt(s, at);
   if (there && there.id !== id) return false;
-  const old = r.post?.budget ?? 0;
-  const budget = clampQty(amount, Math.min(maxBudget(good), s.cash + old));
-  if (!budget) return false;
-  if (r.post?.place !== place || r.post.good !== good) clearReports(r);
-  s.cash += old - budget;
-  r.post = { place, good, budget, given: budget };
-  say(s, `${r.name} is working ${placeById(place).name} with ${money(budget)} of ${goodById(good).name.toLowerCase()}.`);
+  if (r.post && r.post.good !== good) emptyBagOf(s, r.post);
+  r.post = r.post?.good === good ? { ...r.post, place: at } : { place: at, good, stock: 0, paid: 0 };
+  clearReports(r);
+  say(s, `${r.name} is selling ${goodById(good).name.toLowerCase()} in ${placeById(at).name.replace('The ', 'the ')}.`);
   return true;
 }
 
 export function recall(s: GameState, id: number): boolean {
   const r = findRunner(s, id);
   if (!r?.post) return false;
-  s.cash += r.post.budget;
-  say(s, `${r.name} came in and brought back ${money(r.post.budget)}.`);
+  emptyBagOf(s, r.post);
   r.post = null;
   clearReports(r);
+  say(s, `${r.name} came in and brought back what they had left.`);
+  return true;
+}
+
+/** The most you can hand a runner from your coat. You have to be on their corner. */
+export function handOffMax(s: GameState, r: Runner): number {
+  if (!r.post || r.post.place !== place(s).id) return 0;
+  return Math.max(0, Math.min(s.bag[r.post.good], bagSize(s, r, r.post) - r.post.stock));
+}
+
+export function handOff(s: GameState, id: number, qty: number): boolean {
+  const r = findRunner(s, id);
+  const n = r ? clampQty(qty, handOffMax(s, r)) : 0;
+  if (!r?.post || !n) return false;
+  addStock(r.post, n, s.paid[r.post.good]);
+  removeFromBag(s, r.post.good, n);
   return true;
 }

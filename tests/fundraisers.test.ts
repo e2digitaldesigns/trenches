@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { FUNDRAISER_LIST } from '../src/game/config/fundraisers';
 import { arrestChance } from '../src/game/crew/arrests';
-import { expectedProfit } from '../src/game/crew/posts';
+import { dailySales } from '../src/game/crew/posts';
 import { hospitalQuote } from '../src/game/hospital';
 import { applyMove, type Move } from '../src/game/moves';
 import { emptyBag, newGame } from '../src/game/newGame';
 import { hasPerk } from '../src/game/perks';
 import type { GameLength, GameState, PerkId, Runner } from '../src/game/types';
 
-const posted: Runner = { id: 1, name: 'Izzy', skill: 3, heat: 3, wage: 0, loyalty: 90, hiredOn: 1, post: { place: 'bronx', good: 'coke', budget: 100000 }, reports: [], goals: [], skimmed: 0 };
+const posted: Runner = { id: 1, name: 'Izzy', skill: 3, heat: 3, share: 0.15, rep: 3, loyalty: 90, hiredOn: 1, post: { place: 'bronx', good: 'coke', stock: 100, paid: 9000 }, reports: [], goals: [], skimmed: 0 };
 const game = (more: Partial<GameState> = {}, days: GameLength = 0): GameState => ({ ...newGame(days, 5), stage: 'crew', day: 20, cash: 100000, debt: 0, ...more });
 const play = (s: GameState, move: Move) => {
   const next = applyMove(s, move);
@@ -82,6 +82,6 @@ describe('perks', () => {
 
   test('fireworks help the runners', () => {
     const s = game({ crew: [posted] });
-    expect(expectedProfit(donate('crewBoost', { crew: [posted] }), posted, posted.post!) / expectedProfit(s, posted, posted.post!)).toBeCloseTo(1.25, 3);
+    expect(dailySales(donate('crewBoost', { crew: [posted] }), posted, posted.post!) / dailySales(s, posted, posted.post!)).toBeCloseTo(1.25, 3);
   });
 });

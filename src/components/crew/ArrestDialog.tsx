@@ -24,7 +24,7 @@ export function ArrestDialog({ arrest }: Props) {
     <Dialog>
       <ArrestScene />
       <h2>{name} got arrested</h2>
-      <p>{lawyer && lawyerTried ? `${lawyer.name} couldn't get them off. ` : ''}The cops kept {money(seized)} of yours. You have {money(s.cash)}.</p>
+      <p>{lawyer && lawyerTried ? `${lawyer.name} couldn't get them off. ` : ''}{seized > 0 && `The cops took ${money(seized)} of your product. `}You have {money(s.cash)}.</p>
       <div className="choices">
         <button className={canSend ? 'hot' : undefined} disabled={!canSend} onClick={choose('lawyer')}>
           {!lawyer ? 'No lawyer to send' : lawyerTried ? 'Lawyer already tried' : `Send ${lawyer.name}, ${Math.round(lawyerOdds(lawyer) * 100)}%`}
@@ -34,7 +34,7 @@ export function ArrestDialog({ arrest }: Props) {
         <button onClick={choose('leave')}>Leave them there</button>
       </div>
       <p className="hint">
-        A lawyer or Rusk can get your {money(seized)} back{lawyer && canSend && `, but ${lawyer.name} keeps ${money(lawyerCut(lawyer, seized))} of it`}. Bail only gets {name} back. Rusk never fails and takes a star off you, but he costs more every time, and he's keeping count.
+        {seized > 0 ? `A lawyer or Rusk can get your ${money(seized)} of product back` : 'A lawyer or Rusk can make this go away'}{lawyer && canSend && seized > 0 && `, but ${lawyer.name} keeps ${money(lawyerCut(lawyer, seized))} of it`}. {seized > 0 && `Bail only gets ${name} back.`} Rusk never fails and takes a star off you, but he costs more every time, and he's keeping count.
         {' '}If you leave them, they might talk.
       </p>
     </Dialog>

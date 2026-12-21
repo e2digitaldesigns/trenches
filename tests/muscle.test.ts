@@ -30,7 +30,7 @@ test('one person can have up to three guards, and each one helps', () => {
 });
 
 test('a guard is free again when their runner leaves', () => {
-  const runner = { id: 7, name: 'Izzy', skill: 1, heat: 1, wage: 1, loyalty: 50, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 };
+  const runner = { id: 7, name: 'Izzy', skill: 1, heat: 1, share: 0.15, rep: 3, loyalty: 50, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 };
   const s = game({ crew: [runner], muscle: [guard(1, 7)] });
   expect(exposure(s, 7)).toBeLessThan(0.1);
   expect(applyMove(s, { type: 'fire', id: 7 })!.muscle[0].guards).toBeNull();
@@ -60,7 +60,7 @@ test('stopping a robbery pays the guards and tells you about it', () => {
 
 test('muscle takes its own cut after a robber or in a fight', () => {
   const muscle = [guard(1, 'you')];
-  const won = (move: Parameters<typeof applyMove>[1], more: Partial<GameState>) => Array.from({ length: 30 }, (_, i) => applyMove(game({ rng: i * 7919, muscle, ...more }), move)!).find(s => s.respect > 3)!;
+  const won = (move: Parameters<typeof applyMove>[1], more: Partial<GameState>) => Array.from({ length: 30 }, (_, i) => applyMove(game({ rng: i * 7919, muscle, ...more }), move)!).find(s => s.notices.some(n => n.type === 'payback' && n.won))!;
   expect(won({ type: 'robbery', choice: 'crew' }, { pending: [{ type: 'robbery', victim: null, lost: 10000 }] }).cash).toBe(59000);
   expect(won({ type: 'mugging', choice: 'fight' }, { pending: [{ type: 'mugging', demand: 10000 }] }).cash).toBe(49000);
 });

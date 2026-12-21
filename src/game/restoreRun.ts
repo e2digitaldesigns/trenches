@@ -1,9 +1,10 @@
 import { MODE_ORDER } from './config/modes';
 import { RULES, RULES_VERSION } from './config/rules';
+import { upgradeCrew } from './crew/upgradeCrew';
 import { newGame } from './newGame';
 import { replay, type Run } from './run';
 import { stashed } from './selectors';
-import type { Pending, Runner } from './types';
+import type { Pending } from './types';
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -13,17 +14,15 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
  */
 export function restoreRun(saved: unknown): Run | null {
   if (!isObject(saved) || !isObject(saved.state) || !Array.isArray(saved.moves)) return null;
-  const { rules, seed, days, moves, state } = saved as unknown as Run;
+  const { rules, seed, days, moves, state: old } = saved as unknown as Run;
   if (!Number.isInteger(rules) || !Number.isInteger(seed) || !MODE_ORDER.includes(days)) return null;
-  if (state.days !== days || !Number.isFinite(state.cash) || !Array.isArray(state.pending)) return null;
+  if (old.days !== days || !Number.isFinite(old.cash) || !Array.isArray(old.pending)) return null;
   const base = newGame(days, seed);
+  const state = upgradeCrew({ ...old, crew: old.crew ?? [], candidates: old.candidates ?? [], nextRunnerId: old.nextRunnerId ?? 1, notices: [] });
   // Stash space used to be free, so an older save gets enough to hold what's already in there.
   const stashSpace = state.stashSpace ?? Math.ceil(stashed({ ...base, ...state }) / RULES.stashBonus) * RULES.stashBonus;
-  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, crew: (state.crew ?? []).map(fillGoals), notices: [], pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
+  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace,  pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
 }
-
-/** Runners saved before goals were kept start their history over, so the two always line up. */
-const fillGoals = (r: Runner): Runner => (r.goals ? r : { ...r, reports: [], goals: [], post: r.post && { ...r.post, given: r.post.budget } });
 
 /** Arrests saved before lawyers existed don't say what was seized. */
 const fillArrest = (p: Pending): Pending => (p.type === 'arrest' ? { ...p, seized: p.seized ?? 0, lawyerTried: p.lawyerTried ?? false } : p);

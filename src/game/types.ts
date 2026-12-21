@@ -40,10 +40,9 @@ export interface Offer {
 export interface Post {
   place: PlaceId;
   good: GoodId;
-  /** Your money the runner is working with. */
-  budget: number;
-  /** What you handed them at first. Losses and robberies eat into it. */
-  given?: number;
+  /** Product they're holding, and what it cost you each on average. */
+  stock: number;
+  paid: number;
 }
 
 export interface Candidate {
@@ -52,13 +51,16 @@ export interface Candidate {
   /** Both go from 1 to 5. */
   skill: number;
   heat: number;
-  wage: number;
+  /** Their percentage of what they sell, from 0 to 1. */
+  share: number;
   /** 0 to 100. Players never see this. */
   loyalty: number;
 }
 
 export interface Runner extends Candidate {
   hiredOn: number;
+  /** How the street sees them, from 0 to 5. */
+  rep: number;
   post: Post | null;
   /** What they said they made on recent days, newest first. */
   reports: number[];
@@ -68,7 +70,16 @@ export interface Runner extends Candidate {
   skimmed: number;
 }
 
-/** Who a guard is protecting: you, a runner by id, or nobody yet. */
+/** Moves product from the stash to the crew. */
+export interface Driver {
+  id: number;
+  name: string;
+  /** From 1 to 5. */
+  skill: number;
+  wage: number;
+}
+
+/** Who a guard is protecting: you, a runner or driver by id, or nobody yet. */
 export type GuardPost = 'you' | number | null;
 
 export interface MuscleCandidate {
@@ -88,8 +99,11 @@ export interface Arrest {
   type: 'arrest';
   runner: number;
   bail: number;
-  /** What the cops took off them. */
+  /** What the cops took off them, at street prices. */
   seized: number;
+  units?: number;
+  /** What each one cost you. */
+  cost?: number;
   lawyerTried: boolean;
 }
 
@@ -122,9 +136,22 @@ export interface Mugging {
 /** Somebody robbed you or one of your runners, and the street is watching what you do about it. */
 export interface Robbery {
   type: 'robbery';
-  /** The runner who got robbed, or null if it was you. */
+  /** The runner or driver who got robbed, or null if it was you. */
   victim: number | null;
+  /** The runner a driver was on the way to. */
+  to?: number;
+  /** Cash, or what the product was worth on the street. */
   lost: number;
+  good?: GoodId;
+  units?: number;
+  /** What each one cost you. */
+  cost?: number;
+}
+
+/** You got your things back, and you have the thief. */
+export interface Caught {
+  type: 'caught';
+  victim: number | null;
 }
 
 /** The month ended and you didn't buy enough. */
@@ -144,7 +171,7 @@ export interface FundraiserAsk {
   price: number;
 }
 
-export type Pending = FundraiserAsk | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
+export type Pending = FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
 
 /** What you agreed to buy straight from the source. */
 export interface SupplyDeal {
@@ -201,7 +228,9 @@ export type Notice =
   | { type: 'freed'; line: string }
   | { type: 'protected'; line: string }
   | { type: 'payback'; won: boolean; line: string }
-  | { type: 'runnerQuit'; name: string; taken: number };
+  | { type: 'runnerQuit'; name: string; taken: string }
+  /** An older save moved to paying the crew a percentage. */
+  | { type: 'newCrewRules' };
 
 /** What the player has done so far. Later stages look back at this. */
 export interface PlayerRecord {
@@ -227,7 +256,7 @@ export interface PlayerRecord {
 
 /** One kind of money made or spent. */
 export type LedgerLine =
-  | 'sales' | 'crew' | 'route' | 'dealers' | 'rent' | 'loot'
+  | 'sales' | 'crew' | 'commission' | 'route' | 'dealers' | 'rent' | 'loot'
   | 'wages' | 'lieutenant' | 'consigliere' | 'muscle' | 'interest' | 'stolen' | 'law' | 'suppliers' | 'cleaning' | 'buildings' | 'gear' | 'health' | 'donations';
 /** Money made is above zero, and money spent is below. */
 export type Ledger = Partial<Record<LedgerLine, number>>;
@@ -291,6 +320,10 @@ export interface GameState {
   /** On retainer. */
   lawyer: Lawyer | null;
   lawyerCandidate: Lawyer | null;
+  drivers: Driver[];
+  driverCandidates: Driver[];
+  /** Nobody dares steal from you through this day. */
+  scaredUntil: number;
   consigliere: Consigliere | null;
   consigliereCandidate: Consigliere | null;
   /** Today's advice. Some of it is wrong. */

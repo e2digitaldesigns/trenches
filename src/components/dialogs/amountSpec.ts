@@ -3,6 +3,8 @@ import { GOONS } from '../../game/config/goons';
 import { SHARK } from '../../game/config/people';
 import { RULES } from '../../game/config/rules';
 import { supplierOf } from '../../game/config/suppliers';
+import { findRunner } from '../../game/crew/members';
+import { handOffMax } from '../../game/crew/posts';
 import { money } from '../../game/format';
 import { inTrouble, moneyMax, stashMax } from '../../game/homeBase';
 import type { Move } from '../../game/moves';
@@ -25,6 +27,7 @@ export interface AmountSpec {
 type TradeRequest = Extract<AmountRequest, { type: 'trade' }>;
 type StashRequest = Extract<AmountRequest, { type: 'moveStash' }>;
 type OrderRequest = Extract<AmountRequest, { type: 'order' }>;
+type HandOffRequest = Extract<AmountRequest, { type: 'handOff' }>;
 type MoneyRequest = Extract<AmountRequest, { type: 'money' }>;
 
 function tradeSpec(s: GameState, { action, good }: TradeRequest): AmountSpec {
@@ -80,10 +83,23 @@ function orderSpec(s: GameState, { good }: OrderRequest): AmountSpec {
   };
 }
 
+function handOffSpec(s: GameState, { id }: HandOffRequest): AmountSpec {
+  const runner = findRunner(s, id);
+  const good = runner?.post?.good ?? 'coke';
+  const max = runner ? handOffMax(s, runner) : 0;
+  return {
+    title: `Hand over ${goodById(good).name.toLowerCase()}`, verb: 'Hand over', max,
+    line: `You have ${s.bag[good]} on you, and ${runner?.name} can take ${max} more.`,
+    total: n => `${n} of ${max}`,
+    move: qty => ({ type: 'handOff', id, qty }),
+  };
+}
+
 export function amountSpec(s: GameState, request: AmountRequest): AmountSpec {
   switch (request.type) {
     case 'trade': return tradeSpec(s, request);
     case 'money': return moneySpec(s, request);
+    case 'handOff': return handOffSpec(s, request);
     case 'order': return orderSpec(s, request);
     case 'moveStash': return stashSpec(s, request);
   }

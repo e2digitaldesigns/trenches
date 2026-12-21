@@ -7,3 +7,6 @@ export const shortMoney = (n: number) => (Math.abs(n) < 1e7 ? money(n) : `${n < 
 
 /** "Tank", "Tank and Duke", or "Tank, Duke and Bear". */
 export const listNames = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+
+/** 0.125 as "12.5%". */
+export const percent = (share: number) => `${Math.round(share * 1000) / 10}%`;

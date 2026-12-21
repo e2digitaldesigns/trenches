@@ -18,7 +18,7 @@ export const STAGES: readonly Stage[] = [
   { id: 'street', opensAt: 0, title: 'The street', news: '', built: true },
   {
     id: 'crew', opensAt: 250000, title: 'The crew', built: true,
-    news: "A kid from the block asks if you're hiring. You've got more money than you can carry in one coat, so maybe you are.",
+    news: "A kid from the block asks if you're hiring. You've got more money than you can carry in one coat, so maybe you are. Runners sell your product for a percentage. Keep your stash in the Bronx full, and hire a driver to bring it to them.",
   },
   {
     id: 'estate', opensAt: 2000000, needsLieutenant: true, title: 'Real estate', built: true,

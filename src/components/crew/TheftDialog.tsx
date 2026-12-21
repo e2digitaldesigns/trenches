@@ -1,4 +1,5 @@
 import { CREW } from '../../game/config/crew';
+import { RESPECT } from '../../game/config/respect';
 import { findRunner } from '../../game/crew/members';
 import { money } from '../../game/format';
 import type { Theft } from '../../game/types';
@@ -22,7 +23,7 @@ export function TheftDialog({ theft }: Props) {
         <button onClick={() => play({ type: 'theft', choice: 'fire' })}>Fire them, get {half} back</button>
         <button className="hot full" onClick={() => play({ type: 'theft', choice: 'example' })}>Make an example, get it all back</button>
       </div>
-      <p className="hint">Another chance makes them more loyal, but the money is gone. Making an example keeps everyone else in line, and puts a star on you.</p>
+      <p className="hint">Another chance makes them more loyal, but the money is gone. Making an example raises your respect, and nobody will steal from you for {RESPECT.scaredDays} days, but it puts a star on you.</p>
     </Dialog>
   );
 }

@@ -4,6 +4,7 @@ import { book } from '../ledger';
 import { say } from '../log';
 import { between, chance, pick } from '../rng';
 import type { GameState, Guard, GuardPost, MuscleCandidate } from '../types';
+import { findDriver } from './drivers';
 import { findRunner } from './members';
 
 function newFace(s: GameState): MuscleCandidate {
@@ -22,8 +23,8 @@ export function rollMuscle(s: GameState) {
   while (s.muscleCandidates.length < MUSCLE.candidates) s.muscleCandidates.push(newFace(s));
 }
 
-/** Room to guard yourself and every runner. */
-export const muscleRoom = (s: GameState) => (s.crewRoom + 1) * MUSCLE.perPerson;
+/** Room to guard yourself, every runner and every driver. */
+export const muscleRoom = (s: GameState) => (s.crewRoom + s.drivers.length + 1) * MUSCLE.perPerson;
 export const guardsOf = (s: GameState, who: GuardPost) => (who === null ? [] : s.muscle.filter(m => m.guards === who));
 export const canGuard = (s: GameState, who: GuardPost) => who === null || guardsOf(s, who).length < MUSCLE.perPerson;
 
@@ -37,18 +38,22 @@ export const muscleCut = (guards: readonly MuscleCandidate[], amount: number) =>
   Math.round(amount * MUSCLE.cutPerStrength * Math.max(0, ...guards.map(g => g.strength)));
 
 /** Somebody tried to rob one of your people. Returns true if the guards stopped it, and pays them for it. */
-export function guardsStop(s: GameState, who: GuardPost, amount: number): boolean {
+export function guardsStop(s: GameState, target: GuardPost, amount: number): boolean {
+  const who = target ?? 'you';
   const guards = guardsOf(s, who);
   if (!guards.length || chance(s, exposure(s, who))) return false;
   const cut = Math.min(s.cash, muscleCut(guards, amount));
   s.cash -= cut;
   book(s, 'muscle', -cut);
-  const target = typeof who === 'number' ? findRunner(s, who)?.name : 'you';
-  const line = `${listNames(guards.map(g => g.name))} stopped somebody from robbing ${target} and saved ${money(amount)}. Their cut was ${money(cut)}.`;
+  const name = typeof who === 'number' ? crewName(s, who) : 'you';
+  const line = `${listNames(guards.map(g => g.name))} stopped somebody from robbing ${name} and saved ${money(amount)}. Their cut was ${money(cut)}.`;
   s.notices.push({ type: 'protected', line });
   say(s, line, 'good');
   return true;
 }
+
+/** A runner's or driver's name. */
+export const crewName = (s: GameState, id: number) => (findRunner(s, id) ?? findDriver(s, id))?.name;
 
 export const strongest = (s: GameState): Guard | undefined => [...s.muscle].sort((a, b) => b.strength - a.strength)[0];
 
@@ -72,7 +77,7 @@ export function fireMuscle(s: GameState, id: number): boolean {
 /** Puts a guard on someone, or on nobody. */
 export function setGuard(s: GameState, id: number, who: GuardPost): boolean {
   const guard = s.muscle.find(m => m.id === id);
-  if (!guard || guard.guards === who || !canGuard(s, who) || (typeof who === 'number' && !findRunner(s, who))) return false;
+  if (!guard || guard.guards === who || !canGuard(s, who) || (typeof who === 'number' && !crewName(s, who))) return false;
   guard.guards = who;
   return true;
 }

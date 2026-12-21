@@ -23,7 +23,7 @@ export function GameOverDialog({ onClose }: Props) {
     <Dialog>
       <h2>{headline(s)}</h2>
       <p className={score.length > 11 ? 'final-score long' : 'final-score'}>{score}</p>
-      <p>{s.over === 'shot' ? 'Your net worth when it ended.' : `Rank: ${rank(s)}. Cash and bank, minus what you owe.`}</p>
+      <p>{s.over === 'shot' ? 'Your net worth when it ended.' : `Rank: ${rank(s)}. ${isEndless(s) ? 'Everything you own' : 'Cash and bank'}, minus what you owe.`}</p>
       <BestRunsList days={s.days} />
       <p><b>Play again</b></p>
       <GameLengths onPicked={onClose} />

@@ -1,7 +1,6 @@
 import { SUPPLY, supplierOf } from '../config/suppliers';
 import { removeRunner, runners } from '../crew/members';
 import { exposure } from '../crew/muscle';
-import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
 import { changeRespect } from '../respect';
@@ -57,9 +56,9 @@ function shootYou(s: GameState, name: string): string {
 
 function shootRunner(s: GameState, r: Runner, name: string): string {
   if (!chance(s, exposure(s, r.id))) return `${name} came for ${r.name}, but the muscle scared them off.`;
-  const lost = r.post?.budget ?? 0;
+  const lost = r.post ? `${r.post.stock} ${supplierOf(r.post.good).unit}` : '';
+  if (r.post) book(s, 'stolen', -Math.round(r.post.stock * r.post.paid));
   r.post = null;
-  book(s, 'stolen', -lost);
   removeRunner(s, r);
-  return `${name} killed ${r.name}${lost ? ` and took ${money(lost)} of your money` : ''}.`;
+  return `${name} killed ${r.name}${lost ? ` and took ${lost}` : ''}.`;
 }
