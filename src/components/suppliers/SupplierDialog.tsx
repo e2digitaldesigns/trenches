@@ -7,6 +7,7 @@ import { SupplierScene } from '../scene/SupplierScene';
 import { DealersToggle } from './DealersToggle';
 import { DealOption } from './DealOption';
 import { LeaveDeal } from './LeaveDeal';
+import { SalesSummary } from './SalesSummary';
 import './SupplierDialog.css';
 
 interface Props {
@@ -28,6 +29,7 @@ export function SupplierDialog({ good, onClose }: Props) {
           ? `You agreed to ${termsOf(good, deal.size).amount} ${unit} a month. ${due ? `Buy the last ${due} this month and you can move up to a bigger deal.` : 'You can move up to a bigger deal now.'}`
           : `"${pitch}"`}
       </p>
+      <SalesSummary good={good} />
       <div className="deals">
         {DEAL_NAMES.map((name, size) => <DealOption key={name} good={good} size={size} onSigned={onClose} />)}
       </div>

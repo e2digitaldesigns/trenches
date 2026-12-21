@@ -38,7 +38,7 @@ export function sell(s: GameState, id: GoodId, qty: number): boolean {
   removeFromBag(s, id, n);
   s.cash += n * price;
   book(s, 'sales', profit);
-  countSales(s, id, n);
+  countSales(s, id, n, n * price);
   say(s, `Sold ${n} ${goodById(id).name.toLowerCase()} for ${money(n * price)}, ${profit >= 0 ? 'up' : 'down'} ${money(Math.abs(profit))}.`, profit >= 0 ? 'good' : 'bad');
   return true;
 }
