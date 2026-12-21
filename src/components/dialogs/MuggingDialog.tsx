@@ -27,7 +27,7 @@ export function MuggingDialog({ mugging }: Props) {
         <button onClick={() => play({ type: 'mugging', choice: 'handOver' })}>Hand it over</button>
       </div>
       <p className="hint">
-        {cut ? `Win and you keep it, minus ${money(cut)} for your muscle, and earn respect.` : 'Win and you keep it all and earn respect.'} Lose and you get hurt, and they take it anyway. {s.guns ? 'Your guns help, but the cops might notice.' : 'A gun or a guard would help your odds.'}{' '}
+        {cut ? `Win and you keep it, minus ${money(cut)} for your muscle, and earn respect.` : 'Win and you keep it all and earn respect.'} Lose and you get hurt, and they take it anyway. {s.guns ? 'Your guns help, but the cops might notice.' : `A gun${team.length ? '' : ' or a guard'} would help your odds.`}{' '}
         If you hand it over, you can still go after them.
       </p>
     </Dialog>
