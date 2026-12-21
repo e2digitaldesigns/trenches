@@ -1,0 +1,37 @@
+import { useGame } from '../../state/useGame';
+import { AmountDialog } from './AmountDialog';
+import { BestRunsDialog } from './BestRunsDialog';
+import type { DialogRequest } from './dialogRequest';
+import { EncounterDialog } from './EncounterDialog';
+import { EndGameDialog } from './EndGameDialog';
+import { GameOverDialog } from './GameOverDialog';
+import { NewGameDialog } from './NewGameDialog';
+import { SaveCodeDialog } from './SaveCodeDialog';
+import { StashDialog } from './StashDialog';
+
+interface Props {
+  request: DialogRequest | null;
+  onClose: () => void;
+}
+
+/** Picks the one window to show. The end of a run and encounters come before anything the player opened. */
+export function ActiveDialog({ request, onClose }: Props) {
+  const { state } = useGame();
+  const [waiting] = state.pending;
+
+  // These two work at any time, even after a run ends.
+  if (request?.type === 'bestRuns') return <BestRunsDialog onClose={onClose} />;
+  if (request?.type === 'saveCode') return <SaveCodeDialog onClose={onClose} />;
+  if (state.over) return <GameOverDialog onClose={onClose} />;
+  if (waiting) return <EncounterDialog encounter={waiting} />;
+
+  switch (request?.type) {
+    case 'trade':
+    case 'money': return <AmountDialog request={request} onClose={onClose} />;
+    case 'stash': return <StashDialog onClose={onClose} />;
+    case 'welcome': return <NewGameDialog onClose={onClose} />;
+    case 'newGame': return <NewGameDialog playing onClose={onClose} />;
+    case 'endGame': return <EndGameDialog onClose={onClose} />;
+    default: return null;
+  }
+}

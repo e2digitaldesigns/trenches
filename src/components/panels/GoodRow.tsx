@@ -1,0 +1,33 @@
+import type { Good } from '../../game/config/goods';
+import { money } from '../../game/format';
+import { maxBuy } from '../../game/selectors';
+import { useGame } from '../../state/useGame';
+import type { OpenDialog } from '../dialogs/dialogRequest';
+import { PriceGauge } from './PriceGauge';
+
+interface Props {
+  good: Good;
+  onOpen: OpenDialog;
+}
+
+export function GoodRow({ good, onOpen }: Props) {
+  const { state: s } = useGame();
+  const price = s.prices[good.id];
+  const have = s.bag[good.id];
+  const paid = s.paid[good.id];
+  const owned = have ? `You have ${have}${paid ? `, paid ${money(paid)}` : ''}` : 'None in your coat';
+  const open = (action: 'buy' | 'sell' | 'drop') => () => onOpen({ type: 'trade', action, good: good.id });
+
+  return (
+    <div className={`market-row ${s.flags[good.id] ?? ''}`}>
+      <div><b>{good.name}</b><small>{owned}</small></div>
+      <div>{price ? <PriceGauge good={good} price={price} /> : <span className="muted">Nobody has any today</span>}</div>
+      <div className="actions">
+        <button onClick={open('buy')} disabled={!maxBuy(s, good.id)} aria-label={`Buy ${good.name}`}>Buy</button>
+        {have > 0 && !price
+          ? <button onClick={open('drop')} aria-label={`Drop ${good.name}`}>Drop</button>
+          : <button className={have && price && price > paid ? 'hot' : undefined} onClick={open('sell')} disabled={!have || !price} aria-label={`Sell ${good.name}`}>Sell</button>}
+      </div>
+    </div>
+  );
+}

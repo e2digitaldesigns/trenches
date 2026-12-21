@@ -1,0 +1,41 @@
+import { GOONS } from '../../game/config/goons';
+import { MODES } from '../../game/config/modes';
+import { SHARK_SHORT } from '../../game/config/people';
+import { money } from '../../game/format';
+import { moneyMax, type MoneyMove } from '../../game/homeBase';
+import { useGame } from '../../state/useGame';
+import type { OpenDialog } from '../dialogs/dialogRequest';
+
+const BUTTONS: { kind: MoneyMove; label: string }[] = [
+  { kind: 'repay', label: `Pay ${SHARK_SHORT}` },
+  { kind: 'borrow', label: 'Borrow' },
+  { kind: 'deposit', label: 'Deposit' },
+  { kind: 'withdraw', label: 'Withdraw' },
+];
+
+interface Props {
+  onOpen: OpenDialog;
+}
+
+export function HomeBasePanel({ onOpen }: Props) {
+  const { state: s } = useGame();
+  const rate = MODES[s.days].bankRate;
+  const canClearDebt = s.debt > 0 && s.cash >= s.debt;
+  return (
+    <section aria-label="Home base">
+      <h2>Home base</h2>
+      <div className="button-row">
+        {BUTTONS.map(({ kind, label }) => (
+          <button key={kind} className={kind === 'repay' && canClearDebt ? 'hot' : undefined} disabled={!moneyMax(s, kind)} onClick={() => onOpen({ type: 'money', kind })}>
+            {label}
+          </button>
+        ))}
+        <button onClick={() => onOpen({ type: 'stash' })}>Stash</button>
+      </div>
+      <p className="hint">
+        Debt grows 10% a day. Owe {money(GOONS.start)} or more and {SHARK_SHORT} sends his goons.{' '}
+        {rate ? `The bank pays ${Math.round(rate * 100)}% and muggers` : 'The bank pays no interest in an endless game, but muggers'} can't touch it.
+      </p>
+    </section>
+  );
+}

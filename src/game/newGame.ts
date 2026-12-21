@@ -1,0 +1,23 @@
+import { SHARK } from './config/people';
+import { RULES } from './config/rules';
+import { money } from './format';
+import { say } from './log';
+import { rollPrices } from './market';
+import type { Bag, GameLength, GameState } from './types';
+
+export const emptyBag = (): Bag => ({ coke: 0, heroin: 0, acid: 0, weed: 0, speed: 0, ludes: 0 });
+
+export function newGame(days: GameLength, seed: number): GameState {
+  const s: GameState = {
+    days, stage: 'street', day: 1, at: 'bronx',
+    cash: RULES.cash, bank: 0, debt: RULES.debt, space: RULES.space, guns: 0, health: RULES.health,
+    stars: 0, grudge: 0, graceUntil: 0,
+    bag: emptyBag(), stash: emptyBag(), paid: emptyBag(),
+    prices: {}, flags: {}, log: [], pending: [], over: null,
+    record: { copFights: 0, copsDown: 0, goonFights: 0, beatings: 0, bribesPaid: 0, donated: 0, borrowed: 0 },
+    rng: seed | 0,
+  };
+  rollPrices(s, false);
+  say(s, `${SHARK} fronted you ${money(RULES.debt)}. It grows 10% a day, so don't be slow.`);
+  return s;
+}
