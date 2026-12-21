@@ -121,7 +121,38 @@ export interface Robbery {
   lost: number;
 }
 
-export type Pending = CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews;
+/** The month ended and you didn't buy enough. */
+export interface SupplyDue {
+  type: 'supplyDue';
+  good: GoodId;
+  missing: number;
+}
+
+export type Pending = CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
+
+/** What you agreed to buy straight from the source. */
+export interface SupplyDeal {
+  good: GoodId;
+  /** 0 is small, 2 is large. */
+  size: number;
+  endsOn: number;
+  /** Bought this month. */
+  bought: number;
+  /** Still owed from last month. */
+  owed: number;
+  /** Whether other dealers can buy it from your stash. */
+  dealers: boolean;
+}
+
+/** Where you stand with a supplier who has called you. */
+export interface Supply {
+  good: GoodId;
+  deal: SupplyDeal | null;
+  /** Set after you refuse to pay. The fee ends it. */
+  war: { fee: number } | null;
+  /** They won't deal with you before this day. */
+  awayUntil: number;
+}
 
 export interface Property {
   /** Lot id. */
@@ -134,6 +165,8 @@ export interface Property {
 export interface DayReport {
   route: number;
   crew: number;
+  /** What other dealers paid you. */
+  dealers: number;
   wages: number;
   rent: number;
   /** Dirty money that went in, and clean money that came out. */
@@ -145,6 +178,8 @@ export interface DayReport {
 export type Notice =
   | { type: 'mugged'; lost: number }
   | { type: 'bankTip' }
+  | { type: 'supplierCall'; good: GoodId }
+  | { type: 'supplierHit'; good: GoodId; line: string }
   | { type: 'found'; good: GoodId; count: number }
   | { type: 'freed'; line: string }
   | { type: 'payback'; won: boolean; line: string }
@@ -168,6 +203,8 @@ export interface PlayerRecord {
   /** Clean money your businesses have made you. */
   cleaned: number;
   lotsBought: number;
+  /** Everything you and the crew have sold, by drug. */
+  sold: Bag;
 }
 
 export interface GameState {
@@ -196,6 +233,8 @@ export interface GameState {
   stash: Bag;
   /** Room in the stash. Endless games only: the others never run out. */
   stashSpace: number;
+  /** Average price paid for what is in the stash. Endless games only. */
+  stashPaid: Bag;
   /** Average price paid for what is in the bag. */
   paid: Bag;
   prices: Partial<Bag>;
@@ -224,6 +263,8 @@ export interface GameState {
   /** Whether you've heard to put money in the bank. */
   tipped: boolean;
   report: DayReport;
+  /** Suppliers who have called you. */
+  supplies: Partial<Record<GoodId, Supply>>;
   /** Random number generator state. Same seed and same moves always give the same run. */
   rng: number;
 }

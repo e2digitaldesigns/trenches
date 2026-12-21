@@ -1,0 +1,7 @@
+.supplier{margin-top:8px;padding:10px 12px;border-radius:6px;background:var(--panel)}
+.supplier.war{border:2px solid var(--bad)}
+.supplier small{display:block;font-size:14px;color:var(--soft)}
+.supplier progress{display:block;width:100%;height:8px;margin-top:8px;border:0;border-radius:4px;background:var(--line);overflow:hidden;appearance:none}
+.supplier progress::-webkit-progress-bar{background:var(--line)}
+.supplier progress::-webkit-progress-value{background:var(--good)}
+.supplier progress::-moz-progress-bar{background:var(--good)}

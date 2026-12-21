@@ -15,10 +15,18 @@ test('a guard stops most muggings', () => {
   expect(muggings([guard(1, 'you')])).toBeLessThan(alone * 0.25);
 });
 
-test('each person has one guard at a time', () => {
-  const s = applyMove(game({ muscle: [guard(1, 'you'), guard(2)] }), { type: 'guard', id: 2, who: 'you' })!;
-  expect(s.muscle.map(m => m.guards)).toEqual([null, 'you']);
-  expect(applyMove(s, { type: 'guard', id: 1, who: 99 })).toBeNull();
+test('one person can have up to three guards, and each one helps', () => {
+  let s = game({ muscle: [1, 2, 3, 4].map(id => ({ ...guard(id), strength: 2 })) });
+  const left = [exposure(s, 'you')];
+  for (const id of [1, 2, 3]) {
+    s = applyMove(s, { type: 'guard', id, who: 'you' })!;
+    left.push(exposure(s, 'you'));
+  }
+  expect(left).toEqual([...left].sort((a, b) => b - a));
+  expect(new Set(left).size).toBe(4);
+  expect(applyMove(s, { type: 'guard', id: 4, who: 'you' })).toBeNull();
+  expect(applyMove(s, { type: 'guard', id: 4, who: 99 })).toBeNull();
+  expect(applyMove(s, { type: 'guard', id: 1, who: null })!.muscle[0].guards).toBeNull();
 });
 
 test('a guard is free again when their runner leaves', () => {

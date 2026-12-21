@@ -6,7 +6,7 @@ import { money } from '../format';
 import { say } from '../log';
 import { chance } from '../rng';
 import type { Arrest, GameState, Runner } from '../types';
-import { lawyerOdds } from './lawyer';
+import { lawyerCut, lawyerOdds } from './lawyer';
 import { changeLoyalty, findRunner, lieutenant, removeRunner } from './members';
 
 /** Chance of getting picked up on any one day. */
@@ -62,9 +62,10 @@ function sendLawyer(s: GameState, arrest: Arrest, r: Runner): boolean {
     say(s, `${s.lawyer.name} couldn't get ${r.name} off.`, 'bad');
     return false;
   }
-  returnSeized(s, r, arrest.seized);
+  const cut = lawyerCut(s.lawyer, arrest.seized);
+  returnSeized(s, r, arrest.seized - cut);
   changeLoyalty(r, LEGAL.winLoyalty);
-  freed(s, `${s.lawyer.name} got the charges against ${r.name} dropped. The cops had to give back ${money(arrest.seized)}.`);
+  freed(s, `${s.lawyer.name} got the charges against ${r.name} dropped. The cops gave back ${money(arrest.seized)}${cut ? `, and ${s.lawyer.name} kept ${money(cut)} of it` : ''}.`);
   return true;
 }
 

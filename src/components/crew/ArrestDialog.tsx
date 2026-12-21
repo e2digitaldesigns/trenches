@@ -1,6 +1,6 @@
 import { DIRTY_COP } from '../../game/config/people';
 import { fixPrice, type ArrestChoice } from '../../game/crew/arrests';
-import { lawyerOdds } from '../../game/crew/lawyer';
+import { lawyerCut, lawyerOdds } from '../../game/crew/lawyer';
 import { findRunner } from '../../game/crew/members';
 import { money } from '../../game/format';
 import type { Arrest } from '../../game/types';
@@ -34,7 +34,7 @@ export function ArrestDialog({ arrest }: Props) {
         <button onClick={choose('leave')}>Leave them there</button>
       </div>
       <p className="hint">
-        A lawyer or Rusk can get your {money(seized)} back. Bail only gets {name} back. Rusk never fails and takes a star off you, but he costs more every time, and he's keeping count.
+        A lawyer or Rusk can get your {money(seized)} back{lawyer && canSend && `, but ${lawyer.name} keeps ${money(lawyerCut(lawyer, seized))} of it`}. Bail only gets {name} back. Rusk never fails and takes a star off you, but he costs more every time, and he's keeping count.
         {' '}If you leave them, they might talk.
       </p>
     </Dialog>

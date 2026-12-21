@@ -1,9 +1,11 @@
 import { CREW } from '../config/crew';
+import { usualPrice } from '../config/suppliers';
 import { money } from '../format';
 import { say } from '../log';
 import { between, chance, spread } from '../rng';
 import { enforcer, sendCrew } from '../payback';
 import { robberyRate } from '../respect';
+import { countSales } from '../suppliers/sales';
 import type { GameState, Post, Robbery, Runner } from '../types';
 import { checkArrest } from './arrests';
 import { rollCandidates } from './candidates';
@@ -40,6 +42,7 @@ export function workDay(s: GameState, idle?: number) {
 
 /** One runner's day. Returns what they say they made. */
 function workCorner(s: GameState, r: PostedRunner): number {
+  countSales(s, r.post.good, Math.round(r.post.budget / usualPrice(r.post.good)));
   if (chance(s, CREW.badDay)) {
     const lost = Math.round(r.post.budget * spread(s, CREW.badDayLoss));
     r.post.budget -= lost;

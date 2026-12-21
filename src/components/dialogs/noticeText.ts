@@ -1,5 +1,6 @@
 import { ESTATE } from '../../game/config/estate';
 import { goodById } from '../../game/config/goods';
+import { supplierOf } from '../../game/config/suppliers';
 import { money } from '../../game/format';
 import type { GameState, Notice } from '../../game/types';
 
@@ -19,6 +20,14 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
       title: 'A tip from the bank', button: 'Good to know',
       line: `A teller you know leans in. Soon they'll start asking where cash comes from. Up to ${money(ESTATE.cleanAtStart)} that's already in your account when that happens will count as clean. The rest gets handed back.`,
     };
+    case 'supplierCall': {
+      const { contact, about, unit } = supplierOf(notice.good);
+      return {
+        title: `${contact} wants to meet`, button: 'Interesting',
+        line: `You've moved ${s.record.sold[notice.good]} ${unit}, and people noticed. ${about} Commit to a monthly order and you can buy at the source. You'll find ${contact} under Suppliers.`,
+      };
+    }
+    case 'supplierHit': return { title: `${supplierOf(notice.good).name} came for you`, button: 'Got it', line: notice.line };
     case 'found': {
       const { name, min, max } = goodById(notice.good);
       return {

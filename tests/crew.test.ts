@@ -97,10 +97,10 @@ describe('making an arrest go away', () => {
   });
   const tries = Array.from({ length: 80 }, (_, seed) => play(jailed({ rng: seed * 7919 }), { type: 'arrest', choice: 'lawyer' }));
 
-  test('a lawyer wins about as often as the odds say, and gets the money back', () => {
+  test('a lawyer wins about as often as the odds say, and gets the money back, minus a 10% cut', () => {
     const won = tries.filter(s => !s.pending.length);
     expect(won.length / tries.length).toBeCloseTo(lawyerOdds(lawyer), 0);
-    for (const s of won) expect(s.crew[0].post?.budget).toBe(posted.budget + 30000);
+    for (const s of won) expect(s.crew[0].post?.budget).toBe(posted.budget + 27000);
   });
 
   test('a lawyer who loses leaves you to choose, and only gets one try', () => {

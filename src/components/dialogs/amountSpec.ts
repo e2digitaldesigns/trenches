@@ -2,10 +2,12 @@ import { goodById } from '../../game/config/goods';
 import { GOONS } from '../../game/config/goons';
 import { SHARK } from '../../game/config/people';
 import { RULES } from '../../game/config/rules';
+import { supplierOf } from '../../game/config/suppliers';
 import { money } from '../../game/format';
 import { inTrouble, moneyMax, stashMax } from '../../game/homeBase';
 import type { Move } from '../../game/moves';
 import { isEndless, maxBuy, room, stashRoom } from '../../game/selectors';
+import { orderMax, stillDue, unitPrice } from '../../game/suppliers/deal';
 import type { GameState } from '../../game/types';
 import type { AmountRequest } from './dialogRequest';
 
@@ -22,6 +24,7 @@ export interface AmountSpec {
 
 type TradeRequest = Extract<AmountRequest, { type: 'trade' }>;
 type StashRequest = Extract<AmountRequest, { type: 'moveStash' }>;
+type OrderRequest = Extract<AmountRequest, { type: 'order' }>;
 type MoneyRequest = Extract<AmountRequest, { type: 'money' }>;
 
 function tradeSpec(s: GameState, { action, good }: TradeRequest): AmountSpec {
@@ -64,10 +67,23 @@ function stashSpec(s: GameState, { dir, good }: StashRequest): AmountSpec {
   };
 }
 
+function orderSpec(s: GameState, { good }: OrderRequest): AmountSpec {
+  const deal = s.supplies[good]?.deal;
+  const price = deal ? unitPrice(deal) : 0;
+  const due = deal ? stillDue(deal) : 0;
+  return {
+    title: `Order ${supplierOf(good).unit}`, verb: 'Order', max: deal ? orderMax(s, deal) : 0,
+    line: `${money(price)} each, delivered to your stash, which has room for ${stashRoom(s)}. ${due ? `You still have to buy ${due} this month.` : "You've bought enough for this month."}`,
+    total: n => `Total ${money(n * price)}`,
+    move: qty => ({ type: 'order', good, qty }),
+  };
+}
+
 export function amountSpec(s: GameState, request: AmountRequest): AmountSpec {
   switch (request.type) {
     case 'trade': return tradeSpec(s, request);
     case 'money': return moneySpec(s, request);
+    case 'order': return orderSpec(s, request);
     case 'moveStash': return stashSpec(s, request);
   }
 }

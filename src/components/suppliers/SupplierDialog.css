@@ -1,0 +1,6 @@
+.deals{display:grid;gap:8px;margin-top:14px}
+.deal{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:6px;background:var(--bg)}
+.deal small{display:block;font-size:14px;color:var(--soft)}
+.leave-deal{margin-top:16px}
+.dealers{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;cursor:pointer}
+.dealers input{flex:none;width:20px;height:20px;accent-color:var(--hot)}

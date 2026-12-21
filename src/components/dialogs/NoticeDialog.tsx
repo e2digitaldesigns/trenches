@@ -1,4 +1,5 @@
 import type { Notice } from '../../game/types';
+import { canTurnOff } from '../../state/alertSettings';
 import { useAlerts } from '../../state/useAlerts';
 import { useGame } from '../../state/useGame';
 import { NoticeScene } from '../scene/NoticeScene';
@@ -17,12 +18,12 @@ export function NoticeDialog({ notice, onClose }: Props) {
   const { title, line, button } = noticeText(state, notice);
   return (
     <Dialog onClose={onClose}>
-      <NoticeScene type={type} />
+      <NoticeScene notice={notice} />
       <h2>{title}</h2>
       <p>{line}</p>
       <div className="dialog-buttons">
         <button className="hot" onClick={onClose}>{button}</button>
-        {type !== 'bankTip' && <button onClick={() => { setAlert(type, false); onClose(); }}>Stop showing these</button>}
+        {canTurnOff(type) && <button onClick={() => { setAlert(type, false); onClose(); }}>Stop showing these</button>}
       </div>
     </Dialog>
   );

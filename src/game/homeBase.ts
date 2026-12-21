@@ -6,6 +6,7 @@ import { money } from './format';
 import { say } from './log';
 import { clampQty } from './quantity';
 import { isEndless, place, room, stashRoom } from './selectors';
+import { addToBag } from './trade';
 import type { GameState, GoodId } from './types';
 
 export type MoneyMove = 'repay' | 'borrow' | 'deposit' | 'withdraw';
@@ -68,11 +69,23 @@ export function buyStashSpace(s: GameState): boolean {
   return true;
 }
 
+export function addToStash(s: GameState, id: GoodId, n: number, price: number) {
+  const had = s.stash[id];
+  if (isEndless(s)) s.stashPaid[id] = (s.stashPaid[id] * had + price * n) / (had + n);
+  s.stash[id] += n;
+}
+
 export function moveStash(s: GameState, id: GoodId, dir: 'in' | 'out', qty: number): boolean {
   const n = clampQty(qty, stashMax(s, id, dir));
   if (!place(s).home || !n) return false;
-  const toStash = dir === 'in' ? n : -n;
-  s.bag[id] -= toStash;
-  s.stash[id] += toStash;
+  if (dir === 'in') {
+    addToStash(s, id, n, s.paid[id]);
+    s.bag[id] -= n;
+  } else {
+    // Classic games never kept track of what stashed goods cost.
+    if (isEndless(s)) addToBag(s, id, n, s.stashPaid[id]);
+    else s.bag[id] += n;
+    s.stash[id] -= n;
+  }
   return true;
 }

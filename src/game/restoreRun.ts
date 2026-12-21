@@ -19,7 +19,7 @@ export function restoreRun(saved: unknown): Run | null {
   const base = newGame(days, seed);
   // Stash space used to be free, so an older save gets enough to hold what's already in there.
   const stashSpace = state.stashSpace ?? Math.ceil(stashed({ ...base, ...state }) / RULES.stashBonus) * RULES.stashBonus;
-  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, notices: [], pending: state.pending.map(fillArrest), record: { ...base.record, ...state.record } } };
+  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, notices: [], pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
 }
 
 /** Arrests saved before lawyers existed don't say what was seized. */

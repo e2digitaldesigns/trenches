@@ -16,6 +16,8 @@ import { answerOffer } from './offers';
 import { answerMugging, answerRobbery, type MuggingChoice, type PaybackChoice } from './payback';
 import { bribeCops, runFromCops, shootCops, surrender } from './police';
 import { checkStage } from './stages';
+import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
+import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
 import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push } from './types';
@@ -40,6 +42,11 @@ export type EstateMove =
   | { type: 'setPush'; lot: string; push: Push }
   | { type: 'setFloor'; amount: number };
 
+export type SupplyMove =
+  | { type: 'signDeal'; good: GoodId; size: number }
+  | { type: 'order'; good: GoodId; qty: number }
+  | { type: 'toggleDealers' | 'buyOut'; good: GoodId };
+
 /** Answers to whatever is waiting on the player. */
 export type Answer =
   | { type: 'offer'; yes: boolean }
@@ -49,10 +56,11 @@ export type Answer =
   | { type: 'robbery'; choice: PaybackChoice }
   | { type: 'arrest'; choice: ArrestChoice }
   | { type: 'theft'; choice: TheftChoice }
+  | { type: 'supplyDue'; choice: DueChoice }
   | { type: 'continue' };
 
 /** Everything a player can do. Moves are plain data, so a run can be recorded and replayed. */
-export type Move = FreeMove | CrewMove | EstateMove | Answer;
+export type Move = FreeMove | CrewMove | EstateMove | SupplyMove | Answer;
 
 function answer(s: GameState, waiting: Pending, move: Move): boolean {
   switch (waiting.type) {
@@ -64,6 +72,7 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
     case 'robbery': return move.type === 'robbery' && answerRobbery(s, waiting, move.choice);
     case 'arrest': return move.type === 'arrest' && answerArrest(s, waiting, move.choice);
     case 'theft': return move.type === 'theft' && answerTheft(s, waiting, move.choice);
+    case 'supplyDue': return move.type === 'supplyDue' && answerDue(s, waiting, move.choice);
     case 'stage':
       if (move.type !== 'continue') return false;
       s.pending.shift();
@@ -117,6 +126,10 @@ function act(s: GameState, move: Move): boolean {
     case 'heal': return heal(s);
     case 'donate': return donate(s);
     case 'finish': return finish(s);
+    case 'signDeal': return signDeal(s, move.good, move.size);
+    case 'order': return order(s, move.good, move.qty);
+    case 'toggleDealers': return toggleDealers(s, move.good);
+    case 'buyOut': return buyOut(s, move.good);
     default: return manageCrew(s, move);
   }
 }

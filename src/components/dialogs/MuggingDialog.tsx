@@ -1,5 +1,5 @@
-import { guardOf } from '../../game/crew/muscle';
-import { money } from '../../game/format';
+import { guardsOf } from '../../game/crew/muscle';
+import { listNames, money } from '../../game/format';
 import { fightOdds } from '../../game/payback';
 import type { Mugging } from '../../game/types';
 import { useGame } from '../../state/useGame';
@@ -13,12 +13,12 @@ interface Props {
 
 export function MuggingDialog({ mugging }: Props) {
   const { state: s, play } = useGame();
-  const guard = guardOf(s, 'you');
+  const guards = guardsOf(s, 'you').map(g => g.name);
   return (
     <Dialog>
       <MuggedScene escaping={false} />
       <h2>You're getting mugged</h2>
-      <p>Somebody steps out on the platform and wants {money(mugging.demand)} of your {money(s.cash)}.{guard && ` ${guard.name} is right behind you.`}</p>
+      <p>Somebody steps out on the platform and wants {money(mugging.demand)} of your {money(s.cash)}.{guards.length > 0 && ` ${listNames(guards)} ${guards.length > 1 ? 'are' : 'is'} right behind you.`}</p>
       <HealthBar health={s.health} />
       <div className="dialog-buttons">
         <button className="hot" onClick={() => play({ type: 'mugging', choice: 'fight' })}>Fight back, {Math.round(fightOdds(s) * 100)}%</button>

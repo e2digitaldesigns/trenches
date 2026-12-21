@@ -1,11 +1,14 @@
 /** Balance numbers for hired muscle. */
 export const MUSCLE = {
-  candidates: 2,
+  candidates: 3,
+  /** Most guards one person can have. */
+  perPerson: 3,
   wagePerStrength: 800, wageSpread: 400,
-  /** Share of robberies a guard stops: base plus this much per point of strength. */
+  /** Share of trouble a guard stops: base plus this much per point of strength. The next guard stops the same share of what's left. */
   stopBase: 0.4, stopPerStrength: 0.11,
   /** Odds of winning when sent after a robber. */
   paybackBase: 0.5, paybackPerStrength: 0.09,
 } as const;
 
-export const MUSCLE_NAMES = ['Tank', 'Brick', 'Moose', 'Duke', 'Hammer', 'Rocco', 'Bear', 'Knuckles', 'Diesel', 'Boulder', 'Stone', 'Ox'] as const;
+export const MUSCLE_NAMES = ['Tank', 'Brick', 'Moose', 'Duke', 'Hammer', 'Rocco', 'Bear', 'Knuckles', 'Diesel', 'Boulder', 'Stone', 'Ox',
+  'Truck', 'Crusher', 'Vinnie', 'Mack', 'Tiny', 'Bruno', 'Titan', 'Wrench', 'Anvil', 'Sarge', 'Bones', 'Magnus', 'Ram', 'Fridge', 'Bulldog', 'Gus', 'Granite', 'Lefty', 'Rhino', 'Clutch'] as const;

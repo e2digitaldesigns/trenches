@@ -17,6 +17,9 @@ export function rollLawyer(s: GameState) {
 
 export const lawyerOdds = ({ skill }: Lawyer) => LEGAL.winBase + skill * LEGAL.winPerSkill;
 
+/** What they keep of any money they get back for you. Better lawyers keep more. */
+export const lawyerCut = ({ skill }: Lawyer, recovered: number) => Math.round(recovered * skill * LEGAL.cutPerSkill);
+
 /** Puts the current candidate on retainer, in place of anyone you already have. */
 export function hireLawyer(s: GameState): boolean {
   const lawyer = s.lawyerCandidate;

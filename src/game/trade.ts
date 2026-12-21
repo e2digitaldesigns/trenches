@@ -4,6 +4,7 @@ import { money } from './format';
 import { say } from './log';
 import { clampQty } from './quantity';
 import { maxBuy } from './selectors';
+import { countSales } from './suppliers/sales';
 import type { GameState, GoodId } from './types';
 
 export function addToBag(s: GameState, id: GoodId, n: number, price: number) {
@@ -33,6 +34,7 @@ export function sell(s: GameState, id: GoodId, qty: number): boolean {
   const profit = Math.round(n * (price - s.paid[id]));
   removeFromBag(s, id, n);
   s.cash += n * price;
+  countSales(s, id, n);
   say(s, `Sold ${n} ${goodById(id).name.toLowerCase()} for ${money(n * price)}, ${profit >= 0 ? 'up' : 'down'} ${money(Math.abs(profit))}.`, profit >= 0 ? 'good' : 'bad');
   return true;
 }

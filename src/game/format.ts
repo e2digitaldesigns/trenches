@@ -4,3 +4,6 @@ const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFra
 
 /** Shortens amounts of $10 million or more, such as $12.35M. */
 export const shortMoney = (n: number) => (Math.abs(n) < 1e7 ? money(n) : `${n < 0 ? '-' : ''}$${compact.format(Math.abs(n))}`);
+
+/** "Tank", "Tank and Duke", or "Tank, Duke and Bear". */
+export const listNames = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);

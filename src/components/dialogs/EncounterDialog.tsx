@@ -1,6 +1,7 @@
 import type { Pending } from '../../game/types';
 import { ArrestDialog } from '../crew/ArrestDialog';
 import { TheftDialog } from '../crew/TheftDialog';
+import { DueDialog } from '../suppliers/DueDialog';
 import { CopsDialog } from './CopsDialog';
 import { DirtyCopDialog } from './DirtyCopDialog';
 import { GoonsDialog } from './GoonsDialog';
@@ -21,6 +22,7 @@ export function EncounterDialog({ encounter }: Props) {
     case 'robbery': return <RobberyDialog robbery={encounter} />;
     case 'arrest': return <ArrestDialog arrest={encounter} />;
     case 'theft': return <TheftDialog theft={encounter} />;
+    case 'supplyDue': return <DueDialog due={encounter} />;
     case 'stage': return <StageDialog news={encounter} />;
     default: return <OfferDialog offer={encounter} />;
   }

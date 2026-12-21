@@ -4,6 +4,7 @@ import { EventLog } from '../panels/EventLog';
 import { CityMap } from './CityMap';
 import { DayPanel } from './DayPanel';
 import { CleaningPanel } from './CleaningPanel';
+import { SuppliersPanel } from '../suppliers/SuppliersPanel';
 import './OfficeView.css';
 
 interface Props {
@@ -18,6 +19,7 @@ export function OfficeView({ onOpen, onLeave }: Props) {
       <aside>
         <DayPanel onLeave={onLeave} onOpen={onOpen} />
         <CleaningPanel />
+        <SuppliersPanel onOpen={onOpen} />
         <CrewPanel onOpen={onOpen} />
       </aside>
       <EventLog onOpen={onOpen} />

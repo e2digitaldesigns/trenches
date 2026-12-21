@@ -7,6 +7,7 @@ import { say } from './log';
 import { rollPrices } from './market';
 import { emptyReport } from './newGame';
 import { fadeRespect } from './respect';
+import { supplyDay } from './suppliers/supplyDay';
 import { streetEvents } from './streetEvents';
 import type { GameState } from './types';
 
@@ -29,6 +30,8 @@ export function passDay(s: GameState, { news, idleRunner, inOffice = false }: Da
   rollPrices(s);
   fadeRespect(s);
   workDay(s, idleRunner);
+  supplyDay(s);
+  if (s.over) return;
   estateDay(s, inOffice);
   if (inOffice) meetGoons(s);
   else streetEvents(s);

@@ -1,4 +1,5 @@
 import { CREW } from '../../game/config/crew';
+import { MUSCLE } from '../../game/config/muscle';
 import { hasRoom, runners } from '../../game/crew/members';
 import { muscleRoom } from '../../game/crew/muscle';
 import { useGame } from '../../state/useGame';
@@ -32,7 +33,7 @@ export function HireDialog({ onClose }: Props) {
         </CandidateCard>
       ))}
       {!s.muscleCandidates.length && <p>Nobody is looking right now.</p>}
-      <p className="hint">A guard keeps robbers off one runner, or off you. They're also the best people to send after somebody.</p>
+      <p className="hint">A guard keeps robbers off one runner, or off you. Each of you can have up to {MUSCLE.perPerson}. They're also the best people to send after somebody.</p>
       <h3>Lawyer</h3>
       {s.lawyerCandidate
         ? (
@@ -41,7 +42,7 @@ export function HireDialog({ onClose }: Props) {
           </CandidateCard>
         )
         : <p>Nobody is looking right now.</p>}
-      <p className="hint">When a runner gets arrested, a lawyer can get them off and get your money back.{s.lawyer && ` Hiring a new one replaces ${s.lawyer.name}.`}</p>
+      <p className="hint">When a runner gets arrested, a lawyer can get them off and get your money back, for a cut of up to 10%.{s.lawyer && ` Hiring a new one replaces ${s.lawyer.name}.`}</p>
       <div className="dialog-buttons"><button onClick={onClose}>Done</button></div>
     </Dialog>
   );
