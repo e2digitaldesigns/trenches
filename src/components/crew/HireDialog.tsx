@@ -1,6 +1,8 @@
 import { CREW } from '../../game/config/crew';
-import { runners } from '../../game/crew/members';
+import { hasRoom, runners } from '../../game/crew/members';
+import { muscleRoom } from '../../game/crew/muscle';
 import { useGame } from '../../state/useGame';
+import { Rating } from '../common/Rating';
 import { Dialog } from '../dialogs/Dialog';
 import { CandidateCard } from './CandidateCard';
 
@@ -9,14 +11,28 @@ interface Props {
 }
 
 export function HireDialog({ onClose }: Props) {
-  const { state: s } = useGame();
+  const { state: s, play } = useGame();
   return (
     <Dialog onClose={onClose}>
       <h2>Looking for work</h2>
-      <p>You have {runners(s).length} of {s.crewRoom} runners. New faces come by every {CREW.newFacesEvery} days.</p>
-      {s.candidates.map(c => <CandidateCard key={c.id} candidate={c} />)}
+      <p>You have {runners(s).length} of {s.crewRoom} runners and {s.muscle.length} of {muscleRoom(s)} guards. New faces come by every {CREW.newFacesEvery} days.</p>
+      <h3>Runners</h3>
+      {s.candidates.map(c => (
+        <CandidateCard key={c.id} name={c.name} wage={c.wage} full={!hasRoom(s)} onHire={() => play({ type: 'hire', id: c.id })}>
+          <Rating label="Skill" value={c.skill} />
+          <Rating label="Heat" value={c.heat} />
+        </CandidateCard>
+      ))}
       {!s.candidates.length && <p>Nobody is looking right now.</p>}
       <p className="hint">Skill is how much they bring in. Heat is how often they get arrested. Nobody will tell you who's honest.</p>
+      <h3>Muscle</h3>
+      {s.muscleCandidates.map(m => (
+        <CandidateCard key={m.id} name={m.name} wage={m.wage} full={s.muscle.length >= muscleRoom(s)} onHire={() => play({ type: 'hireMuscle', id: m.id })}>
+          <Rating label="Strength" value={m.strength} />
+        </CandidateCard>
+      ))}
+      {!s.muscleCandidates.length && <p>Nobody is looking right now.</p>}
+      <p className="hint">A guard keeps robbers off one runner, or off you. They're also the best people to send after somebody.</p>
       <div className="dialog-buttons"><button onClick={onClose}>Done</button></div>
     </Dialog>
   );

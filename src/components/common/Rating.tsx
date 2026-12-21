@@ -3,7 +3,8 @@ import './Rating.css';
 const MAX = 5;
 
 interface Props {
-  label: string;
+  /** Leave out when the name is already next to it. */
+  label?: string;
   value: number;
 }
 

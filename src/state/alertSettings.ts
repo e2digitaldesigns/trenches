@@ -6,13 +6,13 @@ export type AlertSettings = Record<AlertType, boolean>;
 
 /** Every pop-up the player can turn off, in the order they're listed. */
 export const ALERTS: readonly { type: AlertType; label: string }[] = [
-  { type: 'mugged', label: 'You get mugged' },
+  { type: 'mugged', label: 'You get mugged in a 30 or 90-day game' },
   { type: 'found', label: 'You find drugs' },
-  { type: 'runnerRobbed', label: 'A runner gets robbed' },
+  { type: 'payback', label: 'How a fight or payback turned out' },
   { type: 'runnerQuit', label: 'A runner quits' },
 ];
 
-const ALL_ON: AlertSettings = { mugged: true, found: true, runnerRobbed: true, runnerQuit: true };
+const ALL_ON: AlertSettings = { mugged: true, found: true, payback: true, runnerQuit: true };
 
 export const loadAlertSettings = (): AlertSettings => ({ ...ALL_ON, ...(read('alerts') as Partial<AlertSettings> | null) });
 export const saveAlertSettings = (settings: AlertSettings) => write('alerts', settings);

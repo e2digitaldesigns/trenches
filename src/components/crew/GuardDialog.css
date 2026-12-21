@@ -1,0 +1,4 @@
+.guard-choices{display:grid;gap:8px;margin-top:10px}
+.guard-choices button{display:grid;text-align:left;line-height:1.3}
+.guard-choices small{font-size:14px;font-weight:400}
+.guard-choices [aria-pressed=true]{background:var(--ink);color:var(--bg)}

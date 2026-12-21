@@ -1,5 +1,6 @@
 import { answerArrest } from './crew/arrests';
 import { answerTheft, checkBooks, type TheftChoice } from './crew/books';
+import { fireMuscle, hireMuscle, setGuard } from './crew/muscle';
 import { assign, recall } from './crew/posts';
 import { promote } from './crew/promotion';
 import { buyRoom, fire, giveRaise, hire } from './crew/roster';
@@ -9,11 +10,12 @@ import { payGoons, runFromGoons, shootGoons } from './goons';
 import { moveMoney, moveStash, type MoneyMove } from './homeBase';
 import { heal } from './hospital';
 import { answerOffer } from './offers';
+import { answerMugging, answerRobbery, type MuggingChoice, type PaybackChoice } from './payback';
 import { bribeCops, runFromCops, shootCops, surrender } from './police';
 import { checkStage } from './stages';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
-import type { GameState, GoodId, Pending, PlaceId } from './types';
+import type { GameState, GoodId, GuardPost, Pending, PlaceId } from './types';
 
 export type FreeMove =
   | { type: 'travel'; to: PlaceId }
@@ -24,6 +26,8 @@ export type FreeMove =
 
 export type CrewMove =
   | { type: 'hire' | 'fire' | 'raise' | 'recall' | 'checkBooks' | 'promote'; id: number }
+  | { type: 'hireMuscle' | 'fireMuscle'; id: number }
+  | { type: 'guard'; id: number; who: GuardPost }
   | { type: 'assign'; id: number; place: PlaceId; good: GoodId; budget: number }
   | { type: 'buyRoom' };
 
@@ -32,6 +36,8 @@ export type Answer =
   | { type: 'offer'; yes: boolean }
   | { type: 'cops'; choice: 'run' | 'shoot' | 'bribe' | 'surrender' }
   | { type: 'goons'; choice: 'pay' | 'run' | 'shoot' }
+  | { type: 'mugging'; choice: MuggingChoice }
+  | { type: 'robbery'; choice: PaybackChoice }
   | { type: 'arrest'; choice: 'bail' | 'leave' }
   | { type: 'theft'; choice: TheftChoice }
   | { type: 'continue' };
@@ -45,6 +51,8 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
       return move.type === 'cops' && { run: runFromCops, shoot: shootCops, bribe: bribeCops, surrender }[move.choice](s, waiting);
     case 'goons':
       return move.type === 'goons' && { pay: payGoons, run: runFromGoons, shoot: shootGoons }[move.choice](s, waiting);
+    case 'mugging': return move.type === 'mugging' && answerMugging(s, waiting, move.choice);
+    case 'robbery': return move.type === 'robbery' && answerRobbery(s, waiting, move.choice);
     case 'arrest': return move.type === 'arrest' && answerArrest(s, waiting, move.choice);
     case 'theft': return move.type === 'theft' && answerTheft(s, waiting, move.choice);
     case 'stage':
@@ -66,6 +74,9 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'promote': return promote(s, move.id);
     case 'assign': return assign(s, move.id, move.place, move.good, move.budget);
     case 'buyRoom': return buyRoom(s);
+    case 'hireMuscle': return hireMuscle(s, move.id);
+    case 'fireMuscle': return fireMuscle(s, move.id);
+    case 'guard': return setGuard(s, move.id, move.who);
     default: return false; // an answer with nothing waiting
   }
 }

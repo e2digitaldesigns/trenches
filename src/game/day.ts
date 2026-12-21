@@ -3,6 +3,7 @@ import { RULES } from './config/rules';
 import { workDay } from './crew/workDay';
 import { say } from './log';
 import { rollPrices } from './market';
+import { fadeRespect } from './respect';
 import { streetEvents } from './streetEvents';
 import type { GameState } from './types';
 
@@ -13,6 +14,7 @@ export function passDay(s: GameState, news: string, idleRunner?: number) {
   s.bank = Math.round(s.bank * (1 + MODES[s.days].bankRate));
   say(s, news);
   rollPrices(s);
+  fadeRespect(s);
   workDay(s, idleRunner);
   streetEvents(s);
 }

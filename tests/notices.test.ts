@@ -5,7 +5,7 @@ import type { GameState, Notice } from '../src/game/types';
 
 /** Rides the train on many seeds and collects what happened. */
 function rides(more: Partial<GameState>): { before: GameState; after: GameState; notice: Notice }[] {
-  return Array.from({ length: 400 }, (_, seed) => ({ ...newGame(0, seed), debt: 0, ...more })).flatMap(before => {
+  return Array.from({ length: 400 }, (_, seed) => ({ ...newGame(30, seed), debt: 0, ...more })).flatMap(before => {
     const after = applyMove(before, { type: 'travel', to: 'harlem' })!;
     return after.notices.map(notice => ({ before, after, notice }));
   });

@@ -15,4 +15,5 @@ export function removeRunner(s: GameState, r: Runner) {
   s.cash += r.post?.budget ?? 0;
   s.crew = s.crew.filter(other => other.id !== r.id);
   if (s.lieutenant === r.id) s.lieutenant = null;
+  for (const m of s.muscle) if (m.guards === r.id) m.guards = null;
 }

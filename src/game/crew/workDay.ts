@@ -2,10 +2,13 @@ import { CREW } from '../config/crew';
 import { money } from '../format';
 import { say } from '../log';
 import { between, chance, spread } from '../rng';
-import type { GameState, Post, Runner } from '../types';
+import { enforcer, sendCrew } from '../payback';
+import { robberyRate } from '../respect';
+import type { GameState, Post, Robbery, Runner } from '../types';
 import { checkArrest } from './arrests';
 import { rollCandidates } from './candidates';
 import { changeLoyalty, lieutenant, removeRunner, runners } from './members';
+import { exposure, rollMuscle } from './muscle';
 import { expectedProfit } from './posts';
 
 type PostedRunner = Runner & { post: Post };
@@ -14,8 +17,11 @@ const isPosted = (r: Runner): r is PostedRunner => r.post !== null;
 /** Everything the crew does while you spend a day. An idle runner sits this one out. */
 export function workDay(s: GameState, idle?: number) {
   if (s.stage === 'street') return;
-  if (s.day % CREW.newFacesEvery === 0) rollCandidates(s);
-  if (!s.crew.length) return;
+  if (s.day % CREW.newFacesEvery === 0) {
+    rollCandidates(s);
+    rollMuscle(s);
+  }
+  if (!s.crew.length && !s.muscle.length) return;
 
   const working = runners(s).filter(isPosted).filter(r => r.id !== idle);
   const results = working.map(r => ({ name: r.name, made: workCorner(s, r) }));
@@ -66,14 +72,15 @@ function payLieutenant(s: GameState, crewMade: number, idle?: number) {
   report(boss, cut + extra);
 }
 
-export const payroll = (s: GameState) => s.crew.reduce((sum, r) => sum + r.wage, 0);
+export const payroll = (s: GameState) => [...s.crew, ...s.muscle].reduce((sum, member) => sum + member.wage, 0);
 
 /** Wages come out of cash, then the bank. */
 function payWages(s: GameState) {
   const due = payroll(s);
   if (s.cash + s.bank < due) {
     for (const r of s.crew) changeLoyalty(r, CREW.loyalty.unpaid);
-    say(s, "You couldn't make payroll. The crew won't forget it.", 'bad');
+    s.muscle = []; // they're only here for the money
+    say(s, "You couldn't make payroll. The crew won't forget it, and any muscle you had walked off.", 'bad');
     return;
   }
   const fromCash = Math.min(s.cash, due);
@@ -82,11 +89,15 @@ function payWages(s: GameState) {
 }
 
 function robbed(s: GameState, r: PostedRunner): boolean {
-  if (!chance(s, CREW.robbed)) return false;
+  if (!chance(s, CREW.robbed * robberyRate(s) * exposure(s, r.id))) return false;
   const lost = Math.round(r.post.budget * spread(s, CREW.robbedLoss));
   r.post.budget -= lost;
   say(s, `${r.name} says somebody robbed them. ${money(lost)} is gone.`, 'bad');
-  s.notices.push({ type: 'runnerRobbed', name: r.name, lost });
+  const robbery: Robbery = { type: 'robbery', victim: r.id, lost };
+  const boss = lieutenant(s);
+  const helper = boss && enforcer(s, robbery);
+  if (helper) sendCrew(s, robbery, helper); // the lieutenant handles it without asking
+  else s.pending.push(robbery);
   return true;
 }
 
@@ -94,7 +105,7 @@ function robbed(s: GameState, r: PostedRunner): boolean {
 function settleMood(s: GameState, r: Runner) {
   changeLoyalty(r, between(s, CREW.loyalty.driftDown, CREW.loyalty.driftUp));
   if (r.loyalty >= CREW.quitsBelow || !chance(s, CREW.quitChance)) return;
-  if (s.pending.some(p => p.type === 'arrest' && p.runner === r.id)) return;
+  if (s.pending.some(p => (p.type === 'arrest' && p.runner === r.id) || (p.type === 'robbery' && p.victim === r.id))) return;
   const taken = Math.round((r.post?.budget ?? 0) / 2);
   if (r.post) r.post.budget -= taken;
   removeRunner(s, r);

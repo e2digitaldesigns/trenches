@@ -15,7 +15,7 @@ export function restoreRun(saved: unknown): Run | null {
   if (!Number.isInteger(rules) || !Number.isInteger(seed) || !MODE_ORDER.includes(days)) return null;
   if (state.days !== days || !Number.isFinite(state.cash) || !Array.isArray(state.pending)) return null;
   const base = newGame(days, seed);
-  return { rules, seed, days, moves, state: { ...base, ...state, record: { ...base.record, ...state.record } } };
+  return { rules, seed, days, moves, state: { ...base, ...state, notices: [], record: { ...base.record, ...state.record } } };
 }
 
 /** For runs that came from somewhere else. Under the current rules, the moves decide the state, not the save. */

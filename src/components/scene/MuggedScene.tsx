@@ -1,5 +1,6 @@
 import { EncounterStage } from './EncounterStage';
 import { Mugger } from './Mugger';
+import { Stickup } from './Stickup';
 
 const lights = (
   <>
@@ -11,6 +12,15 @@ const lights = (
   </>
 );
 
-export function MuggedScene() {
-  return <EncounterStage background="#3a2f4a" heroX={90} lights={lights}><Mugger x={330} /></EncounterStage>;
+interface Props {
+  /** False while they're still facing you down. */
+  escaping?: boolean;
+}
+
+export function MuggedScene({ escaping = true }: Props) {
+  return (
+    <EncounterStage background="#3a2f4a" heroX={90} lights={lights}>
+      {escaping ? <Mugger x={330} /> : <Stickup x={270} />}
+    </EncounterStage>
+  );
 }

@@ -1,25 +1,26 @@
+import type { ReactNode } from 'react';
 import { money } from '../../game/format';
-import { hasRoom } from '../../game/crew/members';
-import type { Candidate } from '../../game/types';
-import { useGame } from '../../state/useGame';
-import { Rating } from '../common/Rating';
 import './CandidateCard.css';
 
 interface Props {
-  candidate: Candidate;
+  name: string;
+  wage: number;
+  /** True when there's no room to hire anyone. */
+  full: boolean;
+  onHire: () => void;
+  /** Their ratings. */
+  children: ReactNode;
 }
 
-export function CandidateCard({ candidate }: Props) {
-  const { state: s, play } = useGame();
+export function CandidateCard({ name, wage, full, onHire, children }: Props) {
   return (
     <div className="candidate">
       <span>
-        <b>{candidate.name}</b>
-        <Rating label="Skill" value={candidate.skill} />
-        <Rating label="Heat" value={candidate.heat} />
-        <small>{money(candidate.wage)} a day</small>
+        <b>{name}</b>
+        {children}
+        <small>{money(wage)} a day</small>
       </span>
-      <button className="hot" disabled={!hasRoom(s)} onClick={() => play({ type: 'hire', id: candidate.id })} aria-label={`Hire ${candidate.name}`}>Hire</button>
+      <button className="hot" disabled={full} onClick={onHire} aria-label={`Hire ${name}`}>Hire</button>
     </div>
   );
 }

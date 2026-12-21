@@ -60,6 +60,21 @@ export interface Runner extends Candidate {
   skimmed: number;
 }
 
+/** Who a guard is protecting: you, a runner by id, or nobody yet. */
+export type GuardPost = 'you' | number | null;
+
+export interface MuscleCandidate {
+  id: number;
+  name: string;
+  /** From 1 to 5. */
+  strength: number;
+  wage: number;
+}
+
+export interface Guard extends MuscleCandidate {
+  guards: GuardPost;
+}
+
 /** A runner got picked up. */
 export interface Arrest {
   type: 'arrest';
@@ -79,13 +94,27 @@ export interface StageNews {
   stage: StageId;
 }
 
-export type Pending = CopEncounter | GoonEncounter | Offer | Arrest | Theft | StageNews;
+/** Somebody wants your money, and you still have it. */
+export interface Mugging {
+  type: 'mugging';
+  demand: number;
+}
+
+/** Somebody robbed you or one of your runners, and the street is watching what you do about it. */
+export interface Robbery {
+  type: 'robbery';
+  /** The runner who got robbed, or null if it was you. */
+  victim: number | null;
+  lost: number;
+}
+
+export type Pending = CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews;
 
 /** Something that just happened to the player. Nothing to decide, but worth seeing. */
 export type Notice =
   | { type: 'mugged'; lost: number }
   | { type: 'found'; good: GoodId; count: number }
-  | { type: 'runnerRobbed'; name: string; lost: number }
+  | { type: 'payback'; won: boolean; line: string }
   | { type: 'runnerQuit'; name: string; taken: number };
 
 /** What the player has done so far. Later stages look back at this. */
@@ -100,6 +129,7 @@ export interface PlayerRecord {
   bailed: number;
   abandoned: number;
   examples: number;
+  paybacks: number;
 }
 
 export interface GameState {
@@ -114,6 +144,10 @@ export interface GameState {
   guns: number;
   health: number;
   stars: number;
+  /** How the street sees you, from 0 to 5. Letting robbers get away lowers it. */
+  respect: number;
+  /** Day the respect last changed. */
+  respectSince: number;
   /** How angry the shark is. Raised by shooting his goons, cleared by paying him off. */
   grudge: number;
   /** Goons stay away through this day. */
@@ -132,6 +166,8 @@ export interface GameState {
   record: PlayerRecord;
   crew: Runner[];
   candidates: Candidate[];
+  muscle: Guard[];
+  muscleCandidates: MuscleCandidate[];
   /** How many runners you have room for. The lieutenant doesn't count. */
   crewRoom: number;
   /** Id of the runner who runs the street for you. */
