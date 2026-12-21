@@ -6,6 +6,7 @@ import { meetGoons } from './goons';
 import { say } from './log';
 import { rollPrices } from './market';
 import { emptyReport } from './newGame';
+import { endPerks } from './perks';
 import { fadeRespect } from './respect';
 import { supplyDay } from './suppliers/supplyDay';
 import { streetEvents } from './streetEvents';
@@ -28,6 +29,7 @@ export function passDay(s: GameState, { news, idleRunner, inOffice = false }: Da
   s.bank = Math.round(s.bank * (1 + MODES[s.days].bankRate));
   say(s, news);
   rollPrices(s);
+  endPerks(s);
   fadeRespect(s);
   workDay(s, idleRunner);
   supplyDay(s);

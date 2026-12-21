@@ -5,6 +5,7 @@ import type { OpenDialog } from './dialogs/dialogRequest';
 import { BasePanel } from './panels/BasePanel';
 import { EventLog } from './panels/EventLog';
 import { MarketPanel } from './panels/MarketPanel';
+import { PerksPanel } from './panels/PerksPanel';
 import { TravelPanel } from './panels/TravelPanel';
 import { SuppliersPanel } from './suppliers/SuppliersPanel';
 
@@ -20,6 +21,7 @@ export function StreetView({ onOpen, onOffice }: Props) {
       <MarketPanel onOpen={onOpen} />
       <aside>
         {isBoss(state) && <button className="hot" onClick={onOffice}>Back to the office</button>}
+        <PerksPanel />
         <TravelPanel onOpen={onOpen} />
         <BasePanel onOpen={onOpen} />
         <SuppliersPanel onOpen={onOpen} />

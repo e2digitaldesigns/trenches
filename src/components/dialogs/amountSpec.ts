@@ -6,7 +6,7 @@ import { supplierOf } from '../../game/config/suppliers';
 import { money } from '../../game/format';
 import { inTrouble, moneyMax, stashMax } from '../../game/homeBase';
 import type { Move } from '../../game/moves';
-import { isEndless, maxBuy, room, stashRoom } from '../../game/selectors';
+import { isEndless, maxBuy, room, sellPrice, stashRoom } from '../../game/selectors';
 import { orderMax, stillDue, unitPrice } from '../../game/suppliers/deal';
 import type { GameState } from '../../game/types';
 import type { AmountRequest } from './dialogRequest';
@@ -30,11 +30,12 @@ type MoneyRequest = Extract<AmountRequest, { type: 'money' }>;
 function tradeSpec(s: GameState, { action, good }: TradeRequest): AmountSpec {
   const name = goodById(good).name.toLowerCase();
   const price = s.prices[good] ?? 0;
+  const selling = sellPrice(s, good) ?? 0;
   const total = (n: number) => `Total ${money(n * price)}`;
   const move = (qty: number): Move => ({ type: action, good, qty });
   switch (action) {
     case 'buy': return { title: `Buy ${name}`, verb: 'Buy', max: maxBuy(s, good), line: `${money(price)} each. You can carry ${room(s)} more.`, total, move };
-    case 'sell': return { title: `Sell ${name}`, verb: 'Sell', max: s.bag[good], line: `${money(price)} each. You paid ${money(s.paid[good])}.`, total, move };
+    case 'sell': return { title: `Sell ${name}`, verb: 'Sell', max: s.bag[good], line: `${money(selling)} each. You paid ${money(s.paid[good])}.`, total: n => `Total ${money(n * selling)}`, move };
     case 'drop': return {
       title: `Drop ${name}`, verb: 'Drop', max: s.bag[good], move, total: n => `${n} of ${s.bag[good]}`,
       line: 'Nobody is buying here. Dropping it frees up space, but you get nothing.',

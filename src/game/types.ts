@@ -128,7 +128,17 @@ export interface SupplyDue {
   missing: number;
 }
 
-export type Pending = CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
+/** Something good that lasts a few days, from a donation. */
+export type PerkId = 'freeCare' | 'noCops' | 'noRobberies' | 'respect' | 'party' | 'crewBoost';
+
+/** Somebody in the neighborhood wants a donation. */
+export interface FundraiserAsk {
+  type: 'fundraiser';
+  id: PerkId;
+  price: number;
+}
+
+export type Pending = FundraiserAsk | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
 
 /** What you agreed to buy straight from the source. */
 export interface SupplyDeal {
@@ -263,6 +273,10 @@ export interface GameState {
   /** Whether you've heard to put money in the bank. */
   tipped: boolean;
   report: DayReport;
+  /** Last day of each perk you have. */
+  perks: Partial<Record<PerkId, number>>;
+  /** Nobody asks for a donation before this day. */
+  nextAsk: number;
   /** Suppliers who have called you. */
   supplies: Partial<Record<GoodId, Supply>>;
   /** Random number generator state. Same seed and same moves always give the same run. */

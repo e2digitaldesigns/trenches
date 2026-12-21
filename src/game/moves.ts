@@ -9,6 +9,7 @@ import { donate } from './charity';
 import { endDay } from './estate/office';
 import { buyLot, isBoss, sellLot, setFloor, setPush } from './estate/properties';
 import { finish } from './finish';
+import { answerFundraiser } from './fundraisers';
 import { payGoons, runFromGoons, shootGoons } from './goons';
 import { buyStashSpace, moveMoney, moveStash, type MoneyMove } from './homeBase';
 import { heal } from './hospital';
@@ -57,6 +58,7 @@ export type Answer =
   | { type: 'arrest'; choice: ArrestChoice }
   | { type: 'theft'; choice: TheftChoice }
   | { type: 'supplyDue'; choice: DueChoice }
+  | { type: 'fundraiser'; yes: boolean }
   | { type: 'continue' };
 
 /** Everything a player can do. Moves are plain data, so a run can be recorded and replayed. */
@@ -72,6 +74,7 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
     case 'robbery': return move.type === 'robbery' && answerRobbery(s, waiting, move.choice);
     case 'arrest': return move.type === 'arrest' && answerArrest(s, waiting, move.choice);
     case 'theft': return move.type === 'theft' && answerTheft(s, waiting, move.choice);
+    case 'fundraiser': return move.type === 'fundraiser' && answerFundraiser(s, waiting, move.yes);
     case 'supplyDue': return move.type === 'supplyDue' && answerDue(s, waiting, move.choice);
     case 'stage':
       if (move.type !== 'continue') return false;

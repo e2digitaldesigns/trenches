@@ -19,6 +19,7 @@ const randomMove = (dice: { rng: number }, crewIds: number[]): Move => {
     { type: 'assign', id, place, good, budget: between(dice, 1, 2e6) }, { type: 'assign', id, place, good, budget: between(dice, 1, 2e6) },
     { type: 'signDeal', good, size: between(dice, 0, 2) }, { type: 'order', good, qty: between(dice, 1, 300) }, { type: 'order', good, qty: between(dice, 1, 300) }, { type: 'toggleDealers', good }, { type: 'supplyDue', choice: pick(dice, ['pay', 'makeUp', 'refuse']) },
     ...(chance(dice, 0.1) ? [{ type: 'buyOut' as const, good }] : []),
+    { type: 'fundraiser', yes: chance(dice, 0.7) },
     { type: 'continue' }, { type: 'offer', yes: true }, { type: 'offer', yes: false },
     { type: 'cops', choice: pick(dice, ['run', 'shoot', 'bribe', 'surrender']) }, { type: 'goons', choice: pick(dice, ['pay', 'run', 'shoot']) },
     { type: 'mugging', choice: pick(dice, ['fight', 'handOver']) }, { type: 'robbery', choice: pick(dice, ['self', 'crew', 'letGo']) }, { type: 'arrest', choice: pick(dice, ['bail', 'lawyer', 'dirtyCop', 'leave']) }, { type: 'theft', choice: pick(dice, ['forgive', 'fire', 'example']) },
@@ -27,7 +28,7 @@ const randomMove = (dice: { rng: number }, crewIds: number[]): Move => {
 
 test('random endless runs stay sane and replay exactly', () => {
   const used = new Set<string>();
-  for (let seed = 1; seed <= 40; seed++) {
+  for (let seed = 1; seed <= 80; seed++) {
     const dice = { rng: seed };
     let run = startRun(0, seed);
     // Rich from the start, so the crew stage opens right away.
@@ -51,5 +52,5 @@ test('random endless runs stay sane and replay exactly', () => {
     expect(again.state).toEqual(run.state);
     if (seed === 1) expect(replay(0, seed, run.moves)).not.toEqual(run.state); // the extra cash isn't in the seed
   }
-  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut']) expect(used).toContain(type);
+  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser']) expect(used).toContain(type);
 }, 60000);

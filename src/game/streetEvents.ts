@@ -2,6 +2,7 @@ import { GOODS } from './config/goods';
 import { RULES } from './config/rules';
 import { exposure } from './crew/muscle';
 import { money } from './format';
+import { meetFundraiser } from './fundraisers';
 import { meetGoons } from './goons';
 import { say } from './log';
 import { meetCops } from './police';
@@ -17,6 +18,7 @@ export function streetEvents(s: GameState) {
   if (s.cash > 500 && chance(s, RULES.mugChance * robberyRate(s) * exposure(s, 'you'))) getMugged(s);
   else if (room(s) > 0 && chance(s, RULES.findChance)) findBag(s);
   offerGear(s);
+  meetFundraiser(s);
 }
 
 function getMugged(s: GameState) {

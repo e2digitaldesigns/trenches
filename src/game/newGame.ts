@@ -21,7 +21,7 @@ export function newGame(days: GameLength, seed: number): GameState {
     prices: {}, flags: {}, log: [], pending: [], notices: [], over: null,
     record: { copFights: 0, copsDown: 0, goonFights: 0, beatings: 0, bribesPaid: 0, donated: 0, borrowed: 0, bailed: 0, abandoned: 0, examples: 0, paybacks: 0, dirtyFavors: 0, cleaned: 0, lotsBought: 0, sold: emptyBag() },
     crew: [], candidates: [], muscle: [], muscleCandidates: [], lawyer: null, lawyerCandidate: null, crewRoom: CREW.startRoom, lieutenant: null, nextRunnerId: 1,
-    properties: [], cashFloor: ESTATE.startFloor, tipped: false, report: emptyReport(), supplies: {},
+    properties: [], cashFloor: ESTATE.startFloor, tipped: false, report: emptyReport(), supplies: {}, perks: {}, nextAsk: 0,
     rng: seed | 0,
   };
   rollPrices(s, false);

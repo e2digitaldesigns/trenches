@@ -1,6 +1,7 @@
 import { RULES } from '../../game/config/rules';
 import { money } from '../../game/format';
 import { hospitalQuote } from '../../game/hospital';
+import { hasPerk } from '../../game/perks';
 import { useGame } from '../../state/useGame';
 
 export function HospitalPanel() {
@@ -8,7 +9,8 @@ export function HospitalPanel() {
   const { each, points, cost } = hospitalQuote(s);
   const healthy = s.health >= RULES.health;
 
-  let label = `Heal fully for ${money(cost)}`;
+  const free = hasPerk(s, 'freeCare');
+  let label = `Heal fully for ${free ? 'free' : money(cost)}`;
   if (healthy) label = 'Get treated';
   else if (points < 1) label = `You need ${money(each)}`;
   else if (s.health + points < RULES.health) label = `Heal ${points} for ${money(cost)}`;
@@ -19,7 +21,7 @@ export function HospitalPanel() {
       <div className="button-row">
         <button className={points > 0 ? 'hot' : undefined} disabled={points < 1} onClick={() => play({ type: 'heal' })}>{label}</button>
       </div>
-      <p className="hint">{healthy ? "You're in perfect health." : `${money(each)} per health point today. The price goes up a little every day.`}</p>
+      <p className="hint">{free ? 'Care is free for now, thanks to your donation.' : healthy ? "You're in perfect health." : `${money(each)} per health point today. The price goes up a little every day.`}</p>
     </section>
   );
 }

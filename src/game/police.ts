@@ -5,6 +5,7 @@ import { endEncounter, playerHits, takeFire } from './combat';
 import { money } from './format';
 import { say } from './log';
 import { emptyBag } from './newGame';
+import { hasPerk } from './perks';
 import { between, chance } from './rng';
 import { carried } from './selectors';
 import { removeFromBag } from './trade';
@@ -21,7 +22,7 @@ export const copName = (p: CopEncounter) => (p.dirty ? DIRTY_COP : COP);
 const copsShoot = (s: GameState, p: CopEncounter) => takeFire(s, p.deputies + 1, copName(p));
 
 export function meetCops(s: GameState): boolean {
-  if (!chance(s, copChance(s))) return false;
+  if (hasPerk(s, 'noCops') || !chance(s, copChance(s))) return false;
   addStar(s); // just being spotted makes you more wanted
   const dirty = chance(s, R.dirtyCopShare);
   const deputies = dirty ? 0 : between(s, 1, Math.min(5, 2 + Math.floor(s.day / 8)));

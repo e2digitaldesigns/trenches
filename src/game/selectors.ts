@@ -1,7 +1,9 @@
 import { ESTATE } from './config/estate';
+import { FUNDRAISERS } from './config/fundraisers';
 import { MODES } from './config/modes';
 import { placeById } from './config/places';
 import { RULES } from './config/rules';
+import { hasPerk } from './perks';
 import type { GameState, GoodId } from './types';
 
 export const place = (s: GameState) => placeById(s.at);
@@ -17,6 +19,12 @@ export const worth = (s: GameState) => s.cash + s.bank + crewMoney(s) + estateVa
 export const isEndless = (s: GameState) => s.days === 0;
 export const isLastDay = (s: GameState) => !isEndless(s) && s.day >= s.days;
 export const rank = (s: GameState) => MODES[s.days].ranks.find(r => worth(s) >= r.from)!.name;
+
+/** What you get for one here today. */
+export function sellPrice(s: GameState, id: GoodId): number | undefined {
+  const price = s.prices[id];
+  return price && hasPerk(s, 'party') ? Math.round(price * FUNDRAISERS.partyPrices) : price;
+}
 
 export function maxBuy(s: GameState, id: GoodId): number {
   const price = s.prices[id];

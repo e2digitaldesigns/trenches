@@ -3,7 +3,7 @@ import { RULES } from './config/rules';
 import { money } from './format';
 import { say } from './log';
 import { clampQty } from './quantity';
-import { maxBuy } from './selectors';
+import { maxBuy, sellPrice } from './selectors';
 import { countSales } from './suppliers/sales';
 import type { GameState, GoodId } from './types';
 
@@ -28,7 +28,7 @@ export function buy(s: GameState, id: GoodId, qty: number): boolean {
 }
 
 export function sell(s: GameState, id: GoodId, qty: number): boolean {
-  const price = s.prices[id];
+  const price = sellPrice(s, id);
   const n = clampQty(qty, s.bag[id]);
   if (!n || !price) return false;
   const profit = Math.round(n * (price - s.paid[id]));

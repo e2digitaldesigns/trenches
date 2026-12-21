@@ -4,6 +4,7 @@ import { DIRTY_COP } from '../config/people';
 import { RULES } from '../config/rules';
 import { money } from '../format';
 import { say } from '../log';
+import { hasPerk } from '../perks';
 import { chance } from '../rng';
 import type { Arrest, GameState, Runner } from '../types';
 import { lawyerCut, lawyerOdds } from './lawyer';
@@ -11,7 +12,7 @@ import { changeLoyalty, findRunner, lieutenant, removeRunner } from './members';
 
 /** Chance of getting picked up on any one day. */
 export function arrestChance(s: GameState, r: Runner): number {
-  if (!r.post) return 0;
+  if (!r.post || hasPerk(s, 'noCops')) return 0;
   return (r.heat * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat;
 }
 

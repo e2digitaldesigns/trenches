@@ -1,8 +1,10 @@
 import { CORNERS, CREW, DAILY_RATE } from '../config/crew';
+import { FUNDRAISERS } from '../config/fundraisers';
 import { goodById } from '../config/goods';
 import { placeById } from '../config/places';
 import { money } from '../format';
 import { say } from '../log';
+import { hasPerk } from '../perks';
 import { clampQty } from '../quantity';
 import type { GameState, GoodId, PlaceId, Post, Runner } from '../types';
 import { findRunner, lieutenant } from './members';
@@ -15,7 +17,8 @@ export function expectedProfit(s: GameState, r: Runner, post: Post): number {
   const boss = lieutenant(s);
   const skill = CREW.skillBase + CREW.skillStep * r.skill;
   const help = 1 + (boss ? boss.skill * CREW.lieutenantBonus : 0);
-  return Math.round(post.budget * DAILY_RATE[post.good] * CORNERS[post.place].take * skill * help);
+  const crowds = hasPerk(s, 'crewBoost') ? FUNDRAISERS.crewBoost : 1;
+  return Math.round(post.budget * DAILY_RATE[post.good] * CORNERS[post.place].take * skill * help * crowds);
 }
 
 export const runnerAt = (s: GameState, place: PlaceId) => s.crew.find(r => r.post?.place === place);
