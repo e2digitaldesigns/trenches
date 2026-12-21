@@ -13,6 +13,6 @@ export type DialogRequest =
   | { type: 'runner' | 'guard'; id: number }
   | { type: 'lot'; id: string }
   | { type: 'supplier'; good: GoodId }
-  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'hire' | 'lawyer' | 'alerts' };
+  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'hire' | 'lawyer' | 'alerts' | 'books' };
 
 export type OpenDialog = (request: DialogRequest) => void;

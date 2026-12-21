@@ -3,6 +3,7 @@ import { COP, DIRTY_COP } from './config/people';
 import { RULES as R } from './config/rules';
 import { endEncounter, playerHits, takeFire } from './combat';
 import { money } from './format';
+import { book } from './ledger';
 import { say } from './log';
 import { emptyBag } from './newGame';
 import { hasPerk } from './perks';
@@ -55,6 +56,7 @@ export function shootCops(s: GameState, p: CopEncounter): boolean {
   }
   const loot = between(s, 500, 1500) + s.day * 100;
   s.cash += loot;
+  book(s, 'loot', loot);
   addStar(s);
   endEncounter(s, `${copName(p)} is down. You grabbed ${money(loot)} and ran.`);
   return true;
@@ -84,6 +86,7 @@ export function bribeCops(s: GameState, p: CopEncounter): boolean {
     return true;
   }
   s.cash -= cost;
+  book(s, 'law', -cost);
   s.record.bribesPaid += cost;
   const lost = p.dirty ? Math.min(R.dirtyCopStars, s.stars) : 0;
   s.stars -= lost;
@@ -102,6 +105,7 @@ export function surrender(s: GameState, p: CopEncounter): boolean {
 function giveUp(s: GameState) {
   const lost = Math.round(s.cash * 0.25);
   s.cash -= lost;
+  book(s, 'law', -lost - GOODS.reduce((sum, g) => sum + Math.round(s.bag[g.id] * s.paid[g.id]), 0));
   s.bag = emptyBag();
   s.paid = emptyBag();
   say(s, `You gave up. They took everything in your coat and ${money(lost)}.`, 'bad');
@@ -112,12 +116,14 @@ function letSearch(s: GameState) {
   if (!carried(s)) {
     const lost = Math.round(s.cash * 0.25);
     s.cash -= lost;
+    book(s, 'law', -lost);
     say(s, `${DIRTY_COP} found no product, so he took ${money(lost)}.`, 'bad');
     return;
   }
   let taken = 0;
   for (const g of GOODS) {
     const n = Math.ceil(s.bag[g.id] / 2);
+    book(s, 'law', -Math.round(n * s.paid[g.id]));
     removeFromBag(s, g.id, n);
     taken += n;
   }

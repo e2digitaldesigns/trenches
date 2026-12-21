@@ -1,5 +1,6 @@
 import { FUNDRAISER_LIST, FUNDRAISERS, fundraiserById, type Fundraiser } from './config/fundraisers';
 import { money } from './format';
+import { book } from './ledger';
 import { say } from './log';
 import { hasPerk } from './perks';
 import { changeRespect } from './respect';
@@ -30,6 +31,7 @@ export function answerFundraiser(s: GameState, { id, price }: FundraiserAsk, yes
   if (!yes) return true;
   const { days, thanks } = fundraiserById(id);
   s.cash -= price;
+  book(s, 'donations', -price);
   s.record.donated += price;
   s.perks[id] = s.day + days;
   if (id === 'noCops') s.stars = 0;

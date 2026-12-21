@@ -1,6 +1,8 @@
 import { CREW } from '../config/crew';
 import { usualPrice } from '../config/suppliers';
+import { rollConsigliere } from '../consigliere/hire';
 import { money } from '../format';
+import { book } from '../ledger';
 import { say } from '../log';
 import { between, chance, spread } from '../rng';
 import { enforcer, sendCrew } from '../payback';
@@ -24,6 +26,7 @@ export function workDay(s: GameState, idle?: number) {
     rollCandidates(s);
     rollMuscle(s);
     rollLawyer(s);
+    rollConsigliere(s);
   }
   if (!s.crew.length && !s.muscle.length && !s.lawyer) return;
 
@@ -47,11 +50,13 @@ function workCorner(s: GameState, r: PostedRunner): number {
   if (chance(s, CREW.badDay)) {
     const lost = Math.round(r.post.budget * spread(s, CREW.badDayLoss));
     r.post.budget -= lost;
+    book(s, 'crew', -lost);
     return report(r, -lost, goal);
   }
   const made = Math.round(goal * spread(s, [1 - CREW.daySpread, 1 + CREW.daySpread]));
   const taken = skim(s, r, made);
   s.cash += made - taken;
+  book(s, 'crew', made - taken);
   return report(r, made - taken, goal);
 }
 
@@ -76,7 +81,9 @@ function payLieutenant(s: GameState, crewMade: number, idle?: number) {
   if (!boss || boss.id === idle || !crewMade) return;
   const cut = Math.round(crewMade * CREW.lieutenantCut);
   const extra = Math.min(s.cash, skim(s, boss, cut));
-  s.cash = Math.max(0, s.cash - cut - extra);
+  const paid = Math.min(s.cash, cut + extra);
+  s.cash -= paid;
+  book(s, 'lieutenant', -paid);
   report(boss, cut + extra, cut);
 }
 
@@ -95,6 +102,7 @@ function payWages(s: GameState) {
   const fromCash = Math.min(s.cash, due);
   s.cash -= fromCash;
   s.bank -= due - fromCash;
+  book(s, 'wages', -due);
   s.report.wages = due;
 }
 
@@ -103,6 +111,7 @@ function robbed(s: GameState, r: PostedRunner): boolean {
   const lost = Math.round(r.post.budget * spread(s, CREW.robbedLoss));
   if (guardsStop(s, r.id, lost)) return false;
   r.post.budget -= lost;
+  book(s, 'stolen', -lost);
   say(s, `${r.name} says somebody robbed them. ${money(lost)} is gone.`, 'bad');
   const robbery: Robbery = { type: 'robbery', victim: r.id, lost };
   const boss = lieutenant(s);
@@ -119,6 +128,7 @@ function settleMood(s: GameState, r: Runner) {
   if (s.pending.some(p => (p.type === 'arrest' && p.runner === r.id) || (p.type === 'robbery' && p.victim === r.id))) return;
   const taken = Math.round((r.post?.budget ?? 0) / 2);
   if (r.post) r.post.budget -= taken;
+  book(s, 'stolen', -taken);
   removeRunner(s, r);
   say(s, `${r.name} went to work for somebody else${taken ? ` and took ${money(taken)} of yours` : ''}.`, 'bad');
   s.notices.push({ type: 'runnerQuit', name: r.name, taken });

@@ -1,6 +1,7 @@
 import { ESTATE, LOT_KINDS, LOT_MARKET, lotById, PUSHES } from '../config/estate';
 import { lieutenant } from '../crew/members';
 import { money } from '../format';
+import { book } from '../ledger';
 import { say } from '../log';
 import { spread } from '../rng';
 import type { GameState, Property } from '../types';
@@ -40,6 +41,8 @@ function work(s: GameState, property: Property) {
   const cleaned = Math.round(washed * (1 - fee));
   s.cash -= washed;
   s.bank += rent + cleaned;
+  book(s, 'rent', rent);
+  book(s, 'cleaning', cleaned - washed);
   s.report.rent += rent;
   s.report.washed += washed;
   s.report.cleaned += cleaned;
@@ -52,6 +55,7 @@ function runRoute(s: GameState) {
   const reach = Math.min(s.space * ESTATE.routePerSpace, s.cash * ESTATE.routeCashShare);
   const made = Math.round(reach * (ESTATE.routeSkillBase + boss.skill * ESTATE.routeSkillStep) * spread(s, ESTATE.routeSpread));
   s.cash += made;
+  book(s, 'route', made);
   s.report.route = made;
   say(s, `${boss.name} ran your old route and made ${money(made)}.`, 'good');
 }

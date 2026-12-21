@@ -1,3 +1,4 @@
+import { fireConsigliere, hireConsigliere } from './consigliere/hire';
 import { answerArrest, type ArrestChoice } from './crew/arrests';
 import { answerTheft, checkBooks, type TheftChoice } from './crew/books';
 import { fireLawyer, hireLawyer } from './crew/lawyer';
@@ -35,7 +36,8 @@ export type CrewMove =
   | { type: 'hireMuscle' | 'fireMuscle'; id: number }
   | { type: 'guard'; id: number; who: GuardPost }
   | { type: 'assign'; id: number; place: PlaceId; good: GoodId; budget: number }
-  | { type: 'buyRoom' | 'hireLawyer' | 'fireLawyer' };
+  | { type: 'buyRoom' | 'hireLawyer' | 'fireLawyer' | 'hireConsigliere' | 'fireConsigliere' }
+  | { type: 'takeTip'; index: number };
 
 export type EstateMove =
   | { type: 'endDay' }
@@ -84,6 +86,12 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
   }
 }
 
+/** Does what your consigliere suggested. */
+function takeTip(s: GameState, index: number): boolean {
+  const [tip] = s.tips.splice(index, 1);
+  return tip?.move !== undefined && act(s, tip.move);
+}
+
 function manageCrew(s: GameState, move: Move): boolean {
   if (s.stage === 'street') return false;
   switch (move.type) {
@@ -99,6 +107,9 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'fireMuscle': return fireMuscle(s, move.id);
     case 'hireLawyer': return hireLawyer(s);
     case 'fireLawyer': return fireLawyer(s);
+    case 'hireConsigliere': return hireConsigliere(s);
+    case 'fireConsigliere': return fireConsigliere(s);
+    case 'takeTip': return takeTip(s, move.index);
     case 'guard': return setGuard(s, move.id, move.who);
     default: return manageEstate(s, move);
   }

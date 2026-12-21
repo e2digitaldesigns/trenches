@@ -1,5 +1,6 @@
 import { CREW } from '../config/crew';
 import { money } from '../format';
+import { book } from '../ledger';
 import { say } from '../log';
 import type { GameState } from '../types';
 import { changeLoyalty, findRunner, hasRoom, removeRunner } from './members';
@@ -39,6 +40,7 @@ export function buyRoom(s: GameState): boolean {
   const price = roomPrice(s);
   if (price === null || s.cash < price) return false;
   s.cash -= price;
+  book(s, 'gear', -price);
   s.crewRoom++;
   say(s, `You set up another safe house. There's room for ${s.crewRoom} runners.`, 'good');
   return true;

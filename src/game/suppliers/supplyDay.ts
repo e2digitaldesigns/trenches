@@ -1,5 +1,6 @@
 import { SUPPLIERS, SUPPLY, supplierOf, usualPrice, type Supplier } from '../config/suppliers';
 import { money } from '../format';
+import { book } from '../ledger';
 import { say } from '../log';
 import { chance, spread } from '../rng';
 import { isEndless, worth } from '../selectors';
@@ -38,6 +39,7 @@ function sellToDealers(s: GameState, deal: SupplyDeal) {
   const made = n * Math.round(usualPrice(good) * spread(s, SUPPLY.dealerPay));
   s.stash[good] -= n;
   s.cash += made;
+  book(s, 'dealers', made - Math.round(n * s.stashPaid[good]));
   s.report.dealers += made;
   countSales(s, good, n);
   say(s, `Other dealers bought ${n} ${supplierOf(good).unit} from your stash for ${money(made)}.`, 'good');

@@ -2,6 +2,7 @@ import { DEAL_NAMES, SUPPLIERS, SUPPLY, supplierOf, termsOf } from '../config/su
 import { changeLoyalty } from '../crew/members';
 import { money } from '../format';
 import { addToStash } from '../homeBase';
+import { book } from '../ledger';
 import { say } from '../log';
 import { clampQty } from '../quantity';
 import { changeRespect } from '../respect';
@@ -79,6 +80,7 @@ export function buyOut(s: GameState, good: GoodId): boolean {
   const { name, contact } = supplierOf(good);
   say(s, supply.war ? `You paid ${money(fee)} and ${lower(name)} stopped shooting.` : `You paid ${contact} ${money(fee)} to walk away. No hard feelings.`, supply.war ? 'good' : '');
   s.cash -= fee;
+  book(s, 'suppliers', -fee);
   Object.assign(supply, { deal: null, war: null, awayUntil: s.day + SUPPLY.cooldown });
   return true;
 }

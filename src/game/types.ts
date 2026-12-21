@@ -1,3 +1,5 @@
+import type { Move } from './moves';
+
 export type GoodId = 'coke' | 'heroin' | 'acid' | 'weed' | 'speed' | 'ludes';
 export type PlaceId = 'bronx' | 'harlem' | 'park' | 'midtown' | 'brooklyn' | 'coney';
 /** Days in a run. 0 is endless. */
@@ -223,6 +225,27 @@ export interface PlayerRecord {
   sold: Bag;
 }
 
+/** One kind of money made or spent. */
+export type LedgerLine =
+  | 'sales' | 'crew' | 'route' | 'dealers' | 'rent' | 'loot'
+  | 'wages' | 'lieutenant' | 'consigliere' | 'muscle' | 'interest' | 'stolen' | 'law' | 'suppliers' | 'cleaning' | 'buildings' | 'gear' | 'health' | 'donations';
+/** Money made is above zero, and money spent is below. */
+export type Ledger = Partial<Record<LedgerLine, number>>;
+
+/** Your top adviser. */
+export interface Consigliere {
+  id: number;
+  name: string;
+  /** From 1 to 5. */
+  skill: number;
+}
+
+/** A piece of advice, and the move that follows it if there is one. */
+export interface Tip {
+  text: string;
+  move?: Move;
+}
+
 export interface GameState {
   days: GameLength;
   stage: StageId;
@@ -268,6 +291,12 @@ export interface GameState {
   /** On retainer. */
   lawyer: Lawyer | null;
   lawyerCandidate: Lawyer | null;
+  consigliere: Consigliere | null;
+  consigliereCandidate: Consigliere | null;
+  /** Today's advice. Some of it is wrong. */
+  tips: Tip[];
+  /** Money made and spent since the last day ended, and on recent days, newest first. Endless games only. */
+  books: { today: Ledger; days: Ledger[] };
   /** How many runners you have room for. The lieutenant doesn't count. */
   crewRoom: number;
   /** Id of the runner who runs the street for you. */

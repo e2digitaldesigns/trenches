@@ -1,5 +1,6 @@
 import { ESTATE } from './config/estate';
 import { STAGES } from './config/stages';
+import { rollConsigliere } from './consigliere/hire';
 import { rollCandidates } from './crew/candidates';
 import { rollLawyer } from './crew/lawyer';
 import { rollMuscle } from './crew/muscle';
@@ -13,6 +14,7 @@ const OPENING: Partial<Record<StageId, (s: GameState) => void>> = {
     rollCandidates(s);
     rollMuscle(s);
     rollLawyer(s);
+    rollConsigliere(s);
   },
   estate: openEstate,
 };

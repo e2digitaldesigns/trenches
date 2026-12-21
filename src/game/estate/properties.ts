@@ -1,5 +1,6 @@
 import { ESTATE, LOT_KINDS, LOT_MARKET, lotById, type Lot } from '../config/estate';
 import { money } from '../format';
+import { book } from '../ledger';
 import { say } from '../log';
 import type { GameState, LotType, Property, Push } from '../types';
 
@@ -24,6 +25,7 @@ export function buyLot(s: GameState, id: string): boolean {
   const paid = lotPrice(s, lot);
   if (takesCash(s, lot)) s.cash -= paid;
   else s.bank -= paid;
+  book(s, 'buildings', -paid);
   s.record.lotsBought++;
   s.properties.push({ lot: id, paid, push: 'normal' });
   say(s, `You bought ${lot.name} for ${money(paid)}.`, 'good');
@@ -36,6 +38,7 @@ export function sellLot(s: GameState, id: string): boolean {
   const owned = ownedLot(s, id);
   if (!owned) return false;
   s.bank += resaleValue(owned);
+  book(s, 'buildings', resaleValue(owned));
   s.properties = s.properties.filter(p => p !== owned);
   say(s, `You sold ${lotById(id)?.name} for ${money(resaleValue(owned))}.`);
   return true;

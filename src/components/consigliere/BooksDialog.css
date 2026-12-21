@@ -1,0 +1,6 @@
+.books{width:100%;margin-top:16px;border-collapse:collapse;font-size:15px;line-height:1.3}
+.books th{padding:7px 0;border-bottom:1px solid var(--line);font-weight:400;text-align:left}
+.books td,.books thead th+th{padding-left:12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.books td{font-weight:600}
+.books thead th{color:var(--soft);font-size:14px}
+.books thead th:first-child{color:var(--ink);font-size:17px;font-weight:700}

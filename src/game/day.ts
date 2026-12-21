@@ -1,8 +1,11 @@
 import { MODES } from './config/modes';
 import { RULES } from './config/rules';
+import { advise } from './consigliere/advise';
+import { payConsigliere } from './consigliere/hire';
 import { workDay } from './crew/workDay';
 import { estateDay } from './estate/estateDay';
 import { meetGoons } from './goons';
+import { book, closeBooks } from './ledger';
 import { say } from './log';
 import { rollPrices } from './market';
 import { emptyReport } from './newGame';
@@ -25,7 +28,9 @@ interface DayPlan {
 export function passDay(s: GameState, { news, idleRunner, inOffice = false }: DayPlan) {
   s.day++;
   s.report = emptyReport();
+  const owed = s.debt;
   s.debt = Math.min(RULES.debtMax, Math.round(s.debt * (1 + RULES.debtRate)));
+  book(s, 'interest', owed - s.debt);
   s.bank = Math.round(s.bank * (1 + MODES[s.days].bankRate));
   say(s, news);
   rollPrices(s);
@@ -35,6 +40,9 @@ export function passDay(s: GameState, { news, idleRunner, inOffice = false }: Da
   supplyDay(s);
   if (s.over) return;
   estateDay(s, inOffice);
+  payConsigliere(s);
+  closeBooks(s);
   if (inOffice) meetGoons(s);
   else streetEvents(s);
+  advise(s, inOffice);
 }

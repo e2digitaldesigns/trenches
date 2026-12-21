@@ -2,6 +2,7 @@ import { SUPPLY, supplierOf } from '../config/suppliers';
 import { removeRunner, runners } from '../crew/members';
 import { exposure } from '../crew/muscle';
 import { money } from '../format';
+import { book } from '../ledger';
 import { say } from '../log';
 import { changeRespect } from '../respect';
 import { between, chance, pick, spread } from '../rng';
@@ -33,6 +34,7 @@ export function hit(s: GameState, { good }: Supply) {
     targets.push(() => {
       const lost = Math.max(1, Math.round(s.stash[good] * spread(s, SUPPLY.stashTaken)));
       s.stash[good] -= lost;
+      book(s, 'stolen', -Math.round(lost * s.stashPaid[good]));
       return `${name} hit your stash and took ${lost} ${unit} back.`;
     });
   }
@@ -57,6 +59,7 @@ function shootRunner(s: GameState, r: Runner, name: string): string {
   if (!chance(s, exposure(s, r.id))) return `${name} came for ${r.name}, but the muscle scared them off.`;
   const lost = r.post?.budget ?? 0;
   r.post = null;
+  book(s, 'stolen', -lost);
   removeRunner(s, r);
   return `${name} killed ${r.name}${lost ? ` and took ${money(lost)} of your money` : ''}.`;
 }

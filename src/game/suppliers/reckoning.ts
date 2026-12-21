@@ -1,5 +1,6 @@
 import { SUPPLY, supplierOf } from '../config/suppliers';
 import { money } from '../format';
+import { book } from '../ledger';
 import { say } from '../log';
 import type { GameState, SupplyDue } from '../types';
 import { unitPrice } from './deal';
@@ -34,6 +35,7 @@ export function answerDue(s: GameState, due: SupplyDue, choice: DueChoice): bool
   const { contact, unit } = supplierOf(due.good);
   if (choice === 'pay') {
     s.cash -= cost;
+    book(s, 'suppliers', -cost);
     say(s, `You paid ${money(cost)} for ${due.missing} ${unit} you never took.`, 'bad');
   } else say(s, `You owe ${contact} ${due.missing} extra ${unit} this month, and the price went up.`, 'bad');
   Object.assign(supply.deal, { bought: 0, owed: choice === 'makeUp' ? due.missing : 0, endsOn: s.day + SUPPLY.month });

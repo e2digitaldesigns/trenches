@@ -1,5 +1,6 @@
 import { isBoss } from '../game/estate/properties';
 import { useGame } from '../state/useGame';
+import { ConsiglierePanel } from './consigliere/ConsiglierePanel';
 import { CrewPanel } from './crew/CrewPanel';
 import type { OpenDialog } from './dialogs/dialogRequest';
 import { BasePanel } from './panels/BasePanel';
@@ -21,6 +22,7 @@ export function StreetView({ onOpen, onOffice }: Props) {
       <MarketPanel onOpen={onOpen} />
       <aside>
         {isBoss(state) && <button className="hot" onClick={onOffice}>Back to the office</button>}
+        <ConsiglierePanel onOpen={onOpen} />
         <PerksPanel />
         <TravelPanel onOpen={onOpen} />
         <BasePanel onOpen={onOpen} />

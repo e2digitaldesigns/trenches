@@ -4,6 +4,7 @@ import { guardsStop } from './crew/muscle';
 import { money } from './format';
 import { meetFundraiser } from './fundraisers';
 import { meetGoons } from './goons';
+import { book } from './ledger';
 import { say } from './log';
 import { meetCops } from './police';
 import { robberyRate } from './respect';
@@ -29,6 +30,7 @@ function getMugged(s: GameState) {
     return;
   }
   s.cash -= lost;
+  book(s, 'stolen', -lost);
   say(s, `You got mugged on the platform and lost ${money(lost)}.`, 'bad');
   s.notices.push({ type: 'mugged', lost });
 }

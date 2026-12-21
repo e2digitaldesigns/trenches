@@ -1,5 +1,6 @@
 import { RULES } from './config/rules';
 import { money } from './format';
+import { book } from './ledger';
 import { say } from './log';
 import { hasPerk } from './perks';
 import { place } from './selectors';
@@ -18,6 +19,7 @@ export function heal(s: GameState): boolean {
   const { points, cost } = hospitalQuote(s);
   if (!place(s).hospital || points < 1) return false;
   s.cash -= cost;
+  book(s, 'health', -cost);
   s.health += points;
   say(s, `The hospital patched you up for ${cost ? money(cost) : 'free'}. Health is ${s.health}.`, 'good');
   return true;

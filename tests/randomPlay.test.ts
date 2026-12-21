@@ -2,9 +2,15 @@ import { expect, test } from 'vitest';
 import { LOTS } from '../src/game/config/estate';
 import { GOODS } from '../src/game/config/goods';
 import { PLACES } from '../src/game/config/places';
+import { net } from '../src/game/ledger';
 import type { Move } from '../src/game/moves';
 import { between, chance, pick } from '../src/game/rng';
+import { crewMoney } from '../src/game/selectors';
+import type { GameState } from '../src/game/types';
 import { playMove, replay, startRun } from '../src/game/run';
+
+/** Everything you have, with product counted at what it cost. */
+const equity = (s: GameState) => s.cash + s.bank - s.debt + crewMoney(s) + GOODS.reduce((sum, g) => sum + s.bag[g.id] * s.paid[g.id] + s.stash[g.id] * s.stashPaid[g.id], 0);
 
 const randomMove = (dice: { rng: number }, crewIds: number[]): Move => {
   const good = pick(dice, GOODS).id;
@@ -12,7 +18,7 @@ const randomMove = (dice: { rng: number }, crewIds: number[]): Move => {
   const id = pick(dice, crewIds);
   return pick<Move>(dice, [
     { type: 'travel', to: place }, { type: 'travel', to: place }, { type: 'buy', good, qty: 50 }, { type: 'sell', good, qty: 50 },
-    { type: 'hire', id }, { type: 'fire', id }, { type: 'raise', id }, { type: 'recall', id }, { type: 'checkBooks', id }, { type: 'promote', id }, { type: 'buyRoom' }, { type: 'hireLawyer' }, { type: 'fireLawyer' }, { type: 'buyStashSpace' },
+    { type: 'hire', id }, { type: 'fire', id }, { type: 'raise', id }, { type: 'recall', id }, { type: 'checkBooks', id }, { type: 'promote', id }, { type: 'buyRoom' }, { type: 'hireLawyer' }, { type: 'fireLawyer' }, { type: 'hireConsigliere' }, { type: 'takeTip', index: between(dice, 0, 4) }, { type: 'takeTip', index: 0 }, ...(chance(dice, 0.1) ? [{ type: 'fireConsigliere' as const }] : []), { type: 'buyStashSpace' },
     { type: 'endDay' }, { type: 'endDay' }, { type: 'buyLot', lot: pick(dice, LOTS).id }, { type: 'buyLot', lot: pick(dice, LOTS).id }, { type: 'sellLot', lot: pick(dice, LOTS).id },
     { type: 'setPush', lot: pick(dice, LOTS).id, push: pick(dice, ['low', 'normal', 'high']) }, { type: 'setFloor', amount: between(dice, 0, 1e6) }, { type: 'stash', good, dir: pick(dice, ['in', 'out']), qty: 20 },
     { type: 'hireMuscle', id }, { type: 'fireMuscle', id }, { type: 'guard', id, who: 'you' }, { type: 'guard', id, who: pick(dice, crewIds) },
@@ -41,10 +47,14 @@ test('random endless runs stay sane and replay exactly', () => {
       const { crew, candidates, muscle, muscleCandidates } = run.state;
       const next = playMove(run, randomMove(dice, [...crew, ...candidates, ...muscle, ...muscleCandidates].map(r => r.id).concat(0)));
       if (next !== run) used.add(next.moves[next.moves.length - 1].type);
+      const before = run.state;
       run = next;
       const s = run.state;
       expect(Math.min(s.cash, s.bank, s.debt, s.health, ...s.crew.map(r => r.post?.budget ?? 0))).toBeGreaterThanOrEqual(0);
       expect(Object.values(s.stash).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(s.stashSpace);
+      // The books have to explain every dollar, give or take rounding.
+      const written = net(s.books.today) - net(before.books.today) + (s.day > before.day && !s.over ? net(s.books.days[0]) : 0);
+      expect(Math.abs(equity(s) - equity(before) - written)).toBeLessThan(10);
       expect(Number.isInteger(s.cash) && Number.isInteger(s.bank)).toBe(true);
       expect(new Set(s.crew.filter(r => r.post).map(r => r.post?.place)).size).toBe(s.crew.filter(r => r.post).length);
     }
@@ -52,5 +62,5 @@ test('random endless runs stay sane and replay exactly', () => {
     expect(again.state).toEqual(run.state);
     if (seed === 1) expect(replay(0, seed, run.moves)).not.toEqual(run.state); // the extra cash isn't in the seed
   }
-  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser']) expect(used).toContain(type);
+  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser', 'hireConsigliere', 'fireConsigliere', 'takeTip']) expect(used).toContain(type);
 }, 60000);

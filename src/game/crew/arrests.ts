@@ -3,6 +3,7 @@ import { LEGAL } from '../config/legal';
 import { DIRTY_COP } from '../config/people';
 import { RULES } from '../config/rules';
 import { money } from '../format';
+import { book } from '../ledger';
 import { say } from '../log';
 import { hasPerk } from '../perks';
 import { chance } from '../rng';
@@ -22,6 +23,7 @@ export function checkArrest(s: GameState, r: Runner) {
   if (!r.post || !chance(s, arrestChance(s, r))) return;
   const seized = Math.round(r.post.budget * CREW.seized);
   r.post.budget -= seized;
+  book(s, 'law', -seized);
   say(s, `${r.name} got arrested. The cops kept ${money(seized)}.`, 'bad');
   const arrest: Arrest = { type: 'arrest', runner: r.id, bail: bailFor(s, r), seized, lawyerTried: false };
   if (!lieutenantHandles(s, arrest, r)) s.pending.push(arrest);
@@ -40,6 +42,7 @@ function lieutenantHandles(s: GameState, arrest: Arrest, r: Runner): boolean {
 
 function payBail(s: GameState, { bail }: Arrest, r: Runner) {
   s.cash -= bail;
+  book(s, 'law', -bail);
   s.record.bailed++;
   changeLoyalty(r, CREW.loyalty.bail);
 }
@@ -48,6 +51,7 @@ function payBail(s: GameState, { bail }: Arrest, r: Runner) {
 function returnSeized(s: GameState, r: Runner, seized: number) {
   if (r.post) r.post.budget += seized;
   else s.cash += seized;
+  book(s, 'law', seized);
 }
 
 function freed(s: GameState, line: string) {
@@ -77,6 +81,7 @@ export const fixPrice = (s: GameState, { bail, seized }: Arrest) =>
 function callDirtyCop(s: GameState, arrest: Arrest, r: Runner) {
   const price = fixPrice(s, arrest);
   s.cash -= price;
+  book(s, 'law', -price);
   s.record.dirtyFavors++;
   s.stars = Math.max(0, s.stars - LEGAL.fixStars);
   returnSeized(s, r, arrest.seized);

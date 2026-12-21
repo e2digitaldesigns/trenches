@@ -1,4 +1,5 @@
 import type { OpenDialog } from '../dialogs/dialogRequest';
+import { ConsiglierePanel } from '../consigliere/ConsiglierePanel';
 import { CrewPanel } from '../crew/CrewPanel';
 import { EventLog } from '../panels/EventLog';
 import { PerksPanel } from '../panels/PerksPanel';
@@ -19,6 +20,7 @@ export function OfficeView({ onOpen, onLeave }: Props) {
       <CityMap onOpen={onOpen} />
       <aside>
         <DayPanel onLeave={onLeave} onOpen={onOpen} />
+        <ConsiglierePanel onOpen={onOpen} />
         <PerksPanel />
         <CleaningPanel />
         <SuppliersPanel onOpen={onOpen} />

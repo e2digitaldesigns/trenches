@@ -1,5 +1,6 @@
 import { CREW } from '../../game/config/crew';
 import { MUSCLE } from '../../game/config/muscle';
+import { cutShare } from '../../game/consigliere/hire';
 import { hasRoom, runners } from '../../game/crew/members';
 import { muscleRoom } from '../../game/crew/muscle';
 import { useGame } from '../../state/useGame';
@@ -43,6 +44,18 @@ export function HireDialog({ onClose }: Props) {
         )
         : <p>Nobody is looking right now.</p>}
       <p className="hint">When a runner gets arrested, a lawyer can get them off and get your money back, for a cut of up to 10%.{s.lawyer && ` Hiring a new one replaces ${s.lawyer.name}.`}</p>
+      <h3>Consigliere</h3>
+      {s.consigliereCandidate
+        ? (
+          <CandidateCard name={s.consigliereCandidate.name} wage={`${Math.round(cutShare(s.consigliereCandidate) * 100)}% of what you bring in`} full={false} onHire={() => play({ type: 'hireConsigliere' })}>
+            <Rating label="Skill" value={s.consigliereCandidate.skill} />
+          </CandidateCard>
+        )
+        : <p>Nobody is looking right now.</p>}
+      <p className="hint">
+        Your top adviser. They keep your books and tell you what to do with your money, and they're right about 85% of the time. Skill is how many suggestions you get each day.
+        {s.consigliere && ` Hiring a new one replaces ${s.consigliere.name}.`}
+      </p>
       <div className="dialog-buttons"><button onClick={onClose}>Done</button></div>
     </Dialog>
   );

@@ -1,0 +1,84 @@
+import { describe, expect, test } from 'vitest';
+import { rightOdds } from '../src/game/consigliere/advise';
+import { cutShare } from '../src/game/consigliere/hire';
+import { TOPICS } from '../src/game/consigliere/topics';
+import { addUp, net } from '../src/game/ledger';
+import { applyMove, type Move } from '../src/game/moves';
+import { emptyBag, newGame } from '../src/game/newGame';
+import type { Consigliere, GameState, Runner } from '../src/game/types';
+
+const adviser = (skill = 5): Consigliere => ({ id: 90, name: 'Mr. Feldman', skill });
+const runner = (id: number, more: Partial<Runner> = {}): Runner => ({ id, name: `R${id}`, skill: 3, heat: 1, wage: 100, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more });
+const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 5), stage: 'crew', day: 20, cash: 100000, debt: 0, prices: { coke: 16000, acid: 4300 }, ...more });
+const play = (s: GameState, move: Move) => {
+  const next = applyMove(s, move);
+  if (!next) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
+  return next;
+};
+const think = (id: string, s: GameState) => TOPICS.find(t => t.id === id)!.think(s);
+
+test('better advisers take a bigger cut, up to 20%, and all are right about 85% of the time', () => {
+  expect([1, 5].map(skill => cutShare(adviser(skill)))).toEqual([0.04, 0.2]);
+  for (const skill of [1, 2, 3, 4, 5]) expect(Math.abs(rightOdds(adviser(skill)) - 0.85)).toBeLessThan(0.041);
+});
+
+test('the cut is a share of earnings, not of everything that moves', () => {
+  const s = game({ consigliere: adviser(), bag: { ...emptyBag(), coke: 2 }, paid: { ...emptyBag(), coke: 11000 } });
+  const after = play(play(s, { type: 'sell', good: 'coke', qty: 2 }), { type: 'travel', to: 'harlem' });
+  expect(after.books.days[0]).toMatchObject({ sales: 10000, consigliere: -2000 });
+  expect(play(s, { type: 'travel', to: 'harlem' }).books.days[0].consigliere).toBeUndefined();
+});
+
+test('hiring gets you advice right away, and as much as they have the skill for', () => {
+  const s = play(game({ consigliereCandidate: adviser(1), crew: [runner(1)], debt: 5000 }), { type: 'hireConsigliere' });
+  expect([s.consigliere?.name, s.tips.length, s.consigliereCandidate]).toEqual(['Mr. Feldman', 1, null]);
+  expect(play(s, { type: 'fireConsigliere' }).tips).toEqual([]);
+});
+
+test('about 85% of the advice they give is good', () => {
+  const s = game({ debt: 5000 });
+  const good = think('debt', s)!.good.text;
+  const hired = Array.from({ length: 1000 }, (_, i) => play({ ...s, rng: i * 7919, consigliereCandidate: adviser(3) }, { type: 'hireConsigliere' }));
+  const right = hired.filter(h => h.tips[0].text === good).length / hired.length;
+  expect(right).toBeGreaterThan(0.81);
+  expect(right).toBeLessThan(0.89);
+});
+
+describe('what they think', () => {
+  test('buys what is cheap, and the bad version buys what is not', () => {
+    const { good, bad } = think('buying', game())!;
+    expect([good.move, bad.move]).toMatchObject([{ good: 'coke' }, { good: 'acid' }]);
+  });
+
+  test('knows who is stealing', () => {
+    const s = game({ crew: [runner(1), runner(2, { skimmed: 5000 })] });
+    const { good, bad } = think('books', s)!;
+    expect([good.move, bad.move]).toEqual([{ type: 'checkBooks', id: 2 }, { type: 'checkBooks', id: 1 }]);
+    expect(think('books', game({ crew: [runner(1)] }))).toBeNull();
+  });
+
+  test('finds a runner a better job', () => {
+    const { good, bad } = think('runners', game({ crew: [runner(1)] }))!;
+    expect(good.move).toMatchObject({ type: 'assign', id: 1, place: 'midtown' });
+    expect(bad.move).not.toEqual(good.move);
+  });
+
+  test('picks buildings you can afford', () => {
+    const { good, bad } = think('buildings', game({ stage: 'estate', cash: 1e6, bank: 5e6 }))!;
+    for (const tip of [good, bad]) expect(applyMove(game({ stage: 'estate', cash: 1e6, bank: 5e6 }), tip.move!)).not.toBeNull();
+  });
+});
+
+test('taking a tip does it and crosses it off', () => {
+  const s = game({ consigliere: adviser(), at: 'bronx', debt: 5000 });
+  const { good } = think('debt', s)!;
+  const after = play({ ...s, tips: [good, { text: 'Just a thought.' }] }, { type: 'takeTip', index: 0 });
+  expect([after.debt, after.tips]).toEqual([0, [{ text: 'Just a thought.' }]]);
+  expect(applyMove({ ...s, tips: [{ text: 'Just a thought.' }] }, { type: 'takeTip', index: 0 })).toBeNull();
+});
+
+test('the books add up', () => {
+  const s = play(game({ crew: [runner(1, { wage: 3000 })], debt: 1000 }), { type: 'travel', to: 'harlem' });
+  expect(s.books.days[0]).toMatchObject({ wages: -3000, interest: -100 });
+  expect(net(addUp([{ sales: 5, wages: -2 }, { sales: 1 }]))).toBe(4);
+});

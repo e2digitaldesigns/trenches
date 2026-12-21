@@ -3,6 +3,7 @@ import { SHARK } from './config/people';
 import { RULES } from './config/rules';
 import { isBoss } from './estate/properties';
 import { money } from './format';
+import { book } from './ledger';
 import { say } from './log';
 import { clampQty } from './quantity';
 import { isEndless, place, room, stashRoom } from './selectors';
@@ -64,6 +65,7 @@ export function buyStashSpace(s: GameState): boolean {
   const price = stashSpacePrice(s);
   if (!isEndless(s) || s.cash < price) return false;
   s.cash -= price;
+  book(s, 'gear', -price);
   s.stashSpace += RULES.stashBonus;
   say(s, `You paid ${money(price)} for more stash space. It holds ${s.stashSpace} now.`, 'good');
   return true;

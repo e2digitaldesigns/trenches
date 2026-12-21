@@ -1,5 +1,6 @@
 import { MUSCLE, MUSCLE_NAMES } from '../config/muscle';
 import { listNames, money } from '../format';
+import { book } from '../ledger';
 import { say } from '../log';
 import { between, chance, pick } from '../rng';
 import type { GameState, Guard, GuardPost, MuscleCandidate } from '../types';
@@ -41,6 +42,7 @@ export function guardsStop(s: GameState, who: GuardPost, amount: number): boolea
   if (!guards.length || chance(s, exposure(s, who))) return false;
   const cut = Math.min(s.cash, muscleCut(guards, amount));
   s.cash -= cut;
+  book(s, 'muscle', -cut);
   const target = typeof who === 'number' ? findRunner(s, who)?.name : 'you';
   const line = `${listNames(guards.map(g => g.name))} stopped somebody from robbing ${target} and saved ${money(amount)}. Their cut was ${money(cut)}.`;
   s.notices.push({ type: 'protected', line });

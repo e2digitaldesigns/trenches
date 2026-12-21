@@ -3,6 +3,7 @@ import { RULES } from '../config/rules';
 import { passDay } from '../day';
 import { isBoss } from '../estate/properties';
 import { money } from '../format';
+import { book } from '../ledger';
 import { say } from '../log';
 import type { GameState, Theft } from '../types';
 import { changeLoyalty, clearReports, findRunner, removeRunner } from './members';
@@ -38,6 +39,7 @@ export function answerTheft(s: GameState, { runner, amount }: Theft, choice: The
   const share = choice === 'example' ? 1 : CREW.recovered;
   const back = Math.round(amount * share);
   s.cash += back;
+  book(s, 'stolen', back);
   removeRunner(s, r);
   if (choice === 'fire') {
     say(s, `You fired ${r.name} and got ${money(back)} back.`);

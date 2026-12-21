@@ -4,6 +4,7 @@ import { RULES } from './config/rules';
 import { changeLoyalty, findRunner, lieutenant } from './crew/members';
 import { guardsOf, muscleCut, strongest } from './crew/muscle';
 import { listNames, money } from './format';
+import { book } from './ledger';
 import { say } from './log';
 import { changeRespect } from './respect';
 import { between, chance } from './rng';
@@ -48,6 +49,7 @@ function giveBack(s: GameState, { victim }: Robbery, amount: number) {
   if (r) changeLoyalty(r, RESPECT.hadTheirBack);
   if (r?.post) r.post.budget += amount;
   else s.cash += amount;
+  book(s, 'stolen', amount);
 }
 
 function report(s: GameState, won: boolean, line: string) {
@@ -82,6 +84,7 @@ export function answerMugging(s: GameState, { demand }: Mugging, choice: Mugging
   if (choice === 'fight') fightBack(s, demand);
   else {
     s.cash -= demand;
+    book(s, 'stolen', -demand);
     say(s, `You got mugged on the platform and lost ${money(demand)}.`, 'bad');
     s.pending.unshift({ type: 'robbery', victim: null, lost: demand });
   }
@@ -95,10 +98,12 @@ function fightBack(s: GameState, demand: number) {
     const guards = guardsOf(s, 'you');
     const cut = muscleCut(guards, demand);
     s.cash -= cut;
+    book(s, 'muscle', -cut);
     report(s, true, `You fought off a mugger and kept your ${money(demand)}. People saw it.${cut ? ` ${listNames(guards.map(g => g.name))} got ${money(cut)} of it for helping.` : ''}${noticed}`);
     return;
   }
   s.cash -= demand;
+  book(s, 'stolen', -demand);
   report(s, false, `You fought a mugger and lost. They took ${money(demand)}, and you lost ${getHurt(s)} health.${noticed}`);
 }
 
