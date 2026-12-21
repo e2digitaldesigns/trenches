@@ -1,0 +1,42 @@
+import { GOODS } from './config/goods';
+import { RULES } from './config/rules';
+import { money } from './format';
+import { meetGoons } from './goons';
+import { say } from './log';
+import { meetCops } from './police';
+import { between, chance, pick } from './rng';
+import { room } from './selectors';
+import { addToBag } from './trade';
+import type { GameState } from './types';
+
+/** What happens on arrival. Cops and goons never show up on the same ride. */
+export function streetEvents(s: GameState) {
+  if (meetCops(s) || meetGoons(s)) return;
+  if (s.cash > 500 && chance(s, RULES.mugChance)) getMugged(s);
+  else if (room(s) > 0 && chance(s, RULES.findChance)) findBag(s);
+  offerGear(s);
+}
+
+function getMugged(s: GameState) {
+  const lost = Math.round((s.cash * between(s, 10, 30)) / 100);
+  s.cash -= lost;
+  say(s, `You got mugged on the platform and lost ${money(lost)}.`, 'bad');
+}
+
+function findBag(s: GameState) {
+  const cheapGoods = GOODS.slice(2);
+  const g = pick(s, cheapGoods);
+  const n = Math.min(room(s), between(s, 2, 9));
+  addToBag(s, g.id, n, 0);
+  say(s, `Found ${n} ${g.name.toLowerCase()} in a bag somebody ditched on the train.`, 'good');
+}
+
+function offerGear(s: GameState) {
+  if (chance(s, RULES.coatChance)) {
+    const price = between(s, 150, 300) + s.day * 25;
+    if (s.cash >= price) s.pending.push({ type: 'coat', price });
+  } else if (s.guns < RULES.maxGuns && chance(s, RULES.gunChance)) {
+    const price = between(s, 300, 600);
+    if (s.cash >= price && room(s) >= RULES.gunSpace) s.pending.push({ type: 'gun', price });
+  }
+}

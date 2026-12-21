@@ -1,0 +1,6 @@
+export const money = (n: number) => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+
+const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 });
+
+/** Shortens amounts of $10 million or more, such as $12.35M. */
+export const shortMoney = (n: number) => (Math.abs(n) < 1e7 ? money(n) : `${n < 0 ? '-' : ''}$${compact.format(Math.abs(n))}`);

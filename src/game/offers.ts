@@ -1,0 +1,21 @@
+import { RULES } from './config/rules';
+import { say } from './log';
+import type { GameState, Offer } from './types';
+
+export function answerOffer(s: GameState, offer: Offer, yes: boolean): boolean {
+  if (yes && s.cash < offer.price) return false;
+  s.pending.shift();
+  if (!yes) return true;
+  s.cash -= offer.price;
+  if (offer.type === 'coat') {
+    s.space += RULES.coatBonus;
+    say(s, `New coat. ${RULES.coatBonus} more pockets.`, 'good');
+  } else if (offer.type === 'gun') {
+    s.guns++;
+    say(s, 'You bought a gun.');
+  } else {
+    s.health = RULES.health;
+    say(s, 'The doctor patched you up, no questions asked.', 'good');
+  }
+  return true;
+}
