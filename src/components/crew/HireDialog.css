@@ -1,0 +1,3 @@
+/* Tall enough for a full tab, so the window doesn't jump around as you switch. */
+.hire .tab-panel{min-height:min(470px,calc(100dvh - 300px));padding-top:6px}
+.hire .nobody{padding:12px 0}
