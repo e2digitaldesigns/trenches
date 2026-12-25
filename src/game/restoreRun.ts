@@ -7,7 +7,9 @@ import { replay, type Run } from './run';
 import { RESPECT } from './config/respect';
 import { newStanding } from './respect';
 import { stashed } from './selectors';
-import type { GameState, Pending, Property } from './types';
+import { BODEGAS } from './config/bodegas';
+import { GOODS } from './config/goods';
+import type { GameState, Pending, PlaceId, Property } from './types';
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -24,7 +26,23 @@ export function restoreRun(saved: unknown): Run | null {
   const state = upgradeCrew({ ...old, crew: old.crew ?? [], candidates: old.candidates ?? [], nextRunnerId: old.nextRunnerId ?? 1, notices: [] });
   // Stash space used to be free, so an older save gets enough to hold what's already in there.
   const stashSpace = state.stashSpace ?? Math.ceil(stashed({ ...base, ...state }) / RULES.stashBonus) * RULES.stashBonus;
-  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, salesLog: state.salesLog ?? { since: state.day, days: [] }, turf: state.turf ?? base.turf, rusk: state.rusk ?? base.rusk, town: state.town ?? base.town, stu: state.stu ?? base.stu, ...oldRespect(state), properties: (state.properties ?? []).map(fillProperty),  pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
+  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, salesLog: state.salesLog ?? { since: state.day, days: [] }, turf: state.turf ?? base.turf, rusk: state.rusk ?? base.rusk, town: oldSetUp(state.town ?? base.town, state), stu: state.stu ?? base.stu, ...oldRespect(state), properties: (state.properties ?? []).map(fillProperty),  pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
+}
+
+/** A bodega setup from before they were tracked: find it in the log so you can still go after whoever did it. */
+function oldSetUp(town: GameState['town'], state: GameState): GameState['town'] {
+  if (town.setUp || !state.log) return town;
+  for (const entry of state.log) {
+    if (entry.day < state.day - 30) break;
+    const m = /Narcotics hit (.+?) the minute you walked in, and took the (\d+) you brought/.exec(entry.text);
+    if (!m) continue;
+    const place = (Object.keys(BODEGAS) as PlaceId[]).find(p => BODEGAS[p]!.name === m[1]);
+    if (!place) return town;
+    // The log doesn't say which drug, so guess from the priciest one you've been carrying.
+    const each = Math.max(...GOODS.map(g => Math.max(state.paid?.[g.id] ?? 0, state.stashPaid?.[g.id] ?? 0)), 1);
+    return { ...town, setUp: { place, day: entry.day, loss: Math.round(Number(m[2]) * each), culprit: 'rusk' } };
+  }
+  return town;
 }
 
 /** Saves from before every borough had its own respect counted it from 0 to 5. */

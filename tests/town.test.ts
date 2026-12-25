@@ -154,3 +154,45 @@ test('leaning on him with muscle is cheap but costs his trust, and missed rent c
   const paid = applyMove({ ...s, pending: [], cash: owed }, { type: 'bodegaDeal', action: 'payOwed', place: 'harlem' })!;
   expect([paid.cash, paid.town.bodegas!.harlem!.owed]).toEqual([0, 0]);
 });
+
+const setUpGame = (culprit: 'rusk' | 'owner'): GameState => {
+  const s = game({ at: 'harlem', cash: 2000000 });
+  return { ...s, stage: 'crew', muscle: [{ id: 1, name: 'Brick', strength: 4, wage: 100, guards: null } as GameState['muscle'][number]], town: { ...s.town, setUp: { place: 'harlem', day: s.day, loss: 400000, culprit }, bodegas: { harlem: { stock: newGame(0, 9).bag, paid: newGame(0, 9).paid, raidOn: 0, deal: true, room: 100, cut: 0.03 } } } };
+};
+
+test('asking around names a suspect, and breaking his arm gets some of it back', () => {
+  let named: GameState | null = null;
+  for (let i = 0; !named; i++) {
+    const s = applyMove({ ...setUpGame('owner'), rng: i * 7919 + 3 }, { type: 'rat', action: 'ask' })!;
+    if (s.town.setUp?.suspect === 'owner') named = s;
+  }
+  const hit = applyMove(named, { type: 'rat', action: 'hurt', how: 'arm' })!;
+  expect(hit.cash).toBe(named.cash + 200000);
+  expect(hit.town.setUp).toBeUndefined();
+  expect(hit.town.bodegas!.harlem!.trust!).toBeLessThan(BODEGA.trustStart);
+});
+
+test('killing the owner turns the neighborhood, and his family will sell you the store', () => {
+  const s0 = { ...setUpGame('owner'), town: { ...setUpGame('owner').town, setUp: { place: 'harlem' as const, day: 10, loss: 400000, culprit: 'owner' as const, suspect: 'owner' as const } } };
+  const killed = applyMove(s0, { type: 'rat', action: 'hurt', how: 'kill' })!;
+  expect(localRespect(killed)).toBeLessThan(localRespect(s0));
+  expect(killed.record.deadOwners).toEqual(['harlem']);
+  expect(applyMove(killed, { type: 'bodegaDeal', action: 'open', room: 75 })).toBeNull();
+  const mine = applyMove(killed, { type: 'bodegaDeal', action: 'takeOver' })!;
+  const b = mine.town.bodegas!.harlem!;
+  expect([b.mine, b.room, b.cut]).toEqual([true, BODEGAS.harlem!.size, 0]);
+});
+
+test('a hitter from out of town can take care of Rusk', () => {
+  const s0 = { ...setUpGame('rusk'), rusk: { ...newGame(0, 9).rusk, met: true, heard: true }, town: { ...setUpGame('rusk').town, setUp: { place: 'harlem' as const, day: 10, loss: 400000, culprit: 'rusk' as const, suspect: 'rusk' as const } } };
+  expect(applyMove(s0, { type: 'rat', action: 'hurt', how: 'arm' })).toBeNull();
+  const done = applyMove(s0, { type: 'rat', action: 'hitter' })!;
+  expect(done.rusk.dead).toBe(true);
+  expect(done.record.kills).toBe(1);
+});
+
+test('a bigger bounty brings back the right name more often', () => {
+  const s = setUpGame('owner');
+  const names = (amount: number) => Array.from({ length: 200 }, (_, i) => applyMove({ ...s, rng: i * 7919 + 11 }, { type: 'rat', action: 'bounty', amount })!).filter(r => r.town.setUp?.suspect === 'owner').length;
+  expect(names(100000)).toBeGreaterThan(names(2000));
+});

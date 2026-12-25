@@ -1,4 +1,5 @@
 import { BODEGA, BODEGAS } from '../config/bodegas';
+import { RAT } from '../config/rat';
 import { RULES } from '../config/rules';
 import { strongest } from '../crew/muscle';
 import { money } from '../format';
@@ -13,7 +14,8 @@ export type DealAction =
   | { action: 'open'; room: number }
   | { action: 'offer'; rent: number; cut: number }
   | { action: 'accept' | 'lean' | 'walk' }
-  | { action: 'payOwed'; place?: PlaceId };
+  | { action: 'payOwed'; place?: PlaceId }
+  | { action: 'takeOver' };
 
 const round = (n: number, to = 100) => Math.max(to, Math.round(n / to) * to);
 const roundCut = (n: number) => Math.round(n * 1000) / 1000;
@@ -69,11 +71,29 @@ function shake(s: GameState, b: Bodega, rent: number, cut: number, owner: string
 
 export const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
 
+/** What his family wants to sign the store over. */
+export const takeOverCost = (s: GameState, place: PlaceId = s.at) => Math.max(RAT.takeOverMin, rentFor(s, BODEGAS[place]!.size) * RAT.takeOverWeeks);
+
+/** With the owner dead, the store can be yours. */
+function takeOver(s: GameState, place: PlaceId): boolean {
+  const spot = BODEGAS[place]!;
+  const cost = takeOverCost(s, place);
+  if (!s.record.deadOwners?.includes(place) || s.record.shops?.includes(place) || !canPay(s, cost)) return false;
+  pay(s, cost);
+  s.record.shops = [...(s.record.shops ?? []), place];
+  const b: Bodega = { ...structuredClone(bodegaAt(s, place)), deal: true, mine: true, room: spot.size, rent: Math.round(RAT.shopWages * spot.size / 100), cut: 0, trust: 100, owed: 0, talk: undefined, rentDue: s.day + BODEGA.rentEvery };
+  saveBodega(s, b, place);
+  say(s, `${spot.owner}'s family signed ${spot.name} over to you for ${money(cost)}. All ${spot.size} spaces are yours. You pay the clerk every week, and the register pays you.`, 'good');
+  return true;
+}
+
 /** Talking terms with a bodega owner: ask for room, offer, take his terms, lean on him, walk, or pay what you owe. */
 export function bodegaDeal(s: GameState, move: DealAction): boolean {
   const place = move.action === 'payOwed' ? move.place ?? s.at : s.at;
   const spot = BODEGAS[place];
   if (!isEndless(s) || !spot) return false;
+  if (move.action === 'takeOver') return takeOver(s, place);
+  if (s.record.deadOwners?.includes(place)) return false;
   const b = structuredClone(bodegaAt(s, place));
   const { owner } = spot;
   const done = (ok: boolean) => { if (ok) saveBodega(s, b, place); return ok; };
@@ -82,7 +102,7 @@ export function bodegaDeal(s: GameState, move: DealAction): boolean {
     case 'payOwed': {
       if (!b.owed || !canPay(s, b.owed)) return false;
       pay(s, b.owed);
-      say(s, `You paid ${owner} the ${money(b.owed)} you owed. Your product is yours again.`);
+      say(s, b.mine ? `You paid the clerk at ${spot.name} the ${money(b.owed)} he was owed. The back room is open again.` : `You paid ${owner} the ${money(b.owed)} you owed. Your product is yours again.`);
       b.owed = 0;
       changeTrust(b, BODEGA.trustPaid);
       return done(true);

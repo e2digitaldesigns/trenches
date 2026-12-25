@@ -11,6 +11,8 @@ import { clampQty } from '../quantity';
 import { chance, spread } from '../rng';
 import { warnChance } from '../rusk/rusk';
 import { changeTrust, trustOf } from './bodegaDeals';
+import { changeRespect, localRespect } from '../respect';
+import { RAT } from '../config/rat';
 import { isEndless, room } from '../selectors';
 import { addToBag, removeFromBag } from '../trade';
 import type { Bodega, GameState, GoodId, PlaceId } from '../types';
@@ -20,9 +22,11 @@ export const bodegaAt = (s: GameState, place: PlaceId = s.at): Bodega => s.town.
 export const held = (b: Bodega) => GOODS.reduce((sum, g) => sum + b.stock[g.id], 0);
 /** What everything in the bodegas cost you. */
 export const bodegaValue = (s: GameState) => Object.values(s.town.bodegas ?? {}).reduce((sum, b) => sum + GOODS.reduce((t, g) => t + b.stock[g.id] * b.paid[g.id], 0), 0);
-export const hasBodega = (s: GameState, place: PlaceId = s.at) => isEndless(s) && !!BODEGAS[place];
+export const hasBodega = (s: GameState, place: PlaceId = s.at) => isEndless(s) && !!BODEGAS[place] && (!s.record.deadOwners?.includes(place) || !!s.record.shops?.includes(place));
 /** You've shaken on it. Product left before deals existed counts. */
 export const hasDeal = (b: Bodega) => !!b.deal || held(b) > 0;
+/** You can't deal with a dead man. */
+export const ownerDead = (s: GameState, place: PlaceId = s.at) => !!s.record.deadOwners?.includes(place) && !s.record.shops?.includes(place);
 /** The bodegas you have a deal with. */
 export const yourBodegas = (s: GameState) => (Object.entries(s.town.bodegas ?? {}) as [PlaceId, Bodega][]).filter(([, b]) => hasDeal(b));
 
@@ -66,11 +70,15 @@ export function moveBodega(s: GameState, id: GoodId, dir: 'in' | 'out', qty: num
   book(s, 'gear', -fee);
   const paid = s.paid[id];
   removeFromBag(s, id, n);
-  // A detective with a grudge knows exactly when you'll be there.
-  if (s.rusk.met && !s.rusk.owned && s.rusk.mood < RUSK.angryAt && chance(s, BODEGA.setUp)) {
+  // A detective with a grudge knows exactly when you'll be there, and so does a bitter owner.
+  const ruskSetUp = s.rusk.met && !s.rusk.owned && !s.rusk.dead && s.rusk.mood < RUSK.angryAt && chance(s, BODEGA.setUp);
+  if (ruskSetUp || (trustOf(b) < BODEGA.lowTrust && chance(s, BODEGA.setUp / 2))) {
     book(s, 'law', -Math.round(n * paid));
+    s.town.setUp = { place: s.at, day: s.day, loss: Math.round(n * paid), culprit: ruskSetUp ? 'rusk' : 'owner' };
+    // Word gets around that somebody took you for a ride. The bigger the loss, the worse it looks.
+    changeRespect(s, n >= 100 ? -2 : -1);
     s.stars = Math.min(RULES.maxStars, s.stars + 1);
-    const line = `Narcotics hit ${BODEGAS[s.at]!.name} the minute you walked in, and took the ${n} you brought. Somebody knew you were coming.`;
+    const line = `Narcotics hit ${BODEGAS[s.at]!.name} the minute you walked in, and took the ${n} you brought. Somebody knew you were coming, and the street knows you got taken.`;
     say(s, line, 'bad');
     s.notices.push({ type: 'raid', line });
     save(s, b);
@@ -89,7 +97,25 @@ export function bodegaDay(s: GameState) {
   for (const [place, b] of Object.entries(s.town.bodegas ?? {}) as [PlaceId, Bodega][]) {
     const { name, owner } = BODEGAS[place]!;
     const where = placeById(place).name;
-    if (b.deal && b.rent && b.rentDue && s.day >= b.rentDue) {
+    if (b.mine && b.rentDue && s.day >= b.rentDue) {
+      // Your own store: the register takes in money, clean, and the clerk gets paid.
+      b.rentDue = s.day + BODEGA.rentEvery;
+      const sales = Math.round(RAT.shopSales * (b.room ?? 100) / 100 * (0.5 + localRespect(s, place) / 10));
+      s.bank += sales;
+      book(s, 'rent', sales);
+      s.record.cleaned += sales;
+      if (s.cash + s.bank >= (b.rent ?? 0)) {
+        const wages = b.rent ?? 0;
+        const fromCash = Math.min(s.cash, wages);
+        s.cash -= fromCash;
+        s.bank -= wages - fromCash;
+        book(s, 'wages', -wages);
+        say(s, `${name} in ${where} took in ${money(sales)} this week, clean. The clerk got ${money(wages)}.`, 'good');
+      } else {
+        b.owed = (b.owed ?? 0) + (b.rent ?? 0);
+        say(s, `You couldn't pay the clerk at ${name} in ${where}. Nobody's opening the back room until you do.`, 'bad');
+      }
+    } else if (b.deal && b.rent && b.rentDue && s.day >= b.rentDue) {
       b.rentDue = s.day + BODEGA.rentEvery;
       if (s.cash + s.bank >= b.rent) {
         const fromCash = Math.min(s.cash, b.rent);
@@ -104,7 +130,7 @@ export function bodegaDay(s: GameState) {
       }
     }
     if (!held(b)) { b.raidOn = 0; continue; }
-    const bitter = trustOf(b) < BODEGA.lowTrust;
+    const bitter = !b.mine && trustOf(b) < BODEGA.lowTrust;
     if (b.raidOn && s.day >= b.raidOn) {
       raid(s, place, b);
       continue;
@@ -119,7 +145,7 @@ export function bodegaDay(s: GameState) {
       } else raid(s, place, b);
       continue;
     }
-    if (chance(s, BODEGA.skim * (bitter ? 3 : trustOf(b) >= 80 ? 0.5 : 1))) {
+    if (!b.mine && chance(s, BODEGA.skim * (bitter ? 3 : trustOf(b) >= 80 ? 0.5 : 1))) {
       const id = GOODS.find(g => b.stock[g.id] > 0)!.id;
       const n = Math.max(1, Math.round(b.stock[id] * spread(s, BODEGA.skimShare)));
       b.stock[id] -= n;

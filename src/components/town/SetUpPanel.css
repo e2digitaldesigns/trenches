@@ -1,0 +1,5 @@
+.set-up{border-left:3px solid var(--bad)}
+.set-up .button-row{flex-wrap:wrap;margin-top:10px}
+.set-up .bounty{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:10px}
+.set-up .bounty label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.set-up .bounty input{width:160px}

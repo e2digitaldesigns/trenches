@@ -1,0 +1,50 @@
+import { BODEGAS } from '../config/bodegas';
+import { RAT } from '../config/rat';
+import { RUSK } from '../config/rusk';
+import { strongest } from '../crew/muscle';
+import { money } from '../format';
+import { makeUpCost } from '../rusk/answer';
+import { askCost } from '../town/rat';
+import { yourBodegas } from '../town/bodegas';
+import type { GameState, Tip } from '../types';
+import type { Answers } from './topics';
+
+/** Somebody set you up. Find out who before you do anything, then hit back hard enough to send a message. */
+export function aboutSetUp(s: GameState): Answers | null {
+  const setUp = s.town.setUp;
+  if (!setUp) return null;
+  const { owner } = BODEGAS[setUp.place]!;
+  const drop: Tip = { text: 'Let it go. It was one load, and chasing it brings more heat than it\'s worth.', move: { type: 'rat', action: 'drop' } };
+  if (!setUp.suspect) {
+    return {
+      good: { text: `Somebody set you up, and the street is watching what you do about it. Spend ${money(askCost(s))} and find out who before you move on anybody.`, move: { type: 'rat', action: 'ask' } },
+      bad: drop,
+    };
+  }
+  if (setUp.suspect === 'owner') {
+    const muscle = strongest(s);
+    const arm: Tip = muscle
+      ? { text: `Send ${muscle.name} to break ${owner}'s arm. He pays some of it back, the street gets the message, and nobody has to die over it.`, move: { type: 'rat', action: 'hurt', how: 'arm' } }
+      : { text: 'Hire some muscle first. You can\'t send a message with nobody to carry it.' };
+    const kill: Tip = muscle
+      ? { text: `Have ${muscle.name} kill ${owner}. Nobody will ever cross you again.`, move: { type: 'rat', action: 'hurt', how: 'kill' } }
+      : drop;
+    return { good: arm, bad: kill };
+  }
+  const tape: Tip = s.rusk.leverage >= RAT.tapeLeverage
+    ? { text: 'You have the tape on Rusk. Remind him, quietly, and some of it finds its way back out of the evidence room.', move: { type: 'rat', action: 'tape' } }
+    : drop;
+  return { good: tape, bad: { text: 'Bring in a hitter from out of town and be done with Rusk.', move: { type: 'rat', action: 'hitter' } } };
+}
+
+/** An angry Rusk sets you up. Smooth it over before he does it again. */
+export function aboutRusk(s: GameState): Answers | null {
+  const { rusk } = s;
+  if (!rusk.met || rusk.owned || rusk.dead || rusk.mood >= RUSK.angryAt) return null;
+  const cost = makeUpCost(s);
+  const bodegas = yourBodegas(s).length ? ' He knows about your bodegas, too.' : '';
+  return {
+    good: { text: `Rusk is angry with you, and angry cops set people up.${bodegas} An envelope, ${money(cost)}, and he cools off.`, move: { type: 'ruskPay', paying: true, makeUp: true } },
+    bad: { text: 'Rusk will cool off on his own. Don\'t pay him more than you have to.' },
+  };
+}

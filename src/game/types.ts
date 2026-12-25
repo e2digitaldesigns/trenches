@@ -259,6 +259,8 @@ export interface Bodega {
   raidOn: number;
   /** You shook on it. Bodegas used before deals existed count as a deal. */
   deal?: boolean;
+  /** The store is yours. */
+  mine?: boolean;
   /** The terms you agreed: spaces, a weekly price and his cut of what you leave. */
   room?: number;
   rent?: number;
@@ -272,6 +274,17 @@ export interface Bodega {
   talk?: BodegaTalk;
   /** He won't talk to you before this day. */
   walkedUntil?: number;
+}
+
+/** Somebody tipped off narcotics when you dropped off at a bodega. */
+export interface SetUp {
+  place: PlaceId;
+  day: number;
+  /** What the product you lost cost you. */
+  loss: number;
+  culprit: 'rusk' | 'owner';
+  /** Who asking around pointed to. Not always right. */
+  suspect?: 'rusk' | 'owner';
 }
 
 export interface BodegaTalk {
@@ -302,6 +315,8 @@ export interface RuskState {
   coverUntil: number;
   /** You have enough on him that he works for you. */
   owned: boolean;
+  /** Somebody had him killed. */
+  dead?: boolean;
   /** A payment you missed, which you can still make up. */
   owed?: number;
 }
@@ -430,6 +445,12 @@ export interface PlayerRecord {
   crewsTaken: number;
   /** Everything you and the crew have sold, by drug. */
   sold: Bag;
+  /** People your side has killed. Later stages remember. */
+  kills?: number;
+  /** Bodegas that are yours now. */
+  shops?: PlaceId[];
+  /** A dead bodega owner never holds for you again. */
+  deadOwners?: PlaceId[];
 }
 
 /** Something in the news that's moving prices. */
@@ -605,7 +626,7 @@ export interface GameState {
   /** How Stu feels about you, from 0 to 100, and the day you last borrowed. */
   stu: { trust: number; borrowedOn: number };
   /** How tough you are from the gym, where Brannigan is working, and when each borough takes another gift. */
-  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number; givenAgain?: Partial<Record<string, number>>; pull?: Partial<Record<PlaceId, number>>; bodegas?: Partial<Record<PlaceId, Bodega>>; vest?: boolean; wing?: 'quiet' | 'named'; backed?: Partial<Record<string, number>> };
+  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number; givenAgain?: Partial<Record<string, number>>; pull?: Partial<Record<PlaceId, number>>; bodegas?: Partial<Record<PlaceId, Bodega>>; vest?: boolean; wing?: 'quiet' | 'named'; backed?: Partial<Record<string, number>>; setUp?: SetUp };
   /** The crews that run every neighborhood but yours. */
   turf: Partial<Record<PlaceId, Turf>>;
   /** Random number generator state. Same seed and same moves always give the same run. */
