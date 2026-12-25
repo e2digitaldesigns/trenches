@@ -252,6 +252,13 @@ export interface RuskMeeting {
   place?: PlaceId;
 }
 
+/** Product a bodega owner is holding for you, what it cost, and the day narcotics will hit it if you've been warned. */
+export interface Bodega {
+  stock: Bag;
+  paid: Bag;
+  raidOn: number;
+}
+
 /** Where you stand with the dirty cop. */
 export interface RuskState {
   /** He's heard your name, and has met you. */
@@ -560,7 +567,7 @@ export interface GameState {
   /** How Stu feels about you, from 0 to 100, and the day you last borrowed. */
   stu: { trust: number; borrowedOn: number };
   /** How tough you are from the gym, where Brannigan is working, and when each borough takes another gift. */
-  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number; givenAgain?: Partial<Record<string, number>>; pull?: Partial<Record<PlaceId, number>> };
+  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number; givenAgain?: Partial<Record<string, number>>; pull?: Partial<Record<PlaceId, number>>; bodegas?: Partial<Record<PlaceId, Bodega>>; vest?: boolean };
   /** The crews that run every neighborhood but yours. */
   turf: Partial<Record<PlaceId, Turf>>;
   /** Random number generator state. Same seed and same moves always give the same run. */

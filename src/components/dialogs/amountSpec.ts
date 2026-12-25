@@ -14,6 +14,8 @@ import { orderMax, stillDue, unitPrice } from '../../game/suppliers/deal';
 import { stockPrice } from '../../game/wall/stocks';
 import { buyCost, maxSell, maxShares, saleValue } from '../../game/wall/trading';
 import type { GameState } from '../../game/types';
+import { BODEGA } from '../../game/config/bodegas';
+import { bodegaAt, bodegaFee, bodegaMax, held } from '../../game/town/bodegas';
 import type { AmountRequest } from './dialogRequest';
 
 /** Everything the amount window needs for one kind of move. */
@@ -75,6 +77,21 @@ function stashSpec(s: GameState, { dir, good }: StashRequest): AmountSpec {
   };
 }
 
+function bodegaSpec(s: GameState, { dir, good }: Extract<AmountRequest, { type: 'bodegaMove' }>): AmountSpec {
+  const name = goodById(good).name.toLowerCase();
+  const leaving = dir === 'in';
+  const max = bodegaMax(s, good, dir);
+  const b = bodegaAt(s);
+  return {
+    title: leaving ? `Leave ${name}` : `Take ${name}`,
+    verb: leaving ? 'Leave' : 'Take',
+    line: leaving ? `You have ${s.bag[good]} on you, and there's room for ${BODEGA.room - held(b)} in the back.` : `${b.stock[good]} in the back, and room for ${room(s)} more in your coat.`,
+    max,
+    total: n => (leaving ? `His cut is ${money(bodegaFee(s, good, n))}` : `${n} of ${b.stock[good]}`),
+    move: qty => ({ type: 'bodega', good, dir, qty }),
+  };
+}
+
 function orderSpec(s: GameState, { good }: OrderRequest): AmountSpec {
   const deal = s.supplies[good]?.deal;
   const price = deal ? unitPrice(deal) : 0;
@@ -125,5 +142,6 @@ export function amountSpec(s: GameState, request: AmountRequest): AmountSpec {
     case 'handOff': return handOffSpec(s, request);
     case 'order': return orderSpec(s, request);
     case 'moveStash': return stashSpec(s, request);
+    case 'bodegaMove': return bodegaSpec(s, request);
   }
 }

@@ -8,6 +8,7 @@ import { LawyerDialog } from '../crew/LawyerDialog';
 import { RunnerDialog } from '../crew/RunnerDialog';
 import { LotDialog } from '../office/LotDialog';
 import { SupplierDialog } from '../suppliers/SupplierDialog';
+import { BodegaDialog } from '../town/BodegaDialog';
 import { GiftDialog } from '../town/GiftDialog';
 import { TownDialog } from '../town/TownDialog';
 import { StoryDialog } from '../wall/StoryDialog';
@@ -51,6 +52,8 @@ export function ActiveDialog({ request, onOpen, onClose }: Props) {
     case 'order':
     case 'money': return <AmountDialog request={request} onClose={onClose} />;
     case 'moveStash': return <AmountDialog request={request} onClose={() => onOpen({ type: 'stash' })} />;
+    case 'bodegaMove': return <AmountDialog request={request} onClose={() => onOpen({ type: 'bodega' })} />;
+    case 'bodega': return <BodegaDialog onOpen={onOpen} onClose={() => onOpen({ type: 'town' })} />;
     case 'stash': return <StashDialog onOpen={onOpen} onClose={onClose} />;
     case 'supplier': return <SupplierDialog good={request.good} onClose={onClose} />;
     case 'books': return <BooksDialog onClose={onClose} />;

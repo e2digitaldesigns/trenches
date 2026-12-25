@@ -1,3 +1,5 @@
+import { TOWN } from './config/town';
+import { bodegaValue } from './town/bodegas';
 import { ESTATE } from './config/estate';
 import { FUNDRAISERS } from './config/fundraisers';
 import { MODES } from './config/modes';
@@ -16,13 +18,15 @@ export const room = (s: GameState) => s.space - carried(s) - s.guns * RULES.gunS
 /** Product your runners are holding, at what it cost you. */
 export const crewStock = (s: GameState) => s.crew.reduce((sum, r) => sum + (r.post ? r.post.stock * r.post.paid : 0), 0);
 /** All your product, at what it cost you. */
-export const productCost = (s: GameState) => Math.round(crewStock(s) + (Object.keys(s.bag) as GoodId[]).reduce((sum, id) => sum + s.bag[id] * s.paid[id] + s.stash[id] * s.stashPaid[id], 0));
+export const productCost = (s: GameState) => Math.round(crewStock(s) + bodegaValue(s) + (Object.keys(s.bag) as GoodId[]).reduce((sum, id) => sum + s.bag[id] * s.paid[id] + s.stash[id] * s.stashPaid[id], 0));
 /** Nobody pays much for a ruin. */
 export const resaleValue = (p: Property) => Math.round(p.paid * (p.burned ? FIRE.ruin : ESTATE.resale));
 /** What you'd get for all your buildings. */
 export const estateValue = (s: GameState) => s.properties.reduce((sum, p) => sum + resaleValue(p), 0);
 export const worth = (s: GameState) => s.cash + s.bank + (isEndless(s) ? productCost(s) : 0) + estateValue(s) + stocksValue(s) - s.debt;
 export const isEndless = (s: GameState) => s.days === 0;
+/** A bulletproof vest raises how much health you can have. */
+export const maxHealth = (s: GameState) => (isEndless(s) && s.town.vest ? TOWN.vestHealth : RULES.health);
 export const isLastDay = (s: GameState) => !isEndless(s) && s.day >= s.days;
 export const rank = (s: GameState) => MODES[s.days].ranks.find(r => worth(s) >= r.from)!.name;
 

@@ -1,0 +1,114 @@
+import { BODEGA, BODEGAS } from '../config/bodegas';
+import { goodById, GOODS } from '../config/goods';
+import { placeById } from '../config/places';
+import { RULES } from '../config/rules';
+import { RUSK } from '../config/rusk';
+import { money } from '../format';
+import { book } from '../ledger';
+import { say } from '../log';
+import { emptyBag } from '../newGame';
+import { clampQty } from '../quantity';
+import { chance, spread } from '../rng';
+import { warnChance } from '../rusk/rusk';
+import { isEndless, room } from '../selectors';
+import { addToBag, removeFromBag } from '../trade';
+import type { Bodega, GameState, GoodId, PlaceId } from '../types';
+
+const emptyBodega = (): Bodega => ({ stock: emptyBag(), paid: emptyBag(), raidOn: 0 });
+export const bodegaAt = (s: GameState, place: PlaceId = s.at): Bodega => s.town.bodegas?.[place] ?? emptyBodega();
+export const held = (b: Bodega) => GOODS.reduce((sum, g) => sum + b.stock[g.id], 0);
+/** What everything in the bodegas cost you. */
+export const bodegaValue = (s: GameState) => Object.values(s.town.bodegas ?? {}).reduce((sum, b) => sum + GOODS.reduce((t, g) => t + b.stock[g.id] * b.paid[g.id], 0), 0);
+export const hasBodega = (s: GameState, place: PlaceId = s.at) => isEndless(s) && !!BODEGAS[place];
+
+/** What he keeps for holding some of your product. */
+export const bodegaFee = (s: GameState, id: GoodId, n: number) => Math.round(n * (s.prices[id] ?? (goodById(id).min + goodById(id).max) / 2) * BODEGA.fee);
+
+export function bodegaMax(s: GameState, id: GoodId, dir: 'in' | 'out'): number {
+  if (!hasBodega(s)) return 0;
+  const b = bodegaAt(s);
+  if (dir === 'out') return Math.max(0, Math.min(b.stock[id], room(s)));
+  const fits = Math.min(s.bag[id], BODEGA.room - held(b));
+  // You also need the cash for his fee.
+  let n = fits;
+  while (n > 0 && bodegaFee(s, id, n) > s.cash) n = Math.floor(n * 0.9);
+  return Math.max(0, n);
+}
+
+function save(s: GameState, b: Bodega) {
+  s.town.bodegas = { ...s.town.bodegas, [s.at]: b };
+}
+
+export function moveBodega(s: GameState, id: GoodId, dir: 'in' | 'out', qty: number): boolean {
+  const n = clampQty(qty, bodegaMax(s, id, dir));
+  if (!n) return false;
+  const b = structuredClone(bodegaAt(s));
+  const { owner } = BODEGAS[s.at]!;
+  if (dir === 'out') {
+    addToBag(s, id, n, b.paid[id]);
+    b.stock[id] -= n;
+    if (!b.stock[id]) b.paid[id] = 0;
+    save(s, b);
+    return true;
+  }
+  const fee = bodegaFee(s, id, n);
+  s.cash -= fee;
+  book(s, 'gear', -fee);
+  const paid = s.paid[id];
+  removeFromBag(s, id, n);
+  // A detective with a grudge knows exactly when you'll be there.
+  if (s.rusk.met && !s.rusk.owned && s.rusk.mood < RUSK.angryAt && chance(s, BODEGA.setUp)) {
+    book(s, 'law', -Math.round(n * paid));
+    s.stars = Math.min(RULES.maxStars, s.stars + 1);
+    const line = `Narcotics hit ${BODEGAS[s.at]!.name} the minute you walked in, and took the ${n} you brought. Somebody knew you were coming.`;
+    say(s, line, 'bad');
+    s.notices.push({ type: 'raid', line });
+    save(s, b);
+    return true;
+  }
+  b.paid[id] = (b.paid[id] * b.stock[id] + paid * n) / (b.stock[id] + n);
+  b.stock[id] += n;
+  save(s, b);
+  say(s, `${owner} put ${n} in the back for you and kept ${money(fee)}.`);
+  return true;
+}
+
+/** Bodega owners skim, and bodegas get raided. A detective on your payroll warns you a day ahead. */
+export function bodegaDay(s: GameState) {
+  if (!isEndless(s)) return;
+  for (const [place, b] of Object.entries(s.town.bodegas ?? {}) as [PlaceId, Bodega][]) {
+    if (!held(b)) { b.raidOn = 0; continue; }
+    const { name, owner } = BODEGAS[place]!;
+    const where = placeById(place).name;
+    if (b.raidOn && s.day >= b.raidOn) {
+      raid(s, place, b);
+      continue;
+    }
+    if (!b.raidOn && chance(s, BODEGA.raid + s.stars * BODEGA.raidPerStar)) {
+      if (chance(s, warnChance(s))) {
+        b.raidOn = s.day + 1;
+        const line = `Detective Rusk says narcotics will hit ${name} in ${where} tomorrow. Get your product out today.`;
+        say(s, line, 'bad');
+        s.notices.push({ type: 'raid', line });
+      } else raid(s, place, b);
+      continue;
+    }
+    if (chance(s, BODEGA.skim)) {
+      const id = GOODS.find(g => b.stock[g.id] > 0)!.id;
+      const n = Math.max(1, Math.round(b.stock[id] * spread(s, BODEGA.skimShare)));
+      b.stock[id] -= n;
+      book(s, 'stolen', -Math.round(n * b.paid[id]));
+      say(s, `You count what ${owner} is holding in ${where}, and ${n} ${goodById(id).name.toLowerCase()} is missing.`, 'bad');
+    }
+  }
+}
+
+function raid(s: GameState, place: PlaceId, b: Bodega) {
+  const lost = GOODS.reduce((sum, g) => sum + b.stock[g.id] * b.paid[g.id], 0);
+  const count = held(b);
+  book(s, 'law', -Math.round(lost));
+  Object.assign(b, emptyBodega());
+  const line = `Narcotics raided ${BODEGAS[place]!.name} in ${placeById(place).name} and took the ${count} you had there.`;
+  say(s, line, 'bad');
+  s.notices.push({ type: 'raid', line });
+}

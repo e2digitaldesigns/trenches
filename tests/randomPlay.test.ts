@@ -8,11 +8,12 @@ import { net } from '../src/game/ledger';
 import type { Move } from '../src/game/moves';
 import { between, chance, pick } from '../src/game/rng';
 import { crewStock } from '../src/game/selectors';
+import { bodegaValue } from '../src/game/town/bodegas';
 import type { GameState } from '../src/game/types';
 import { playMove, replay, startRun } from '../src/game/run';
 
 /** Everything you have, with product counted at what it cost. */
-const equity = (s: GameState) => s.cash + s.bank - s.debt + crewStock(s) + GOODS.reduce((sum, g) => sum + s.bag[g.id] * s.paid[g.id] + s.stash[g.id] * s.stashPaid[g.id], 0)
+const equity = (s: GameState) => s.cash + s.bank - s.debt + crewStock(s) + bodegaValue(s) + GOODS.reduce((sum, g) => sum + s.bag[g.id] * s.paid[g.id] + s.stash[g.id] * s.stashPaid[g.id], 0)
   + COMPANIES.reduce((sum, { id }) => sum + s.wall.stocks[id].shares * s.wall.stocks[id].paid, 0);
 
 const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Move => {
@@ -46,8 +47,9 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
     { type: 'turf', choice: pick(dice, ['pay', 'split', 'refuse', 'leave']) }, { type: pick(dice, ['hitCrew', 'hitCrew', 'makePeace', 'bringIn', 'bringIn']), place },
     { type: 'crewPrice', place, price: pick(dice, ['low', 'fair', 'high']) },
     { type: 'rusk', choice: pick(dice, ['pay', 'info', 'dumb', 'payDouble', 'payUsual', 'refuse', 'giveUp', 'fakeName', 'hold', 'wear', 'skip', 'rivalStash', 'ownRunner', 'decline', 'own', 'release']) }, { type: 'ruskPay', paying: chance(dice, 0.5) },
-    { type: 'visit', spot: pick(dice, ['gym', 'pawn', 'barber', 'diner']), action: pick(dice, ['train', 'buyGun', 'sellGun', 'gossip', 'meet']) },
+    { type: 'visit', spot: pick(dice, ['gym', 'pawn', 'barber', 'diner']), action: pick(dice, ['train', 'buyGun', 'sellGun', 'vest', 'gossip', 'meet']) },
     { type: 'give', cause: pick(dice, CAUSES).key, amount: between(dice, 1, 60000) }, { type: 'donate', amount: between(dice, 1, 60000) },
+    { type: 'bodega', good, dir: pick(dice, ['in', 'out']), qty: between(dice, 1, 80) },
     { type: 'continue' }, { type: 'offer', yes: true }, { type: 'offer', yes: false },
     { type: 'cops', choice: pick(dice, ['run', 'shoot', 'bribe', 'surrender', 'lawyer', 'talk']) }, { type: 'goons', choice: pick(dice, ['pay', 'run', 'shoot']) },
     { type: 'mugging', choice: pick(dice, ['fight', 'handOver']) }, { type: 'robbery', choice: pick(dice, ['self', 'crew', 'victim', 'letGo']) }, { type: 'arrest', choice: pick(dice, ['bail', 'lawyer', 'dirtyCop', 'leave']) }, { type: 'theft', choice: pick(dice, ['forgive', 'fire', 'example', 'roughUp']) },

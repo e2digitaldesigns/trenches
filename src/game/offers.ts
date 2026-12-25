@@ -1,3 +1,4 @@
+import { maxHealth } from './selectors';
 import { RULES } from './config/rules';
 import { book } from './ledger';
 import { say } from './log';
@@ -16,7 +17,7 @@ export function answerOffer(s: GameState, offer: Offer, yes: boolean): boolean {
     s.guns++;
     say(s, 'You bought a gun.');
   } else {
-    s.health = RULES.health;
+    s.health = maxHealth(s);
     say(s, 'The doctor patched you up, no questions asked.', 'good');
   }
   return true;

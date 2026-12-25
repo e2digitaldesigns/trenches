@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { BODEGA } from '../src/game/config/bodegas';
 import { TOWN } from '../src/game/config/town';
 import { applyMove } from '../src/game/moves';
 import { newGame } from '../src/game/newGame';
@@ -66,4 +67,29 @@ test('the barber tells you something', () => {
   const s = applyMove(game({ at: 'harlem' }), { type: 'visit', spot: 'barber', action: 'gossip' })!;
   expect(s.cash).toBe(50000 - TOWN.haircut);
   expect(s.log[0].text).toContain('barber');
+});
+
+test('a bulletproof vest raises your health limit to 150', () => {
+  const s = applyMove(game(), { type: 'visit', spot: 'pawn', action: 'vest' })!;
+  expect([s.town.vest, s.health, s.cash]).toEqual([true, 150, 50000 - TOWN.vest]);
+  expect(applyMove(s, { type: 'visit', spot: 'pawn', action: 'vest' })).toBeNull();
+});
+
+test('a bodega holds product for a cut, and the cops can raid it', () => {
+  const s0: GameState = { ...game({ at: 'harlem' }), bag: { ...newGame(0, 9).bag, weed: 50 }, paid: { ...newGame(0, 9).paid, weed: 400 }, prices: { weed: 600 } };
+  const left = applyMove(s0, { type: 'bodega', good: 'weed', dir: 'in', qty: 50 })!;
+  expect([left.bag.weed, left.town.bodegas?.harlem?.stock.weed, s0.cash - left.cash]).toEqual([0, 50, Math.round(50 * 600 * BODEGA.fee)]);
+  expect(applyMove(left, { type: 'bodega', good: 'weed', dir: 'out', qty: 20 })!.bag.weed).toBe(20);
+  const raided = Array.from({ length: 400 }, (_, i) => applyMove({ ...left, rng: i * 7919 + 5, stars: 5 }, { type: 'travel', to: 'park' })!)
+    .filter(s => (s.town.bodegas?.harlem?.stock.weed ?? 0) === 0);
+  expect(raided.length).toBeGreaterThan(0);
+});
+
+test('Rusk on the payroll warns you a day before a raid', () => {
+  const s0: GameState = { ...game({ at: 'park', stars: 5, rusk: { ...newGame(0, 9).rusk, heard: true, met: true, owned: true, nextMeet: 999 } }) };
+  s0.town = { ...s0.town, bodegas: { harlem: { stock: { ...newGame(0, 9).bag, weed: 30 }, paid: { ...newGame(0, 9).paid, weed: 400 }, raidOn: 0 } } };
+  const warned = Array.from({ length: 400 }, (_, i) => applyMove({ ...s0, rng: i * 7919 + 5 }, { type: 'travel', to: 'midtown' })!)
+    .filter(s => (s.town.bodegas?.harlem?.raidOn ?? 0) > 0);
+  expect(warned.length).toBeGreaterThan(0);
+  for (const s of warned) expect(s.town.bodegas?.harlem?.stock.weed).toBe(30);
 });

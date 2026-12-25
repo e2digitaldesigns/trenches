@@ -51,6 +51,13 @@ export function visit(s: GameState, id: SpotId, action: string): boolean {
       s.guns++;
       say(s, `You bought a gun at the pawn shop for ${money(TOWN.gunBuy)}.`);
       return true;
+    case 'pawn:vest':
+      if (s.town.vest || s.cash < TOWN.vest) return false;
+      spend(s, TOWN.vest, 'gear');
+      s.town.vest = true;
+      s.health += TOWN.vestHealth - RULES.health;
+      say(s, `You bought a bulletproof vest for ${money(TOWN.vest)}. You can take a lot more now: health goes up to ${TOWN.vestHealth}.`, 'good');
+      return true;
     case 'pawn:sellGun':
       if (!s.guns) return false;
       s.guns--;

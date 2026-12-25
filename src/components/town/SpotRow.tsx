@@ -3,7 +3,8 @@ import { TOWN, type Spot } from '../../game/config/town';
 import { donationCost } from '../../game/charity';
 import { money } from '../../game/format';
 import { hospitalQuote } from '../../game/hospital';
-import { room } from '../../game/selectors';
+import { maxHealth, room } from '../../game/selectors';
+import { bodegaAt, held } from '../../game/town/bodegas';
 import { trainCost } from '../../game/town/town';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
@@ -34,17 +35,22 @@ export function SpotRow({ spot, onOpen }: Props) {
         <>
           <button disabled={s.cash < TOWN.gunBuy || s.guns >= RULES.maxGuns || room(s) < RULES.gunSpace} onClick={() => visit('buyGun')}>Buy a gun, {money(TOWN.gunBuy)}</button>
           <button disabled={!s.guns} onClick={() => visit('sellGun')}>Pawn a gun, {money(TOWN.gunSell)}</button>
+          <button disabled={!!s.town.vest || s.cash < TOWN.vest} onClick={() => visit('vest')}>{s.town.vest ? 'You have a vest' : `Bulletproof vest, ${money(TOWN.vest)}`}</button>
         </>
       );
       case 'hospital': {
         const { points, cost } = hospitalQuote(s);
-        return <button className={points > 0 ? 'hot' : undefined} disabled={points < 1} onClick={() => play({ type: 'heal' })}>{s.health >= RULES.health ? "You're healthy" : `Heal ${points} for ${money(cost)}`}</button>;
+        return <button className={points > 0 ? 'hot' : undefined} disabled={points < 1} onClick={() => play({ type: 'heal' })}>{s.health >= maxHealth(s) ? "You're healthy" : `Heal ${points} for ${money(cost)}`}</button>;
       }
       case 'barber': return <button disabled={s.cash < TOWN.haircut} onClick={() => visit('gossip')}>Get a haircut, {money(TOWN.haircut)}</button>;
       case 'charity': return <button disabled={!s.stars} onClick={() => onOpen({ type: 'gift', charity: true })}>{s.stars ? `Donate, they ask ${money(donationCost(s))}` : "You're not wanted"}</button>;
       case 'diner': {
         const able = s.rusk.met && !s.rusk.owned;
         return <button disabled={!able} onClick={() => visit('meet')}>{s.rusk.owned ? 'Rusk works for you' : s.rusk.met ? 'Ask Rusk to sit down' : "Rusk doesn't know you yet"}</button>;
+      }
+      case 'bodega': {
+        const n = held(bodegaAt(s));
+        return <button onClick={() => onOpen({ type: 'bodega' })}>{n ? `The back room, ${n} held` : 'Use the back room'}</button>;
       }
       default: return null;
     }

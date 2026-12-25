@@ -3,12 +3,12 @@ import { money } from './format';
 import { book } from './ledger';
 import { say } from './log';
 import { hasPerk } from './perks';
-import { place } from './selectors';
+import { maxHealth, place } from './selectors';
 import type { GameState } from './types';
 
 /** Heals as much as you can afford. */
 export function hospitalQuote(s: GameState) {
-  const missing = RULES.health - s.health;
+  const missing = maxHealth(s) - s.health;
   if (hasPerk(s, 'freeCare')) return { each: 0, points: missing, cost: 0 };
   const each = RULES.hospitalBase + RULES.hospitalPerDay * s.day;
   const points = Math.min(missing, Math.floor(s.cash / each));

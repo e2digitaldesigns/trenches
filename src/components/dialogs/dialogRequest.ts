@@ -7,7 +7,8 @@ export type AmountRequest =
   | { type: 'order'; good: GoodId }
   | { type: 'stock'; action: 'buy' | 'sell'; stock: StockId }
   | { type: 'handOff'; id: number }
-  | { type: 'moveStash'; dir: 'in' | 'out'; good: GoodId };
+  | { type: 'moveStash'; dir: 'in' | 'out'; good: GoodId }
+  | { type: 'bodegaMove'; dir: 'in' | 'out'; good: GoodId };
 
 /** A window the player opened. Encounters and the end of a run open on their own. */
 export type DialogRequest =
@@ -16,7 +17,7 @@ export type DialogRequest =
   | { type: 'lot'; id: string }
   | { type: 'supplier'; good: GoodId }
   | { type: 'hire'; tab?: number }
-  | { type: 'town' }
+  | { type: 'town' | 'bodega' }
   /** Giving to a cause, or to a charity that takes stars off. */
   | { type: 'gift'; cause?: string; charity?: boolean }
   | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'lawyer' | 'alerts' | 'books' | 'story' };
