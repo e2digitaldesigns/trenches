@@ -61,7 +61,7 @@ export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): 
     case 'double:payDouble': spend(s, cost); moveRusk(s, { mood: 10, leverage: -5 }); line = `You paid Rusk ${money(cost)}. His captain will stay busy.`; break;
     case 'double:payUsual': spend(s, cost); moveRusk(s, { mood: -10 }); line = `You paid Rusk the usual ${money(cost)}. He didn't say thank you.`; break;
     case 'double:refuse': moveRusk(s, { mood: -20, leverage: 5 }); line = 'You told Rusk no. He wrote something down.'; break;
-    case 'ratCrew:giveUp': weaken(s, meeting, 15); moveRusk(s, { mood: 10, leverage: -10 }); line = `You gave Rusk ${crew}. They're weaker now, and Rusk knows a little more about how you work.`; break;
+    case 'ratCrew:giveUp': weaken(s, meeting, 15); moveRusk(s, { mood: 10, leverage: -10 }); line = `You gave Rusk ${crew}. They're weaker now, and Rusk knows you snitch. He can use that against you.`; break;
     case 'ratCrew:fakeName':
       if (chance(s, 0.6)) { line = 'You gave Rusk a fake name. He bought it, for now.'; }
       else { moveRusk(s, { mood: -25 }); line = 'You gave Rusk a fake name, and he figured it out by morning. He is not happy.'; }
@@ -78,7 +78,7 @@ export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): 
       else { moveRusk(s, { mood: -40 }); line = 'Rusk patted you down and found the wire. He walked out without a word.'; }
       break;
     case 'wire:skip': line = 'You met Rusk with nothing on you. Just coffee.'; break;
-    case 'promotion:rivalStash': weaken(s, meeting, 20); moveRusk(s, { mood: 15, leverage: 10 }); line = `You gave Rusk ${crew}'s stash. He made the papers, and he owes you for it.`; break;
+    case 'promotion:rivalStash': weaken(s, meeting, 20); moveRusk(s, { mood: 15, leverage: -10 }); line = `You gave Rusk ${crew}'s stash. He made the papers, and now he knows you're a snitch. That's one more thing he can hold over you.`; break;
     case 'promotion:ownRunner': {
       const r = pick(s, runners(s));
       removeRunner(s, r);
