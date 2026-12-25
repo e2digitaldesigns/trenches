@@ -1,4 +1,4 @@
-.market-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:4px 18px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.market-row{display:grid;grid-template-columns:minmax(150px,.75fr) minmax(0,1.6fr) auto;gap:4px 18px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
 .market-row b{font-size:18px}
 .market-row small{display:block;font-size:14px;color:var(--soft)}
 .market-row .actions{display:flex;gap:8px}
