@@ -11,9 +11,13 @@ export interface Cause {
   gift: CauseGift;
   /** How much they hope for, compared with an ordinary ask. */
   ask: number;
+  /** A campaign's favor lasts this many times longer than an alderman's. */
+  lasts?: number;
+  /** The favor holds in every borough, not just this one. */
+  citywide?: boolean;
 }
 
-/** Everyone here is made up. Each borough has a few causes and an alderman's race. */
+/** Everyone here is made up. Each borough has a few causes, an alderman's race and a city council race. The mayor's race is in Midtown. */
 export const CAUSES: readonly Cause[] = [
   { key: 'bronxClub', place: 'bronx', name: 'Bronx Boys & Girls Club', gift: 'respect', ask: 1, about: 'Keeps kids off the corners. The Bronx thinks better of you.' },
   { key: 'bronxClinic', place: 'bronx', name: 'Tremont Community Clinic', gift: 'freeCare', ask: 1.5, about: 'Free care at the hospital for a while.' },
@@ -42,6 +46,13 @@ export const CAUSES: readonly Cause[] = [
   { key: 'coneyMerchants', place: 'coney', name: 'Boardwalk Merchants Association', gift: 'party', ask: 1.5, about: 'Fireworks every night. Everything you sell goes for more for a while.' },
   { key: 'coneyLifeguards', place: 'coney', name: 'Coney Island Lifeguard Fund', gift: 'freeCare', ask: 1.5, about: 'Free care at the hospital for a while.' },
   { key: 'coneyAlderman', place: 'coney', name: 'Vinnie Caruso for Alderman', gift: 'campaign', ask: 2, about: 'His father ran this district too. Cops in Coney Island go easier on you and your runners for a while.' },
+  { key: 'bronxCouncil', place: 'bronx', name: 'Luis Ferrer for City Council', gift: 'campaign', ask: 4, lasts: 1.5, about: 'A council seat carries more weight. Cops in The Bronx go easier on you and your runners, and it lasts longer.' },
+  { key: 'harlemCouncil', place: 'harlem', name: 'Gloria Banks for City Council', gift: 'campaign', ask: 4, lasts: 1.5, about: 'A council seat carries more weight. Cops in Harlem go easier on you and your runners, and it lasts longer.' },
+  { key: 'parkCouncil', place: 'park', name: 'Henry Ashford for City Council', gift: 'campaign', ask: 4, lasts: 1.5, about: 'A council seat carries more weight. Cops in the park go easier on you and your runners, and it lasts longer.' },
+  { key: 'midtownCouncil', place: 'midtown', name: 'Claire Donovan for City Council', gift: 'campaign', ask: 4, lasts: 1.5, about: 'A council seat carries more weight. Cops in Midtown go easier on you and your runners, and it lasts longer.' },
+  { key: 'brooklynCouncil', place: 'brooklyn', name: 'Andre Mitchell for City Council', gift: 'campaign', ask: 4, lasts: 1.5, about: 'A council seat carries more weight. Cops in Brooklyn go easier on you and your runners, and it lasts longer.' },
+  { key: 'coneyCouncil', place: 'coney', name: 'Sal Benedetto for City Council', gift: 'campaign', ask: 4, lasts: 1.5, about: 'A council seat carries more weight. Cops in Coney Island go easier on you and your runners, and it lasts longer.' },
+  { key: 'mayor', place: 'midtown', name: 'Richard Hale for Mayor', gift: 'campaign', ask: 12, citywide: true, about: 'The big one. Cops in every borough go easier on you and your runners for a while.' },
 ];
 
 export const causesIn = (place: PlaceId) => CAUSES.filter(c => c.place === place);

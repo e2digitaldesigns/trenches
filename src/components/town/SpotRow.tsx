@@ -2,7 +2,7 @@ import { RULES } from '../../game/config/rules';
 import { TOWN, type Spot } from '../../game/config/town';
 import { donationCost } from '../../game/charity';
 import { money } from '../../game/format';
-import { hospitalQuote } from '../../game/hospital';
+import { careDiscount, hospitalQuote } from '../../game/hospital';
 import { maxHealth, room } from '../../game/selectors';
 import { bodegaAt, held } from '../../game/town/bodegas';
 import { trainCost } from '../../game/town/town';
@@ -40,7 +40,19 @@ export function SpotRow({ spot, onOpen }: Props) {
       );
       case 'hospital': {
         const { points, cost } = hospitalQuote(s);
-        return <button className={points > 0 ? 'hot' : undefined} disabled={points < 1} onClick={() => play({ type: 'heal' })}>{s.health >= maxHealth(s) ? "You're healthy" : `Heal ${points} for ${money(cost)}`}</button>;
+        const noWing = !!s.town.wing || s.cash < TOWN.wing;
+        return (
+          <>
+            <button className={points > 0 ? 'hot' : undefined} disabled={points < 1} onClick={() => play({ type: 'heal' })}>{s.health >= maxHealth(s) ? "You're healthy" : `Heal ${points} for ${money(cost)}`}</button>
+            {s.town.wing
+              ? <small>{s.town.wing === 'named' ? 'The wing with your name on it' : 'The wing you paid for quietly'} takes {careDiscount(s) * 100}% off your bills.</small>
+              : <>
+                  <button disabled={noWing} onClick={() => visit('quietWing')}>Pay for a wing quietly, {money(TOWN.wing)}</button>
+                  <button disabled={noWing} onClick={() => visit('namedWing')}>Put your name on a wing, {money(TOWN.wing)}</button>
+                  <small>Either way, hospital bills and doctors cost less from then on: {TOWN.wingQuiet * 100}% quietly, {TOWN.wingNamed * 100}% with your name on it. Your name also wins Harlem over, but the IRS and the cops will ask where the money came from.</small>
+                </>}
+          </>
+        );
       }
       case 'barber': return <button disabled={s.cash < TOWN.haircut} onClick={() => visit('gossip')}>Get a haircut, {money(TOWN.haircut)}</button>;
       case 'charity': return <button disabled={!s.stars} onClick={() => onOpen({ type: 'gift', charity: true })}>{s.stars ? `Donate, they ask ${money(donationCost(s))}` : "You're not wanted"}</button>;

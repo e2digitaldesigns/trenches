@@ -11,6 +11,8 @@ import { book } from '../ledger';
 import { say } from '../log';
 import { pick } from '../rng';
 import { meetRusk } from '../rusk/ruskDay';
+import { changeHeat } from '../estate/irs';
+import { changeRespect } from '../respect';
 import { isEndless, room } from '../selectors';
 import type { GameState } from '../types';
 
@@ -69,6 +71,23 @@ export function visit(s: GameState, id: SpotId, action: string): boolean {
       if (s.cash < TOWN.haircut) return false;
       spend(s, TOWN.haircut, 'gear');
       gossip(s);
+      return true;
+    }
+    case 'hospital:quietWing':
+    case 'hospital:namedWing': {
+      if (s.town.wing || s.cash < TOWN.wing) return false;
+      spend(s, TOWN.wing, 'donations');
+      s.record.donated += TOWN.wing;
+      if (action === 'quietWing') {
+        s.town.wing = 'quiet';
+        say(s, `You gave the hospital ${money(TOWN.wing)} for a new wing, no name on it. Bills for you are ${TOWN.wingQuiet * 100}% lower from now on.`, 'good');
+      } else {
+        s.town.wing = 'named';
+        changeRespect(s, TOWN.wingRespect, 'harlem');
+        changeHeat(s, TOWN.wingIrs);
+        s.stars = Math.min(RULES.maxStars, s.stars + TOWN.wingStars);
+        say(s, `Your name is on the new wing at Harlem Hospital. Harlem loves you, and bills are ${TOWN.wingNamed * 100}% lower from now on. The IRS and the cops want to know where ${money(TOWN.wing)} came from.`, 'bad');
+      }
       return true;
     }
     case 'diner:meet':

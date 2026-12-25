@@ -8,6 +8,7 @@ import { giftScale } from '../src/game/gifts';
 import { localRespect } from '../src/game/respect';
 import { causeAsk, hasPull } from '../src/game/town/causes';
 import { copHeat } from '../src/game/town/town';
+import { hospitalQuote } from '../src/game/hospital';
 import { fightOdds } from '../src/game/payback';
 import type { GameState } from '../src/game/types';
 
@@ -92,4 +93,25 @@ test('Rusk on the payroll warns you a day before a raid', () => {
     .filter(s => (s.town.bodegas?.harlem?.raidOn ?? 0) > 0);
   expect(warned.length).toBeGreaterThan(0);
   for (const s of warned) expect(s.town.bodegas?.harlem?.stock.weed).toBe(30);
+});
+
+test('backing the mayor makes the cops go easier everywhere', () => {
+  const s0 = game({ at: 'midtown', cash: 500000 });
+  const s = applyMove(s0, { type: 'give', cause: 'mayor', amount: causeAsk(s0, 'mayor') })!;
+  expect(hasPull(s, 'bronx')).toBe(true);
+  expect(hasPull(s, 'coney')).toBe(true);
+  expect(s.town.backed?.mayor).toBe(causeAsk(s0, 'mayor'));
+});
+
+test('a hospital wing cuts bills; your name on it brings respect and heat', () => {
+  const s0 = game({ at: 'harlem', cash: 2000000, health: 50 });
+  const quiet = applyMove(s0, { type: 'visit', spot: 'hospital', action: 'quietWing' })!;
+  expect(quiet.town.wing).toBe('quiet');
+  expect(hospitalQuote(quiet).each).toBeLessThan(hospitalQuote(s0).each);
+  expect(quiet.stars).toBe(s0.stars);
+  const named = applyMove(s0, { type: 'visit', spot: 'hospital', action: 'namedWing' })!;
+  expect(localRespect(named)).toBeGreaterThan(localRespect(s0));
+  expect(named.irs.heat).toBeGreaterThan(s0.irs.heat);
+  expect(named.stars).toBe(s0.stars + 1);
+  expect(applyMove(named, { type: 'visit', spot: 'hospital', action: 'quietWing' })).toBeNull();
 });

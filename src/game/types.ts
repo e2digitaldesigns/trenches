@@ -569,7 +569,7 @@ export interface GameState {
   /** How Stu feels about you, from 0 to 100, and the day you last borrowed. */
   stu: { trust: number; borrowedOn: number };
   /** How tough you are from the gym, where Brannigan is working, and when each borough takes another gift. */
-  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number; givenAgain?: Partial<Record<string, number>>; pull?: Partial<Record<PlaceId, number>>; bodegas?: Partial<Record<PlaceId, Bodega>>; vest?: boolean };
+  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number; givenAgain?: Partial<Record<string, number>>; pull?: Partial<Record<PlaceId, number>>; bodegas?: Partial<Record<PlaceId, Bodega>>; vest?: boolean; wing?: 'quiet' | 'named'; backed?: Partial<Record<string, number>> };
   /** The crews that run every neighborhood but yours. */
   turf: Partial<Record<PlaceId, Turf>>;
   /** Random number generator state. Same seed and same moves always give the same run. */

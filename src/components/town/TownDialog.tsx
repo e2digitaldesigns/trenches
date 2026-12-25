@@ -26,7 +26,7 @@ export function TownDialog({ onOpen, onClose }: Props) {
       <div className="spots">{spotsIn(s.at).map(spot => <SpotRow key={`${spot.id}-${spot.name}`} spot={spot} onOpen={onOpen} />)}</div>
       <h3>Causes and campaigns</h3>
       <div className="spots">{causesIn(s.at).map(cause => <CauseRow key={cause.key} cause={cause} onOpen={onOpen} />)}</div>
-      {hasPull(s) && <p className="hint">The alderman here owes you. Cops go easier on you and your runners in this borough.</p>}
+      {hasPull(s) && <p className="hint">Somebody in office here owes you. Cops go easier on you and your runners in this borough.</p>}
       <div className="dialog-buttons"><button onClick={onClose}>Done</button></div>
     </Dialog>
   );

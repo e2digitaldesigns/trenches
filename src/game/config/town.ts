@@ -41,6 +41,10 @@ export const TOWN = {
   gunBuy: 750, gunSell: 200,
   /** A bulletproof vest raises your health limit, once. */
   vest: 6000, vestHealth: 150,
+  /** A hospital wing. Off every hospital bill and doctor visit after: given quietly, or with your name on it. */
+  wing: 1000000, wingQuiet: 0.15, wingNamed: 0.2,
+  /** Your name on a wing: Harlem loves you, and the IRS and the cops start asking where the money came from. */
+  wingRespect: 3, wingIrs: 30, wingStars: 1,
   haircut: 150,
   /** Brannigan works his favorite borough for this many days. Cops are this much likelier there, and less likely elsewhere. */
   hotDays: 3, hot: 1.6, cool: 0.8,

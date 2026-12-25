@@ -1,5 +1,5 @@
 import { CAUSE_TERMS as C, causeByKey } from '../config/causes';
-import { placeById } from '../config/places';
+import { PLACES, placeById } from '../config/places';
 import { money } from '../format';
 import { giftScale, rollSteps } from '../gifts';
 import { book } from '../ledger';
@@ -21,7 +21,7 @@ export const hasPull = (s: GameState, place: PlaceId = s.at) => s.day <= (s.town
 /** Days of a perk or favor a gift buys. */
 export const causeDays = (key: string, paid: number, asked: number) => {
   const cause = causeByKey(key);
-  const base = cause?.gift === 'campaign' ? C.campaignDays : C.perkDays;
+  const base = cause?.gift === 'campaign' ? C.campaignDays * (cause.lasts ?? 1) : C.perkDays;
   return Math.round(base * giftScale(paid, asked));
 };
 
@@ -44,7 +44,9 @@ export function giveTo(s: GameState, key: string, amount: number): boolean {
   } else {
     const days = causeDays(key, paid, asked);
     if (cause.gift === 'campaign') {
-      if (days) s.town.pull = { ...s.town.pull, [cause.place]: Math.max(s.town.pull?.[cause.place] ?? 0, s.day + days) };
+      // Kept for later: politicians remember who paid for their campaigns, and so do the people digging into them.
+      s.town.backed = { ...s.town.backed, [key]: (s.town.backed?.[key] ?? 0) + paid };
+      if (days) for (const place of cause.citywide ? PLACES.map(p => p.id) : [cause.place]) s.town.pull = { ...s.town.pull, [place]: Math.max(s.town.pull?.[place] ?? 0, s.day + days) };
     } else if (days) s.perks[cause.gift] = Math.max(s.perks[cause.gift] ?? 0, s.day + days);
     line = days ? `It buys you ${days} day${days > 1 ? 's' : ''}.` : 'It was too little to make a difference.';
   }

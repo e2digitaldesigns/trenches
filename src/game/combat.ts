@@ -1,6 +1,7 @@
 import { RULES } from './config/rules';
 import { say } from './log';
 import { between, chance } from './rng';
+import { careDiscount } from './hospital';
 import type { GameState, Tone } from './types';
 
 export const playerHits = (s: GameState) => chance(s, RULES.aimBase + s.guns * RULES.aimPerGun);
@@ -22,6 +23,6 @@ export function takeFire(s: GameState, shooters: number, who: string): string {
 export function endEncounter(s: GameState, text: string, tone: Tone = 'good') {
   s.pending.shift();
   say(s, text, tone);
-  const price = between(s, 300, 700) + s.day * 40;
+  const price = Math.round((between(s, 300, 700) + s.day * 40) * (1 - careDiscount(s)));
   if (s.health < RULES.doctorBelow && s.cash >= price) s.pending.unshift({ type: 'doctor', price });
 }
