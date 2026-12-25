@@ -1,4 +1,4 @@
-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.05fr) minmax(0,.85fr);gap:32px 36px;align-items:start;max-width:var(--page);margin:auto;padding:24px 16px 48px}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:32px 36px;align-items:start;max-width:var(--page);margin:auto;padding:24px 16px 48px}
 aside{display:grid;gap:28px;align-content:start}
 @media(max-width:1080px){
   main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto 1fr}
@@ -11,7 +11,7 @@ aside{display:grid;gap:28px;align-content:start}
   .log{grid-column:auto}
   aside{gap:24px}
 }
-@media(min-width:1241px){main:has(>.consigliere){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.95fr) minmax(0,.8fr);gap:32px 28px}}
+@media(min-width:1241px){main:has(>.consigliere){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);gap:32px 28px}}
 /* On smaller screens, advice comes right after the market or the map. */
 @media(min-width:821px) and (max-width:1240px){
   main:has(>.consigliere){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto 1fr}
