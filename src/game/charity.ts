@@ -8,8 +8,9 @@ import type { GameState } from './types';
 /** Price of taking off one star. It follows your cash and bank, up to a limit. */
 export function donationCost(s: GameState): number {
   // Endless games take a smaller bite, since you're there for the long haul.
-  const rate = isEndless(s) ? R.donationShareEndless : R.donationShare;
-  const share = s.stars * Math.max(R.donationMin, Math.round((s.cash + s.bank) * rate));
+  const funds = s.cash + s.bank;
+  const rate = isEndless(s) ? R.donationShareEndless * Math.min(1, (funds / R.donationFrom) ** -R.donationShrink) : R.donationShare;
+  const share = s.stars * Math.max(R.donationMin, Math.round(funds * rate));
   const cap = s.stars ** 2 * (R.donationCapBase + R.donationCapPerDay * s.day);
   return Math.min(share, cap);
 }

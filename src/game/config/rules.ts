@@ -15,7 +15,9 @@ export const RULES = {
   shotHits: 0.34, aimBase: 0.4, aimPerGun: 0.12, doctorBelow: 70,
 
   // Donation = stars x a share of cash and bank, never above stars x stars x (capBase + capPerDay x day).
-  donationShare: 0.05, donationShareEndless: 0.02, donationMin: 200, donationCapBase: 250, donationCapPerDay: 150,
+  donationShare: 0.05,
+  /** Endless games: the share per star at $100,000, shrinking as you get richer, so clearing five stars costs about 20% at $100,000 and under 2% at $100 million. */
+  donationShareEndless: 0.0133, donationShrink: 0.375, donationFrom: 100000, donationMin: 200, donationCapBase: 250, donationCapPerDay: 150,
 
   // Bribe = cops x (base + perDay x day) x (1 + perStar x stars) + a share of cash.
   bribeBase: 300, bribePerDay: 200, bribePerStar: 0.5, bribeCashShare: 0.1,
