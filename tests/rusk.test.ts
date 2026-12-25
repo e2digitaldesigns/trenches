@@ -1,0 +1,47 @@
+import { expect, test } from 'vitest';
+import { RUSK } from '../src/game/config/rusk';
+import { applyMove, type Move } from '../src/game/moves';
+import { newGame } from '../src/game/newGame';
+import { ruskCover } from '../src/game/rusk/rusk';
+import type { GameState } from '../src/game/types';
+
+const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 4), day: 10, cash: 80000, debt: 0, ...more });
+const ride = (s: GameState, to: 'harlem' | 'park' = 'harlem') => {
+  const next = applyMove(s, { type: 'travel', to } as Move);
+  if (!next) throw new Error('travel refused');
+  return { ...next, pending: next.pending.filter(p => p.type === 'rusk') };
+};
+function days(s: GameState, n: number): GameState {
+  for (let i = 0; i < n && !s.pending.length; i++) s = ride(s, s.at === 'harlem' ? 'park' : 'harlem');
+  return s;
+}
+
+test('Rusk only shows up after a stop by the regular cops and $50,000', () => {
+  expect(days(game(), 8).pending).toEqual([]);
+  expect(days(game({ cash: 20000, record: { ...newGame(0, 4).record, copStops: 1 } }), 8).pending).toEqual([]);
+  const met = days(game({ record: { ...newGame(0, 4).record, copStops: 1 } }), 8);
+  expect(met.pending[0]).toEqual({ type: 'rusk', scene: 'intro' });
+});
+
+test('putting him on the payroll costs money every payday and keeps runners safer', () => {
+  const s: GameState = { ...game(), rusk: { ...newGame(0, 4).rusk, heard: true, met: true }, pending: [{ type: 'rusk', scene: 'intro' }] };
+  const paid = applyMove(s, { type: 'rusk', choice: 'pay' })!;
+  expect(paid.rusk.pay).toBeGreaterThanOrEqual(RUSK.payMin);
+  expect(ruskCover(paid)).toBe(RUSK.coverPaid);
+  expect(ruskCover(applyMove(paid, { type: 'ruskPay', paying: false })!)).toBe(1);
+});
+
+test('enough on him and he works for you', () => {
+  const s: GameState = { ...game(), rusk: { ...newGame(0, 4).rusk, heard: true, met: true, leverage: 90 }, pending: [{ type: 'rusk', scene: 'flip' }] };
+  const owned = applyMove(s, { type: 'rusk', choice: 'own' })!;
+  expect(owned.rusk.owned).toBe(true);
+  expect(ruskCover(owned)).toBe(RUSK.coverOwned);
+});
+
+test('an empty coat gets you stopped, not chased', () => {
+  // With an empty coat, only being wanted gets you noticed.
+  const stopped = Array.from({ length: 300 }, (_, i) => applyMove({ ...game(), stars: 3, rng: i * 7919 + 1, day: 20 }, { type: 'travel', to: 'harlem' })!)
+    .filter(s => s.record.copStops > 0);
+  expect(stopped.length).toBeGreaterThan(0);
+  for (const s of stopped) expect([s.stars, s.pending.some(p => p.type === 'cops')]).toEqual([3, false]);
+});

@@ -1,5 +1,5 @@
 import { DIRTY_COP } from '../../game/config/people';
-import { fixPrice, type ArrestChoice } from '../../game/crew/arrests';
+import { canCallRusk, fixPrice, type ArrestChoice } from '../../game/crew/arrests';
 import { lawyerCut, lawyerOdds } from '../../game/crew/lawyer';
 import { findRunner } from '../../game/crew/members';
 import { money } from '../../game/format';
@@ -30,7 +30,7 @@ export function ArrestDialog({ arrest }: Props) {
           {!lawyer ? 'No lawyer to send' : lawyerTried ? 'Lawyer already tried' : `Send ${lawyer.name}, ${Math.round(lawyerOdds(lawyer) * 100)}%`}
         </button>
         <button disabled={s.cash < bail} onClick={choose('bail')}>Pay bail, {money(bail)}</button>
-        <button disabled={s.cash < price} onClick={choose('dirtyCop')}>Call {DIRTY_COP}, {money(price)}</button>
+        <button disabled={s.cash < price || !canCallRusk(s)} onClick={choose('dirtyCop')}>{canCallRusk(s) ? `Call ${DIRTY_COP}, ${money(price)}` : `You don't know ${DIRTY_COP} yet`}</button>
         <button onClick={choose('leave')}>Leave them there</button>
       </div>
       <p className="hint">

@@ -21,7 +21,8 @@ import { buyStashSpace, moveMoney, moveStash, type MoneyMove } from './homeBase'
 import { heal } from './hospital';
 import { answerOffer } from './offers';
 import { answerCaught, answerMugging, answerRobbery, type CaughtChoice, type MuggingChoice, type PaybackChoice } from './payback';
-import { bribeCops, runFromCops, shootCops, surrender } from './police';
+import { bribeCops, callLawyer, runFromCops, shootCops, surrender } from './police';
+import { answerRusk, setRuskPay } from './rusk/answer';
 import { checkStage } from './stages';
 import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
@@ -40,7 +41,8 @@ export type FreeMove =
   | { type: 'buy' | 'sell' | 'drop'; good: GoodId; qty: number }
   | { type: 'money'; kind: MoneyMove; amount: number }
   | { type: 'stash'; good: GoodId; dir: 'in' | 'out'; qty: number }
-  | { type: 'tossGun' | 'buyStashSpace' | 'heal' | 'donate' | 'finish' };
+  | { type: 'tossGun' | 'buyStashSpace' | 'heal' | 'donate' | 'finish' }
+  | { type: 'ruskPay'; paying: boolean };
 
 export type CrewMove =
   | { type: 'hire' | 'fire' | 'raise' | 'recall' | 'checkBooks' | 'promote'; id: number }
@@ -75,7 +77,7 @@ export type WallMove =
 /** Answers to whatever is waiting on the player. */
 export type Answer =
   | { type: 'offer'; yes: boolean }
-  | { type: 'cops'; choice: 'run' | 'shoot' | 'bribe' | 'surrender' }
+  | { type: 'cops'; choice: 'run' | 'shoot' | 'bribe' | 'surrender' | 'lawyer' }
   | { type: 'goons'; choice: 'pay' | 'run' | 'shoot' }
   | { type: 'mugging'; choice: MuggingChoice }
   | { type: 'robbery'; choice: PaybackChoice }
@@ -89,6 +91,7 @@ export type Answer =
   | { type: 'fireDamage'; choice: FireChoice }
   | { type: 'strike'; choice: StrikeChoice }
   | { type: 'turf'; choice: TurfChoice }
+  | { type: 'rusk'; choice: string }
   | { type: 'continue' };
 
 /** Everything a player can do. Moves are plain data, so a run can be recorded and replayed. */
@@ -97,7 +100,7 @@ export type Move = FreeMove | CrewMove | EstateMove | SupplyMove | WallMove | An
 function answer(s: GameState, waiting: Pending, move: Move): boolean {
   switch (waiting.type) {
     case 'cops':
-      return move.type === 'cops' && { run: runFromCops, shoot: shootCops, bribe: bribeCops, surrender }[move.choice](s, waiting);
+      return move.type === 'cops' && { run: runFromCops, shoot: shootCops, bribe: bribeCops, surrender, lawyer: callLawyer }[move.choice](s, waiting);
     case 'goons':
       return move.type === 'goons' && { pay: payGoons, run: runFromGoons, shoot: shootGoons }[move.choice](s, waiting);
     case 'mugging': return move.type === 'mugging' && answerMugging(s, waiting, move.choice);
@@ -113,6 +116,7 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
     case 'fundraiser': return move.type === 'fundraiser' && answerFundraiser(s, waiting, move.yes);
     case 'supplyDue': return move.type === 'supplyDue' && answerDue(s, waiting, move.choice);
     case 'turf': return move.type === 'turf' && answerTurf(s, waiting, move.choice);
+    case 'rusk': return move.type === 'rusk' && answerRusk(s, waiting, move.choice);
     case 'doyle':
     case 'stage':
       if (move.type !== 'continue') return false;
@@ -201,6 +205,7 @@ function act(s: GameState, move: Move): boolean {
     case 'heal': return heal(s);
     case 'donate': return donate(s);
     case 'finish': return finish(s);
+    case 'ruskPay': return setRuskPay(s, move.paying);
     case 'signDeal': return signDeal(s, move.good, move.size);
     case 'order': return order(s, move.good, move.qty);
     case 'toggleDealers': return toggleDealers(s, move.good);

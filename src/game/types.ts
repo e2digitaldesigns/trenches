@@ -1,3 +1,4 @@
+import type { RuskScene } from './config/rusk';
 import type { Move } from './moves';
 
 export type GoodId = 'coke' | 'heroin' | 'acid' | 'weed' | 'speed' | 'ludes';
@@ -240,7 +241,33 @@ export interface Turf {
   nextHit: number;
 }
 
-export type Pending = TurfMeeting | DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
+/** Detective Rusk wants something. */
+export interface RuskMeeting {
+  type: 'rusk';
+  scene: RuskScene;
+  /** The rival crew he's asking about, if any. */
+  place?: PlaceId;
+}
+
+/** Where you stand with the dirty cop. */
+export interface RuskState {
+  /** He's heard your name, and has met you. */
+  heard: boolean;
+  met: boolean;
+  /** -100: he owns you. 100: you own him. */
+  leverage: number;
+  /** 0 is angry, 100 is happy. */
+  mood: number;
+  /** What you pay him every payday, or 0 if he's not on your payroll. */
+  pay: number;
+  nextMeet: number;
+  /** He's keeping narcotics off your runners through this day. */
+  coverUntil: number;
+  /** You have enough on him that he works for you. */
+  owned: boolean;
+}
+
+export type Pending = RuskMeeting | TurfMeeting | DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
 
 /** What you agreed to buy straight from the source. */
 export interface SupplyDeal {
@@ -313,7 +340,8 @@ export type Notice =
   | { type: 'rivalBought'; lot: string }
   | { type: 'stockTip'; stock: StockId }
   | { type: 'turfHit' | 'crewArrest'; line: string }
-  | { type: 'copStop' };
+  | { type: 'copStop' }
+  | { type: 'raid'; line: string };
 
 /** What sold of one drug in one day, by you, the crew and the dealers who buy from you. */
 export interface DaySales {
@@ -525,6 +553,7 @@ export interface GameState {
   nextAsk: number;
   /** Suppliers who have called you. */
   supplies: Partial<Record<GoodId, Supply>>;
+  rusk: RuskState;
   /** The crews that run every neighborhood but yours. */
   turf: Partial<Record<PlaceId, Turf>>;
   /** Random number generator state. Same seed and same moves always give the same run. */

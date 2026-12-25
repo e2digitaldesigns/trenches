@@ -9,6 +9,8 @@ import { book } from '../ledger';
 import { say } from '../log';
 import { hasPerk } from '../perks';
 import { chance } from '../rng';
+import { ruskCover } from '../rusk/rusk';
+import { isEndless } from '../selectors';
 import type { Arrest, GameState, Runner } from '../types';
 import { lawyerCut, lawyerOdds } from './lawyer';
 import { addStock } from './stock';
@@ -17,13 +19,14 @@ import { changeLoyalty, findRunner, lieutenant, removeRunner } from './members';
 /** Chance of getting picked up on any one day. */
 export function arrestChance(s: GameState, r: Runner): number {
   if (!r.post || hasPerk(s, 'noCops')) return 0;
-  return (r.heat * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat * calmer(s, r.post.place, 'arrests');
+  return (r.heat * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat * calmer(s, r.post.place, 'arrests') * ruskCover(s);
 }
 
 const bailFor = (s: GameState, r: Runner) => r.skill * (CREW.bailPerSkill + CREW.bailPerDay * s.day);
 
-export function checkArrest(s: GameState, r: Runner) {
-  if (!r.post || !chance(s, arrestChance(s, r))) return;
+/** A tip-off means they're coming no matter what. */
+export function checkArrest(s: GameState, r: Runner, tipped = false) {
+  if (!r.post || (!tipped && !chance(s, arrestChance(s, r)))) return;
   const { good, paid: cost } = r.post;
   const units = Math.ceil(r.post.stock * CREW.seized);
   r.post.stock -= units;
@@ -86,7 +89,10 @@ function sendLawyer(s: GameState, arrest: Arrest, r: Runner): boolean {
 
 /** What the dirty cop wants to make an arrest disappear. */
 export const fixPrice = (s: GameState, { bail, seized }: Arrest) =>
-  Math.ceil(((bail * LEGAL.fixBail + seized * LEGAL.fixSeized) * (1 + s.record.dirtyFavors * LEGAL.fixPerFavor)) / 50) * 50;
+  Math.ceil(((bail * LEGAL.fixBail + seized * LEGAL.fixSeized) * (1 + s.record.dirtyFavors * LEGAL.fixPerFavor) * (s.rusk.owned ? 0.5 : 1)) / 50) * 50;
+
+/** In an endless game you can only call Rusk once you've met him. */
+export const canCallRusk = (s: GameState) => !isEndless(s) || s.rusk.met;
 
 function callDirtyCop(s: GameState, arrest: Arrest, r: Runner) {
   const price = fixPrice(s, arrest);
@@ -126,7 +132,7 @@ export function answerArrest(s: GameState, arrest: Arrest, choice: ArrestChoice)
       if (!sendLawyer(s, arrest, r)) return true; // still in jail, so you still have to choose
       break;
     case 'dirtyCop':
-      if (s.cash < fixPrice(s, arrest)) return false;
+      if (s.cash < fixPrice(s, arrest) || !canCallRusk(s)) return false;
       callDirtyCop(s, arrest, r);
       break;
     case 'leave':

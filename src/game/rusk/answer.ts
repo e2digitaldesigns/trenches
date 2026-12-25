@@ -1,0 +1,122 @@
+import { RUSK } from '../config/rusk';
+import { RULES } from '../config/rules';
+import { rivalAt } from '../config/turf';
+import { changeLoyalty, removeRunner, runners } from '../crew/members';
+import { money } from '../format';
+import { book } from '../ledger';
+import { say } from '../log';
+import { chance, pick } from '../rng';
+import { worth } from '../selectors';
+import type { GameState, RuskMeeting } from '../types';
+import { moveRusk, onPayroll, ruskPay } from './rusk';
+
+/** What a choice costs in cash, if anything. */
+export function choiceCost(s: GameState, { scene }: RuskMeeting, choice: string): number {
+  if (scene === 'double' && choice === 'payDouble') return s.rusk.pay * 2;
+  if (scene === 'double' && choice === 'payUsual') return s.rusk.pay;
+  if (scene === 'paperwork' && choice === 'pay') return Math.max(RUSK.payMin, ruskPay(worth(s)));
+  if (scene === 'squeeze' && choice === 'pay') return Math.round(s.cash / 10);
+  return 0;
+}
+
+/** Whether a choice can be picked right now. */
+export function canChoose(s: GameState, meeting: RuskMeeting, choice: string): boolean {
+  if (s.cash < choiceCost(s, meeting, choice)) return false;
+  if (meeting.scene === 'promotion' && choice === 'ownRunner') return runners(s).length > 0;
+  if ((meeting.scene === 'ratCrew' || (meeting.scene === 'promotion' && choice === 'rivalStash')) && (choice === 'giveUp' || choice === 'rivalStash')) return !!meeting.place;
+  return true;
+}
+
+function spend(s: GameState, amount: number) {
+  s.cash -= amount;
+  book(s, 'law', -amount);
+  s.record.bribesPaid += amount;
+}
+
+function weaken(s: GameState, meeting: RuskMeeting, by: number) {
+  const turf = meeting.place && s.turf[meeting.place];
+  if (turf) turf.strength = Math.max(1, turf.strength - by);
+}
+
+export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): boolean {
+  if (!canChoose(s, meeting, choice)) return false;
+  const cost = choiceCost(s, meeting, choice);
+  const crew = meeting.place ? rivalAt(meeting.place)!.crew : '';
+  const { rusk } = s;
+  let line: string;
+  switch (`${meeting.scene}:${choice}`) {
+    case 'intro:pay':
+      rusk.pay = ruskPay(worth(s));
+      moveRusk(s, { mood: 15, leverage: -10 });
+      line = `Rusk is on your payroll for ${money(rusk.pay)} every ${RUSK.payEvery} days. He'll keep the heat off and tell you what he hears.`;
+      break;
+    case 'intro:info':
+      moveRusk(s, { mood: 5, leverage: -5 });
+      line = 'Rusk likes the sound of that. He\'ll be back to collect.';
+      break;
+    case 'intro:dumb':
+      moveRusk(s, { mood: -15 });
+      line = 'Rusk smiles like he\'s heard that before. He\'ll be around.';
+      break;
+    case 'double:payDouble': spend(s, cost); moveRusk(s, { mood: 10, leverage: -5 }); line = `You paid Rusk ${money(cost)}. His captain will stay busy.`; break;
+    case 'double:payUsual': spend(s, cost); moveRusk(s, { mood: -10 }); line = `You paid Rusk the usual ${money(cost)}. He didn't say thank you.`; break;
+    case 'double:refuse': moveRusk(s, { mood: -20, leverage: 5 }); line = 'You told Rusk no. He wrote something down.'; break;
+    case 'ratCrew:giveUp': weaken(s, meeting, 15); moveRusk(s, { mood: 10, leverage: -10 }); line = `You gave Rusk ${crew}. They're weaker now, and Rusk knows a little more about how you work.`; break;
+    case 'ratCrew:fakeName':
+      if (chance(s, 0.6)) { line = 'You gave Rusk a fake name. He bought it, for now.'; }
+      else { moveRusk(s, { mood: -25 }); line = 'You gave Rusk a fake name, and he figured it out by morning. He is not happy.'; }
+      break;
+    case 'ratCrew:refuse': moveRusk(s, { mood: -10, leverage: 5 }); line = "You told Rusk you don't rat. He respects it a little, and likes it less."; break;
+    case 'holdBag:hold':
+      moveRusk(s, { mood: 5, leverage: 15 });
+      if (chance(s, 0.25)) s.stars = Math.min(RULES.maxStars, s.stars + 1);
+      line = "You held Rusk's bag, and you looked inside. Evidence from three of his cases. Now you know something about him.";
+      break;
+    case 'holdBag:refuse': moveRusk(s, { mood: -5 }); line = 'You told Rusk to hold his own bag.'; break;
+    case 'wire:wear':
+      if (chance(s, 0.6)) { moveRusk(s, { leverage: 25 }); line = 'You got Rusk on tape, taking money and naming names. That tape is worth a lot.'; }
+      else { moveRusk(s, { mood: -40 }); line = 'Rusk patted you down and found the wire. He walked out without a word.'; }
+      break;
+    case 'wire:skip': line = 'You met Rusk with nothing on you. Just coffee.'; break;
+    case 'promotion:rivalStash': weaken(s, meeting, 20); moveRusk(s, { mood: 15, leverage: 10 }); line = `You gave Rusk ${crew}'s stash. He made the papers, and he owes you for it.`; break;
+    case 'promotion:ownRunner': {
+      const r = pick(s, runners(s));
+      removeRunner(s, r);
+      for (const other of s.crew) changeLoyalty(other, -10);
+      moveRusk(s, { mood: 25, leverage: 5 });
+      line = `You gave Rusk ${r.name}. He got his bust. Your crew noticed.`;
+      break;
+    }
+    case 'promotion:refuse': moveRusk(s, { mood: -10 }); line = 'You told Rusk to find his own bust.'; break;
+    case 'paperwork:pay': spend(s, cost); rusk.coverUntil = s.day + 10; moveRusk(s, { mood: 5, leverage: 3 }); line = `You paid Rusk ${money(cost)}. Your runners are safer for the next 10 days.`; break;
+    case 'paperwork:decline': moveRusk(s, { mood: -5 }); line = 'You passed. Keep an eye on your runners.'; break;
+    case 'squeeze:pay': spend(s, cost); moveRusk(s, { mood: 10, leverage: -5 }); line = `You paid Rusk ${money(cost)}. He'll be back for more.`; break;
+    case 'squeeze:refuse': moveRusk(s, { mood: -30, leverage: 10 }); line = 'You told Rusk no. He laughed, which was worse.'; break;
+    case 'flip:own':
+      Object.assign(rusk, { owned: true, pay: 0 });
+      line = 'Rusk works for you now. No more payroll. He keeps the cops off your people and tells you the truth.';
+      break;
+    case 'flip:release': moveRusk(s, { leverage: -80, mood: 30 }); line = 'You let Rusk off the hook. He owes you, and he knows it.'; break;
+    default: return false;
+  }
+  s.pending.shift();
+  say(s, line, 'good');
+  if (!onPayroll(s) && meeting.scene === 'intro' && choice !== 'pay') rusk.nextMeet = s.day + RUSK.meetGap[0];
+  return true;
+}
+
+/** Stop paying him, or start again. */
+export function setRuskPay(s: GameState, paying: boolean): boolean {
+  const { rusk } = s;
+  if (!rusk.met || rusk.owned || paying === onPayroll(s)) return false;
+  if (paying) {
+    rusk.pay = ruskPay(worth(s));
+    moveRusk(s, { mood: 10 });
+    say(s, `Rusk is back on your payroll for ${money(rusk.pay)} every ${RUSK.payEvery} days.`);
+  } else {
+    rusk.pay = 0;
+    moveRusk(s, { mood: -20 });
+    say(s, 'You stopped paying Rusk. He took it personally.', 'bad');
+  }
+  return true;
+}

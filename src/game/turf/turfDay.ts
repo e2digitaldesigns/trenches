@@ -8,7 +8,9 @@ import { guardsStop } from '../crew/muscle';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
+import { RUSK } from '../config/rusk';
 import { changeRespect } from '../respect';
+import { lying, warnChance } from '../rusk/rusk';
 import { chance, spread } from '../rng';
 import { isEndless } from '../selectors';
 import { countSales } from '../suppliers/sales';
@@ -34,7 +36,11 @@ export function turfDay(s: GameState) {
 function warHit(s: GameState, place: PlaceId, r: Runner) {
   const rival = rivalAt(place)!;
   const post = r.post!;
-  if (!chance(s, TURF.warHit * rival.temper)) return;
+  if (!chance(s, TURF.warHit * rival.temper * (lying(s) ? RUSK.lies : 1))) return;
+  if (chance(s, warnChance(s))) {
+    say(s, `Detective Rusk warned you that ${rival.crew} were coming for ${r.name}. ${r.name} stayed off the corner that night.`, 'good');
+    return;
+  }
   const units = Math.ceil(post.stock * spread(s, TURF.hitLoss));
   if (guardsStop(s, r.id, Math.round(units * marketPrice(s, post.good)))) return;
   post.stock -= units;

@@ -11,6 +11,7 @@ import { hasPerk } from './perks';
 import { between, chance } from './rng';
 import { carried, isEndless } from './selectors';
 import { removeFromBag } from './trade';
+import { lawyerCut, lawyerOdds } from './crew/lawyer';
 import type { CopEncounter, GameState } from './types';
 
 /** Carrying product draws some attention. Every star adds more, even with an empty coat. */
@@ -100,6 +101,31 @@ export function bribeCops(s: GameState, p: CopEncounter): boolean {
   s.stars -= lost;
   const favor = lost ? `made ${lost} star${lost > 1 ? 's' : ''} disappear` : 'looked the other way';
   endEncounter(s, `${copName(p)} took ${money(cost)} and ${favor}.`);
+  return true;
+}
+
+/** Your lawyer's chance of beating the case. A little product is easy to beat. A coat full of it is not. */
+export function caseOdds(s: GameState): number {
+  if (!s.lawyer) return 0;
+  const load = carried(s);
+  const size = load <= 10 ? 0.25 : load <= 50 ? 0.1 : load <= 200 ? 0 : -0.15;
+  return Math.max(0.05, Math.min(0.95, lawyerOdds(s.lawyer) + size));
+}
+
+/** Let them take you in and have your lawyer fight it. Win and you keep everything, minus the lawyer's cut. */
+export function callLawyer(s: GameState, p: CopEncounter): boolean {
+  if (!isEndless(s) || !s.lawyer || p.fired || !carried(s)) return false;
+  s.pending.shift();
+  if (!chance(s, caseOdds(s))) {
+    say(s, `${s.lawyer.name} couldn't beat the case.`, 'bad');
+    giveUp(s);
+    return true;
+  }
+  const value = GOODS.reduce((sum, g) => sum + s.bag[g.id] * (s.prices[g.id] ?? s.paid[g.id]), 0);
+  const cut = Math.min(s.cash, lawyerCut(s.lawyer, value));
+  s.cash -= cut;
+  book(s, 'law', -cut);
+  say(s, `They took you in, and ${s.lawyer.name} had you out by morning. Charges dropped, and you kept your coat.${cut ? ` The fee was ${money(cut)}.` : ''}`, 'good');
   return true;
 }
 

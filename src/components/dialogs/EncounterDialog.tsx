@@ -8,6 +8,7 @@ import { RivalOfferDialog } from '../office/RivalOfferDialog';
 import { StrikeDialog } from '../office/StrikeDialog';
 import { SecDialog } from '../wall/SecDialog';
 import { DueDialog } from '../suppliers/DueDialog';
+import { RuskDialog } from '../rusk/RuskDialog';
 import { TurfDialog } from '../turf/TurfDialog';
 import { CaughtDialog } from './CaughtDialog';
 import { CopsDialog } from './CopsDialog';
@@ -40,6 +41,7 @@ export function EncounterDialog({ encounter }: Props) {
     case 'rivalOffer': return <RivalOfferDialog offer={encounter} />;
     case 'fundraiser': return <FundraiserDialog ask={encounter} />;
     case 'supplyDue': return <DueDialog due={encounter} />;
+    case 'rusk': return <RuskDialog meeting={encounter} />;
     case 'turf': return <TurfDialog meeting={encounter} />;
     case 'stage': return <StageDialog news={encounter} />;
     default: return <OfferDialog offer={encounter} />;

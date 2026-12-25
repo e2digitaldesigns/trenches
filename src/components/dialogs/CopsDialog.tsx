@@ -1,6 +1,7 @@
 import { COP } from '../../game/config/people';
 import { money } from '../../game/format';
-import { bribeQuote } from '../../game/police';
+import { bribeQuote, caseOdds } from '../../game/police';
+import { isEndless } from '../../game/selectors';
 import type { CopEncounter } from '../../game/types';
 import { useGame } from '../../state/useGame';
 import { HealthBar } from '../common/HealthBar';
@@ -36,9 +37,14 @@ export function CopsDialog({ encounter }: Props) {
         <button disabled={!s.guns} onClick={() => play({ type: 'cops', choice: 'shoot' })}>{s.guns ? 'Shoot' : 'No gun'}</button>
         <button disabled={!!blocked} onClick={() => play({ type: 'cops', choice: 'bribe' })}>{blocked ? 'Bribe' : `Bribe ${money(cost)}`}</button>
         <button onClick={() => play({ type: 'cops', choice: 'surrender' })}>Give up</button>
+        {isEndless(s) && s.lawyer && (
+          <button className="full" disabled={encounter.fired} onClick={() => play({ type: 'cops', choice: 'lawyer' })}>
+            Go quietly and call {s.lawyer.name}, {Math.round(caseOdds(s) * 100)}%
+          </button>
+        )}
       </div>
       <p className="hint">
-        {bribeNote} Giving up costs you everything in your coat and a quarter of your cash.{s.guns > 0 && ' Shooting makes you even more wanted.'}
+        {bribeNote} Giving up costs you everything in your coat and a quarter of your cash.{isEndless(s) && s.lawyer && ` ${s.lawyer.name} beats small cases easily. Win and you keep your coat, minus a cut. Lose and it's the same as giving up.`}{s.guns > 0 && ' Shooting makes you even more wanted.'}
       </p>
     </Dialog>
   );

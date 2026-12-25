@@ -12,6 +12,7 @@ import { rollPrices } from './market';
 import { emptyReport } from './newGame';
 import { endPerks } from './perks';
 import { fadeRespect } from './respect';
+import { ruskDay } from './rusk/ruskDay';
 import { turfDay } from './turf/turfDay';
 import { supplyDay } from './suppliers/supplyDay';
 import { streetEvents } from './streetEvents';
@@ -43,6 +44,7 @@ export function passDay(s: GameState, { news, idleRunner, inOffice = false }: Da
   fadeRespect(s);
   workDay(s, idleRunner);
   turfDay(s);
+  ruskDay(s);
   supplyDay(s);
   if (s.over) return;
   managersDay(s);
