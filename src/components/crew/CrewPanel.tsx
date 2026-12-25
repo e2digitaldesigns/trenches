@@ -5,6 +5,7 @@ import { payroll } from '../../game/crew/workDay';
 import { shortMoney } from '../../game/format';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
+import { useState } from 'react';
 import { CrewTabs } from './CrewTabs';
 import './CrewPanel.css';
 
@@ -15,14 +16,16 @@ interface Props {
 /** Appears once the crew stage opens. */
 export function CrewPanel({ onOpen }: Props) {
   const { state: s, play } = useGame();
+  // Hire opens on whichever kind of person you're looking at.
+  const [tab, setTab] = useState(0);
   if (s.stage === 'street') return null;
   const price = roomPrice(s);
   return (
     <section aria-label="Your crew">
       <h2>Your crew</h2>
-      {(s.crew.length > 0 || s.drivers.length > 0 || s.muscle.length > 0 || s.lawyer) && <CrewTabs onOpen={onOpen} />}
+      {(s.crew.length > 0 || s.drivers.length > 0 || s.muscle.length > 0 || s.lawyer) && <CrewTabs onOpen={onOpen} tab={tab} onTab={setTab} />}
       <div className="crew-buttons">
-        <button className={hasRoom(s) ? 'hot' : undefined} onClick={() => onOpen({ type: 'hire' })}>Hire</button>
+        <button className={hasRoom(s) ? 'hot' : undefined} onClick={() => onOpen({ type: 'hire', tab })}>Hire</button>
         {price !== null && <button disabled={s.cash < price} onClick={() => play({ type: 'buyRoom' })}>Room for one more, {shortMoney(price)}</button>}
       </div>
       <p className="hint">

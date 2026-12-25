@@ -11,10 +11,13 @@ import './CrewTabs.css';
 
 interface Props {
   onOpen: OpenDialog;
+  /** The open tab, in the same order as the hire window's: runners, drivers, muscle, lawyer. */
+  tab: number;
+  onTab: (tab: number) => void;
 }
 
 /** Your people, one role at a time. A tab that needs you is marked. */
-export function CrewTabs({ onOpen }: Props) {
+export function CrewTabs({ onOpen, tab, onTab }: Props) {
   const { state: s } = useGame();
   const boss = lieutenant(s);
   const team = boss ? [boss, ...runners(s)] : s.crew;
@@ -29,5 +32,5 @@ export function CrewTabs({ onOpen }: Props) {
     { name: label('Muscle', s.muscle.length, muscleNeeds), content: s.muscle.length ? s.muscle.map(m => <GuardRow key={m.id} guard={m} onOpen={onOpen} />) : none('muscle') },
     { name: label('Lawyer', s.lawyer ? 1 : 0), content: s.lawyer ? <LawyerRow lawyer={s.lawyer} onOpen={onOpen} /> : none('lawyer') },
   ];
-  return <div className="crew-tabs"><Tabs label="Your people" tabs={tabs} /></div>;
+  return <div className="crew-tabs"><Tabs label="Your people" tabs={tabs} open={tab} onChange={onTab} /></div>;
 }

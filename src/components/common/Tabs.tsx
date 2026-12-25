@@ -12,14 +12,19 @@ interface Props {
   tabs: readonly Tab[];
   /** The tab that opens first. */
   start?: number;
+  /** Set both to keep track of the open tab outside. */
+  open?: number;
+  onChange?: (index: number) => void;
 }
 
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
 /** One panel at a time. The arrow keys move between tabs. */
-export function Tabs({ label, tabs, start = 0 }: Props) {
+export function Tabs({ label, tabs, start = 0, open: shown, onChange }: Props) {
   const id = useId();
-  const [open, setOpen] = useState(start);
+  const [own, setOwn] = useState(start);
+  const open = shown ?? own;
+  const setOpen = (i: number) => (onChange ? onChange(i) : setOwn(i));
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   const move = (e: KeyboardEvent) => {
