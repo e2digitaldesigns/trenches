@@ -17,7 +17,8 @@ export function DriverRow({ driver, onOpen }: Props) {
   const n = stops(driver);
   return (
     <button className="runner-row" onClick={() => onOpen({ type: 'driver', id: driver.id })}>
-      <span><b>{driver.name}</b><small>Driver, {n} stop{n > 1 && 's'} a day{guards.length > 0 && `, with ${listNames(guards)}`}</small></span>
+      <b>{driver.name}</b>
+      <small>{n} stop{n > 1 && 's'} a day{guards.length > 0 && `, with ${listNames(guards)}`}</small>
     </button>
   );
 }

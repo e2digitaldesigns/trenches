@@ -20,8 +20,8 @@ export const TURF = {
 
   /** A crew that works for you buys this much a day per point of strength, compared with an average corner. */
   buysPer: 0.03,
-  /** Arrests: chance a day, plus this much per star. They talk depending on how loyal they are. */
-  arrest: 0.012, arrestPerStar: 0.004, talkStars: 2, jailDays: 10,
+  /** Arrests: chance a day, plus this much per star. Snitching isn't done on the street, so even a boss who hates you talks no more than this often. */
+  arrest: 0.012, arrestPerStar: 0.004, mostTalk: 0.3, talkStars: 2, jailDays: 10,
   /** Loyalty of a crew you bring in, lower if you went to war with them. */
   loyalty: { start: 65, afterWar: 40, talked: -20 },
 } as const;

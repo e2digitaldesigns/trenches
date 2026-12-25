@@ -15,7 +15,8 @@ export function GuardRow({ guard, onOpen }: Props) {
   const who = guards === 'you' ? 'you' : guards === null ? '' : crewName(s, guards);
   return (
     <button className="runner-row" onClick={() => onOpen({ type: 'guard', id: guard.id })}>
-      <span><b>{guard.name}</b><small className={who ? undefined : 'idle'}>{who ? `Muscle, guarding ${who}` : 'Muscle, needs someone to guard'}</small></span>
+      <b>{guard.name}</b>
+      <small className={who ? undefined : 'idle'}>{who ? `Guarding ${who}, strength ${guard.strength}` : 'Needs someone to guard'}</small>
     </button>
   );
 }

@@ -68,11 +68,14 @@ function joinedDay(s: GameState, place: PlaceId, turf: Turf) {
   say(s, `${rival.boss} bought ${n} ${supplierOf(good).unit} from your stash for ${money(made)}.`, 'good');
 }
 
+/** Chance a boss who gets picked up gives you up. */
+export const talkChance = (turf: Turf) => TURF.mostTalk * (1 - turf.loyalty / 100);
+
 /** They don't owe you anything, so they might trade you for a lighter sentence. */
 function arrested(s: GameState, place: PlaceId, turf: Turf) {
   const rival = rivalAt(place)!;
   turf.jailedUntil = s.day + TURF.jailDays;
-  const talks = chance(s, 1 - turf.loyalty / 100);
+  const talks = chance(s, talkChance(turf));
   if (talks) {
     s.stars = Math.min(RULES.maxStars, s.stars + TURF.talkStars);
     turf.loyalty = Math.max(0, turf.loyalty + TURF.loyalty.talked);

@@ -6,6 +6,7 @@ import { newGame } from '../src/game/newGame';
 import { restoreRun } from '../src/game/restoreRun';
 import { startRun } from '../src/game/run';
 import { hitOdds, might } from '../src/game/turf/turf';
+import { talkChance } from '../src/game/turf/turfDay';
 import type { GameState, Guard, Runner, Turf } from '../src/game/types';
 
 const runner = (id: number, place: 'harlem' | 'bronx' = 'harlem'): Runner => ({
@@ -114,11 +115,14 @@ describe('bringing a crew in', () => {
     expect(after('high')).toBeLessThan(50);
   });
 
-  test('when one gets arrested, a disloyal boss gives you up', () => {
+  test('when one gets arrested, even a disloyal boss rarely gives you up', () => {
     const joined = withTurf(game({ crew: [], stars: 0 }), { status: 'joined', loyalty: 0 });
-    const days = Array.from({ length: 400 }, (_, i) => play({ ...joined, rng: i * 7919 + 11 }, { type: 'travel', to: 'park' })).filter(a => a.notices.some(n => n.type === 'crewArrest'));
+    const days = Array.from({ length: 1500 }, (_, i) => play({ ...joined, rng: i * 7919 + 11 }, { type: 'travel', to: 'park' })).filter(a => a.notices.some(n => n.type === 'crewArrest'));
     expect(days.length).toBeGreaterThan(0);
-    for (const day of days) expect(day.stars).toBeGreaterThanOrEqual(TURF.talkStars);
+    const talked = days.filter(day => day.stars >= TURF.talkStars).length;
+    expect(talked).toBeGreaterThan(0);
+    expect(talked / days.length).toBeLessThan(0.45);
+    expect(talkChance({ ...joined.turf.harlem!, loyalty: 0 })).toBe(TURF.mostTalk);
   });
 });
 

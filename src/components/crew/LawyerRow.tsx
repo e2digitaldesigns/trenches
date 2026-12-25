@@ -10,7 +10,8 @@ interface Props {
 export function LawyerRow({ lawyer, onOpen }: Props) {
   return (
     <button className="runner-row" onClick={() => onOpen({ type: 'lawyer' })}>
-      <span><b>{lawyer.name}</b><small>Lawyer</small></span>
+      <b>{lawyer.name}</b>
+      <small>Lawyer, skill {lawyer.skill}</small>
     </button>
   );
 }
