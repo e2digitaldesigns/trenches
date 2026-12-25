@@ -6,6 +6,8 @@ export const FUNDRAISERS = {
   chance: 0.15, gap: 4,
   /** Cheapest donation. Above that it's a share of your cash and bank. */
   min: 1000,
+  /** The share shrinks as you get richer, the same way star prices do, so asks never take a big bite out of a fortune. */
+  shrinkFrom: 100000, shrink: 0.375,
 
   /** What the perks do. */
   partyPrices: 1.1, crewBoost: 1.25,
@@ -21,6 +23,8 @@ export interface Fundraiser {
   ask: string;
   /** Share of your cash and bank they hope for. */
   share: number;
+  /** Nobody asks more than this for some things, however rich you are. */
+  most?: number;
   days: number;
   /** The perk, in a few words. */
   perk: string;
@@ -61,13 +65,13 @@ export const FUNDRAISER_LIST: readonly Fundraiser[] = [
     thanks: 'Kids are lined up for the new slide, and everybody knows who paid for it.', over: 'People have moved on from the playground.',
   },
   {
-    id: 'party', places: ['brooklyn', 'coney'], title: 'A block party', share: 0.03, days: 5,
+    id: 'party', places: ['brooklyn', 'coney'], title: 'A block party', share: 0.012, most: 8000, days: 5,
     ask: 'DJ Marlowe wants to close the street and bring in speakers, food and half the city. All he needs is somebody to pay for it.',
     perk: 'Sell for 10% more', promise: 'everybody is in a good mood, and you sell everything for 10% more',
     thanks: "The block party is on, and it isn't stopping.", over: 'The block party is finally over. Prices are back to normal.',
   },
   {
-    id: 'crewBoost', places: ['coney', 'midtown'], title: 'Fireworks on the boardwalk', share: 0.03, days: 7, needsCrew: true,
+    id: 'crewBoost', places: ['coney', 'midtown'], title: 'Fireworks on the boardwalk', share: 0.03, most: 25000, days: 7, needsCrew: true,
     ask: 'Rosa Fontaine sells tickets on the boardwalk, and the city cut her fireworks. A week of shows would pack the place.',
     perk: 'Runners earn 25% more', promise: 'crowds are out late, and your runners earn 25% more',
     thanks: 'The first fireworks went up tonight, and the corners are packed.', over: 'The fireworks are over, and so are the crowds.',

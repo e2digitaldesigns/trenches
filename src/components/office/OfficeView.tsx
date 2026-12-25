@@ -9,7 +9,6 @@ import { CityMap } from './CityMap';
 import { DayPanel } from './DayPanel';
 import { MarketNewsPanel } from './MarketNewsPanel';
 import { CleaningPanel } from './CleaningPanel';
-import { SuppliersPanel } from '../suppliers/SuppliersPanel';
 import './OfficeView.css';
 
 interface Props {
@@ -27,7 +26,6 @@ export function OfficeView({ onOpen, onGo }: Props) {
         <HomeBasePanel title="Bank and stash" onOpen={onOpen} />
         <MarketNewsPanel />
         <CleaningPanel />
-        <SuppliersPanel onOpen={onOpen} />
         <RuskPanel />
       </aside>
       <ConsiglierePanel onOpen={onOpen} />

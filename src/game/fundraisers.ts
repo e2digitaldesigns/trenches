@@ -10,8 +10,10 @@ import { isEndless } from './selectors';
 import type { FundraiserAsk, GameState } from './types';
 
 /** Rounded to two digits, because nobody asks for $18,437. */
-function askingPrice(s: GameState, { share }: Fundraiser): number {
-  const price = Math.max(FUNDRAISERS.min, (s.cash + s.bank) * share);
+function askingPrice(s: GameState, { share, most = Infinity }: Fundraiser): number {
+  const funds = s.cash + s.bank;
+  const scaled = share * Math.min(1, (funds / FUNDRAISERS.shrinkFrom) ** -FUNDRAISERS.shrink);
+  const price = Math.min(most, Math.max(FUNDRAISERS.min, funds * scaled));
   const step = 10 ** (Math.floor(Math.log10(price)) - 1);
   return Math.round(price / step) * step;
 }

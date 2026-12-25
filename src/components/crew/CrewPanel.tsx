@@ -23,7 +23,7 @@ export function CrewPanel({ onOpen }: Props) {
   return (
     <section aria-label="Your crew">
       <h2>Your crew</h2>
-      {(s.crew.length > 0 || s.drivers.length > 0 || s.muscle.length > 0 || s.lawyer) && <CrewTabs onOpen={onOpen} tab={tab} onTab={setTab} />}
+      <CrewTabs onOpen={onOpen} tab={tab} onTab={setTab} />
       <div className="crew-buttons">
         <button className={hasRoom(s) ? 'hot' : undefined} onClick={() => onOpen({ type: 'hire', tab })}>Hire</button>
         {price !== null && <button disabled={s.cash < price} onClick={() => play({ type: 'buyRoom' })}>Room for one more, {shortMoney(price)}</button>}

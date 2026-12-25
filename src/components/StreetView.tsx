@@ -11,7 +11,6 @@ import { SideTabs } from './panels/SideTabs';
 import { MarketPanel } from './panels/MarketPanel';
 import { PerksPanel } from './panels/PerksPanel';
 import { TravelPanel } from './panels/TravelPanel';
-import { SuppliersPanel } from './suppliers/SuppliersPanel';
 
 interface Props {
   onOpen: OpenDialog;
@@ -29,7 +28,6 @@ export function StreetView({ onOpen, onGo }: Props) {
         <TravelPanel onOpen={onOpen} />
         <TownPanel onOpen={onOpen} />
         <BasePanel onOpen={onOpen} />
-        <SuppliersPanel onOpen={onOpen} />
         <RuskPanel />
       </aside>
       <ConsiglierePanel onOpen={onOpen} />
