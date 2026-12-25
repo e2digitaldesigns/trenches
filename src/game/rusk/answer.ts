@@ -142,3 +142,21 @@ export function payRuskLate(s: GameState): boolean {
   say(s, `You paid Detective Rusk the ${money(owed)} you owed him. Late, but he took it.`);
   return true;
 }
+
+/** What it costs to smooth things over with an unhappy Rusk: a week's pay, or the least he'd take. */
+export const makeUpCost = (s: GameState) => Math.max(RUSK.payMin, s.rusk.pay || ruskPay(worth(s)));
+
+/** An envelope to get back on his good side. Only while he's unhappy with you. */
+export function makeUpWithRusk(s: GameState): boolean {
+  const { rusk } = s;
+  const cost = makeUpCost(s);
+  if (!rusk.met || rusk.owned || rusk.mood >= RUSK.starMood || s.cash + s.bank < cost) return false;
+  const fromCash = Math.min(s.cash, cost);
+  s.cash -= fromCash;
+  s.bank -= cost - fromCash;
+  book(s, 'law', -cost);
+  s.record.bribesPaid += cost;
+  moveRusk(s, { mood: 20, leverage: 2 });
+  say(s, `You slid Detective Rusk an envelope with ${money(cost)} in it. He's ${rusk.mood >= RUSK.angryAt ? 'calmer now' : 'still sore, but it helped'}.`);
+  return true;
+}
