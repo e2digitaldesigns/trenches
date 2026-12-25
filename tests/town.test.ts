@@ -8,6 +8,10 @@ import { giftScale } from '../src/game/gifts';
 import { localRespect } from '../src/game/respect';
 import { causeAsk, hasPull } from '../src/game/town/causes';
 import { copHeat } from '../src/game/town/town';
+import { ratDay } from '../src/game/town/rat';
+
+/** Lets a paid-for name reach you. */
+const hearBack = (s: GameState): GameState => { const c = structuredClone(s); c.day += 5; ratDay(c); return c; };
 import { hospitalQuote } from '../src/game/hospital';
 import { fightOdds } from '../src/game/payback';
 import type { GameState } from '../src/game/types';
@@ -163,7 +167,7 @@ const setUpGame = (culprit: 'rusk' | 'owner'): GameState => {
 test('asking around names a suspect, and breaking his arm gets some of it back', () => {
   let named: GameState | null = null;
   for (let i = 0; !named; i++) {
-    const s = applyMove({ ...setUpGame('owner'), rng: i * 7919 + 3 }, { type: 'rat', action: 'ask' })!;
+    const s = hearBack(applyMove({ ...setUpGame('owner'), rng: i * 7919 + 3 }, { type: 'rat', action: 'ask' })!);
     if (s.town.setUp?.suspect === 'owner') named = s;
   }
   const hit = applyMove(named, { type: 'rat', action: 'hurt', how: 'arm' })!;
@@ -184,15 +188,24 @@ test('killing the owner turns the neighborhood, and his family will sell you the
 });
 
 test('a hitter from out of town can take care of Rusk', () => {
-  const s0 = { ...setUpGame('rusk'), rusk: { ...newGame(0, 9).rusk, met: true, heard: true }, town: { ...setUpGame('rusk').town, setUp: { place: 'harlem' as const, day: 10, loss: 400000, culprit: 'rusk' as const, suspect: 'rusk' as const } } };
+  const s0 = { ...setUpGame('rusk'), rusk: { ...newGame(0, 9).rusk, met: true, heard: true }, town: { ...setUpGame('rusk').town, backed: { harlemCouncil: 20000 }, setUp: { place: 'harlem' as const, day: 10, loss: 400000, culprit: 'rusk' as const, suspect: 'rusk' as const } } };
   expect(applyMove(s0, { type: 'rat', action: 'hurt', how: 'arm' })).toBeNull();
-  const done = applyMove(s0, { type: 'rat', action: 'hitter' })!;
+  expect(applyMove({ ...s0, town: { ...s0.town, backed: {} } }, { type: 'rat', action: 'hitter', who: 'philly', how: 'robbery' })).toBeNull();
+  const done = applyMove(s0, { type: 'rat', action: 'hitter', who: 'philly', how: 'robbery' })!;
   expect(done.rusk.dead).toBe(true);
   expect(done.record.kills).toBe(1);
 });
 
 test('a bigger bounty brings back the right name more often', () => {
   const s = setUpGame('owner');
-  const names = (amount: number) => Array.from({ length: 200 }, (_, i) => applyMove({ ...s, rng: i * 7919 + 11 }, { type: 'rat', action: 'bounty', amount })!).filter(r => r.town.setUp?.suspect === 'owner').length;
+  const names = (amount: number) => Array.from({ length: 200 }, (_, i) => hearBack(applyMove({ ...s, rng: i * 7919 + 11 }, { type: 'rat', action: 'bounty', amount })!)).filter(r => r.town.setUp?.suspect === 'owner').length;
   expect(names(100000)).toBeGreaterThan(names(2000));
+});
+
+test('a name takes a few days to come back', () => {
+  const asked = applyMove(setUpGame('owner'), { type: 'rat', action: 'ask' })!;
+  expect(asked.town.setUp?.suspect).toBeUndefined();
+  expect(asked.town.setUp!.leadOn! - asked.day).toBeGreaterThanOrEqual(3);
+  expect(applyMove(asked, { type: 'rat', action: 'ask' })).toBeNull();
+  expect(hearBack(asked).town.setUp?.suspect).toBeDefined();
 });

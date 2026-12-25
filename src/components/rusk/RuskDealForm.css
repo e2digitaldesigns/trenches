@@ -1,7 +1,7 @@
 .rusk-deal{margin-top:14px;padding:12px 14px;border-radius:6px;background:var(--bg)}
-.rusk-deal .services{display:grid;gap:8px;margin-top:8px}
-.rusk-deal .services label{display:flex;gap:10px;align-items:flex-start}
-.rusk-deal .services input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--hot)}
+.rusk-deal .services{display:grid;gap:10px;margin-top:8px}
+.rusk-deal .services label{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start}
+.rusk-deal .services input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--hot)}
 .rusk-deal .services small{display:block;font-size:13px;color:var(--soft)}
 .rusk-deal .offer{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:10px}
 .rusk-deal .offer label{display:grid;gap:6px;font-size:14px;color:var(--soft)}

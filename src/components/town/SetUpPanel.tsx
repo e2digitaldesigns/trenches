@@ -3,14 +3,19 @@ import { HURTS, RAT, type Hurt } from '../../game/config/rat';
 import { placeById } from '../../game/config/places';
 import { strongest } from '../../game/crew/muscle';
 import { money } from '../../game/format';
-import { askCost, bountyAsk, bountyTruth, hitterCost, suspectName } from '../../game/town/rat';
+import { askCost, bountyAsk, bountyTruth, canReplaceRusk, hitterCost, suspectName } from '../../game/town/rat';
 import { useState } from 'react';
+import type { OpenDialog } from '../dialogs/dialogRequest';
 import { capAmount } from '../common/capAmount';
 import { useGame } from '../../state/useGame';
 import './SetUpPanel.css';
 
 /** Somebody tipped off narcotics. Find out who, and settle it. */
-export function SetUpPanel() {
+interface Props {
+  onOpen: OpenDialog;
+}
+
+export function SetUpPanel({ onOpen }: Props) {
   const { state: s, play } = useGame();
   const [bounty, setBounty] = useState('');
   const setUp = s.town.setUp;
@@ -20,12 +25,14 @@ export function SetUpPanel() {
   const funds = s.cash + s.bank;
   const suspect = suspectName(s);
   const muscle = strongest(s);
-  const hitter = hitterCost(s);
+  const hitter = hitterCost(s, 'kid', 'robbery');
   return (
     <section className="set-up" aria-label="Somebody set you up">
       <h2>Somebody set you up</h2>
       <p>On day {setUp.day}, narcotics was waiting at {spot.name} in {placeById(setUp.place).name}. You lost {money(setUp.loss)} worth of product, and the street saw it.</p>
-      {!suspect ? (
+      {setUp.lead ? (
+        <p><b>Word is out that you're looking.</b> A name should come back around day {setUp.leadOn}.</p>
+      ) : !suspect ? (
         <>
           <div className="bounty">
             <label>Put a bounty out for a name<input inputMode="numeric" autoComplete="off" value={bounty} placeholder={String(bountyAsk(s))} onChange={e => setBounty(capAmount(e.target.value, funds))} /></label>
@@ -47,13 +54,15 @@ export function SetUpPanel() {
             {setUp.suspect === 'rusk' && !s.rusk.dead && (
               <button disabled={s.rusk.leverage < RAT.tapeLeverage} title={s.rusk.leverage < RAT.tapeLeverage ? 'You need the upper hand on him' : undefined} onClick={() => play({ type: 'rat', action: 'tape' })}>Remind him about the tape</button>
             )}
-            <button disabled={funds < hitter} onClick={() => play({ type: 'rat', action: 'hitter' })}>Call in a hitter from out of town, {money(hitter)}</button>
+            <button disabled={funds < hitter || (setUp.suspect === 'rusk' && !canReplaceRusk(s))} onClick={() => onOpen({ type: 'hitter' })}>Call in a hitter from out of town, from {money(hitter)}</button>
             <button onClick={() => play({ type: 'rat', action: 'drop' })}>Let it go</button>
           </div>
           <p className="hint">
             {setUp.suspect === 'owner'
               ? `${muscle ? `${muscle.name} can handle ${spot.owner}.` : 'You need muscle to lean on him yourself.'} The harder you hit, the more he pays back and the more respect you win back, but the cops notice and the other bodega owners get nervous. Kill him and the neighborhood turns on you, and his family might sell you the store.`
-              : "You don't send your own muscle after a cop. A hitter from out of town is clean, unless it gets traced back to you. Then every cop in the city comes looking."}
+              : canReplaceRusk(s)
+                ? "You don't send your own muscle after a cop. A hitter from out of town is clean, unless it gets traced back to you. Then every cop in the city comes looking. The politician you backed can put a friendlier detective in his place."
+                : "You can't touch Rusk yet. Without him, nobody at the precinct looks out for you. Back a city council member or the mayor first, so somebody can put a friendly detective in his place."}
           </p>
         </>
       )}

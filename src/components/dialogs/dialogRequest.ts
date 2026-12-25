@@ -21,6 +21,7 @@ export type DialogRequest =
   /** From the page, closing goes back to the page; from Look around, back there. */
   | { type: 'bodega'; fromPage?: boolean }
   | { type: 'goodStats'; good: GoodId }
+  | { type: 'hitter' }
   /** Giving to a cause, or to a charity that takes stars off. */
   | { type: 'gift'; cause?: string; charity?: boolean }
   | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'lawyer' | 'alerts' | 'books' | 'story' };

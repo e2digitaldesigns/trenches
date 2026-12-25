@@ -4,7 +4,7 @@ import { RUSK } from '../config/rusk';
 import { strongest } from '../crew/muscle';
 import { money } from '../format';
 import { makeUpCost } from '../rusk/answer';
-import { askCost } from '../town/rat';
+import { askCost, canReplaceRusk } from '../town/rat';
 import { yourBodegas } from '../town/bodegas';
 import { causesIn } from '../config/causes';
 import { localRespect } from '../respect';
@@ -39,9 +39,14 @@ export function aboutSetUp(s: GameState): Answers | null {
     return { good: arm, bad: kill };
   }
   const tape: Tip = s.rusk.leverage >= RAT.tapeLeverage
-    ? { text: 'You have the tape on Rusk. Remind him, quietly, and some of it finds its way back out of the evidence room.', move: { type: 'rat', action: 'tape' } }
-    : drop;
-  return { good: tape, bad: { text: 'Bring in a hitter from out of town and be done with Rusk.', move: { type: 'rat', action: 'hitter' } } };
+    ? { text: 'It was Rusk. You have the tape on him: remind him, quietly, and he gives it all back. A cop who owes you is worth more than a dead one.', move: { type: 'rat', action: 'tape' } }
+    : canReplaceRusk(s)
+      ? { text: 'It was Rusk, and you don\'t have enough on him yet. Hold the bag next time he asks, or wear a wire. Get the upper hand, then make him pay it back.' }
+      : { text: 'It was Rusk. You can\'t kill him yet: without him nobody at the precinct looks out for you. Get a city council member or the mayor in your pocket first, so they can put a friendly detective in his place. Until then, get something on him.' };
+  const hit: Tip = canReplaceRusk(s)
+    ? { text: 'Bring in a hitter from out of town and be done with Rusk.', move: { type: 'rat', action: 'hitter', who: 'philly', how: 'robbery' } }
+    : { text: 'Let it go. Rusk is too useful to fight.', move: { type: 'rat', action: 'drop' } };
+  return { good: tape, bad: hit };
 }
 
 /** An angry Rusk sets you up. Smooth it over before he does it again. */

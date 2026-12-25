@@ -6,11 +6,16 @@ import { makeUpCost } from '../../game/rusk/answer';
 import { yourBodegas } from '../../game/town/bodegas';
 import { needsAction } from '../../game/needsAction';
 import { useGame } from '../../state/useGame';
+import type { OpenDialog } from '../dialogs/dialogRequest';
 import { SetUpPanel } from '../town/SetUpPanel';
 import './ActionPanel.css';
 
 /** Everything that needs a decision from you, in one place. */
-export function ActionPanel() {
+interface Props {
+  onOpen: OpenDialog;
+}
+
+export function ActionPanel({ onOpen }: Props) {
   const { state: s, play } = useGame();
   const funds = s.cash + s.bank;
   const angry = s.rusk.met && !s.rusk.owned && !s.rusk.dead && s.rusk.mood < RUSK.angryAt;
@@ -19,7 +24,7 @@ export function ActionPanel() {
     <section aria-label="Action" className="action-panel">
       <h2>Action</h2>
       {!needsAction(s) && <p className="hint">Nothing needs you right now.</p>}
-      <SetUpPanel />
+      <SetUpPanel onOpen={onOpen} />
       {!!s.rusk.owed && (
         <div className="action-item">
           <p><b>You owe Detective Rusk {money(s.rusk.owed)}.</b> A missed payment sours him.</p>

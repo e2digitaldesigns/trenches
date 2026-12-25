@@ -17,9 +17,9 @@ const play = (s: GameState, move: Move) => {
 };
 const think = (id: string, s: GameState) => TOPICS.find(t => t.id === id)!.think(s);
 
-test('better advisers take a bigger cut, up to 20%, and all are right about 85% of the time', () => {
+test('better advisers take a bigger cut, up to 20%, and are right more often', () => {
   expect([1, 5].map(skill => cutShare(adviser(skill)))).toEqual([0.04, 0.2]);
-  for (const skill of [1, 2, 3, 4, 5]) expect(Math.abs(rightOdds(adviser(skill)) - 0.85)).toBeLessThan(0.041);
+  expect([1, 3, 5].map(skill => Math.round(rightOdds(adviser(skill)) * 100))).toEqual([59, 77, 95]);
 });
 
 test('the cut is a share of earnings, not of everything that moves', () => {
@@ -35,13 +35,13 @@ test('hiring gets you advice right away, and as much as they have the skill for'
   expect(play(s, { type: 'fireConsigliere' }).tips).toEqual([]);
 });
 
-test('about 85% of the advice they give is good', () => {
+test('a middling adviser gives good advice about three times in four', () => {
   const s = game({ debt: 5000 });
   const good = think('debt', s)!.good.text;
   const hired = Array.from({ length: 1000 }, (_, i) => play({ ...s, rng: i * 7919, consigliereCandidate: adviser(3) }, { type: 'hireConsigliere' }));
   const right = hired.filter(h => h.tips[0].text === good).length / hired.length;
-  expect(right).toBeGreaterThan(0.81);
-  expect(right).toBeLessThan(0.89);
+  expect(right).toBeGreaterThan(0.73);
+  expect(right).toBeLessThan(0.81);
 });
 
 describe('what they think', () => {
@@ -87,4 +87,10 @@ test('the books add up', () => {
   const s = play(game({ drivers: [{ id: 3, name: 'Dash', skill: 1, wage: 3000 }], debt: 1000 }), { type: 'travel', to: 'harlem' });
   expect(s.books.days[0]).toMatchObject({ wages: -3000, interest: -100 });
   expect(net(addUp([{ sales: 5, wages: -2 }, { sales: 1 }]))).toBe(4);
+});
+
+test('an adviser gets better with time on the job', () => {
+  let s = play(game({ consigliereCandidate: adviser(2) }), { type: 'hireConsigliere' });
+  for (let i = 0; i < 31; i++) s = play({ ...s, pending: [] }, { type: 'travel', to: s.at === 'harlem' ? 'park' : 'harlem' });
+  expect(s.consigliere?.skill).toBe(3);
 });

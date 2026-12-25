@@ -1,0 +1,5 @@
+.hit-choices{display:grid;gap:8px;margin-top:8px}
+.hit-choices label{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start;padding:10px 12px;border:2px solid transparent;border-radius:6px;background:var(--bg);cursor:pointer}
+.hit-choices label.picked{border-color:var(--hot)}
+.hit-choices input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--hot)}
+.hit-choices small{display:block;font-size:14px;color:var(--soft)}

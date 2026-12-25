@@ -286,6 +286,9 @@ export interface SetUp {
   culprit: 'rusk' | 'owner';
   /** Who asking around pointed to. Not always right. */
   suspect?: 'rusk' | 'owner';
+  /** The name you paid for, and the day it reaches you. The street takes a few days to talk. */
+  lead?: 'rusk' | 'owner';
+  leadOn?: number;
 }
 
 export interface BodegaTalk {
@@ -533,6 +536,8 @@ export interface Consigliere {
   name: string;
   /** From 1 to 5. */
   skill: number;
+  /** The day they last got better, or started. */
+  since?: number;
 }
 
 /** A piece of advice, and the move that follows it if there is one. */

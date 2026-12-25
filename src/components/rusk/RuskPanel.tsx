@@ -36,8 +36,8 @@ export function RuskPanel() {
       )}
       {paying && !changing && !rusk.talk && (
         <ul className="rusk-services">
-          {RUSK_SERVICES.filter(x => covers(s, x.id)).map(x => <li key={x.id}><b>{x.label}.</b> {x.about}</li>)}
-          {!!rusk.freeWeeks && <li><b>Owed a favor.</b> He'll let {rusk.freeWeeks === 1 ? 'the next payday' : `${rusk.freeWeeks} paydays`} slide.</li>}
+          {RUSK_SERVICES.filter(x => covers(s, x.id)).map(x => <li key={x.id}><b>{x.label}</b><span>{x.about}</span></li>)}
+          {!!rusk.freeWeeks && <li><b>Owed a favor</b><span>He'll let {rusk.freeWeeks === 1 ? 'the next payday' : `${rusk.freeWeeks} paydays`} slide.</span></li>}
         </ul>
       )}
       {!rusk.owned && !rusk.dead && (!paying || changing || rusk.talk) && <RuskDealForm />}

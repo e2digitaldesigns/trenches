@@ -20,7 +20,7 @@ export function rollConsigliere(s: GameState) {
 export function hireConsigliere(s: GameState): boolean {
   const adviser = s.consigliereCandidate;
   if (!adviser) return false;
-  s.consigliere = adviser;
+  s.consigliere = { ...adviser, since: s.day };
   s.consigliereCandidate = null;
   say(s, `${adviser.name} is your consigliere now, for ${Math.round(cutShare(adviser) * 100)}% of what you bring in.`, 'good');
   advise(s);
@@ -35,9 +35,21 @@ export function fireConsigliere(s: GameState): boolean {
   return true;
 }
 
+/** Time on the job makes an adviser better at it. */
+function learn(s: GameState) {
+  const c = s.consigliere!;
+  const since = c.since ?? s.day;
+  if (c.since === undefined) c.since = s.day;
+  if (c.skill >= 5 || s.day - since < C.learnDays) return;
+  c.skill++;
+  c.since = s.day;
+  say(s, `${c.name} knows the city better now. Skill ${c.skill} of 5: more advice, more often right, and a ${Math.round(cutShare(c) * 100)}% cut.`, 'good');
+}
+
 /** Takes their share of what you brought in since the last time. Slow days cost nothing. */
 export function payConsigliere(s: GameState) {
   if (!s.consigliere) return;
+  learn(s);
   const cut = Math.min(s.cash + s.bank, Math.round(Math.max(0, earned(s.books.today)) * cutShare(s.consigliere)));
   if (!cut) return;
   const fromCash = Math.min(s.cash, cut);

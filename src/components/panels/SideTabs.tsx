@@ -20,7 +20,7 @@ export function SideTabs({ onOpen }: Props) {
   const { state: s } = useGame();
   if (s.stage === 'street') return <EventLog onOpen={onOpen} />;
   const tabs: Tab[] = [
-    { name: needsAction(s) ? 'Action •' : 'Action', content: <ActionPanel /> },
+    { name: needsAction(s) ? 'Action •' : 'Action', content: <ActionPanel onOpen={onOpen} /> },
     { name: 'Streets', content: <EventLog onOpen={onOpen} bare /> },
     { name: 'Crew', content: <CrewPanel onOpen={onOpen} /> },
     { name: 'Rivals', content: <TurfPanel /> },

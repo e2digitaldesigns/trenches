@@ -64,7 +64,7 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
     }
     case 'protected': return { title: 'Your muscle earned their pay', button: 'Nice', line: notice.line };
     case 'payback': return { title: notice.won ? 'The street got the message' : 'That went badly', button: 'Got it', line: notice.line };
-    case 'raid': return { title: 'Somebody talked', button: 'Got it', line: s.town.setUp ? `${notice.line} You can find out who under "Somebody set you up" on the street.` : notice.line };
+    case 'raid': return { title: 'Somebody talked', button: 'Got it', line: s.town.setUp && !s.town.setUp.suspect && !s.town.setUp.lead ? `${notice.line} You can find out who under "Somebody set you up" on the street.` : notice.line };
     case 'copStop': return { title: `${COP} stopped you`, button: 'Keep moving', line: `He went through your coat and found nothing, so he let you go. No star, no arrest. Carrying product is what gets you chased.` };
     case 'turfHit': return { title: 'Another crew hit your runner', button: 'Got it', line: notice.line };
     case 'crewArrest': return { title: 'One of your crews got picked up', button: 'Got it', line: notice.line };
