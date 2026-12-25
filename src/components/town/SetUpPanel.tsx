@@ -31,7 +31,7 @@ export function SetUpPanel() {
             <label>Put a bounty out for a name<input inputMode="numeric" autoComplete="off" value={bounty} placeholder={String(bountyAsk(s))} onChange={e => setBounty(capAmount(e.target.value, funds))} /></label>
             <button className="hot" disabled={!offer || funds < offer} onClick={() => play({ type: 'rat', action: 'bounty', amount: offer })}>Put up {offer ? money(offer) : 'the money'}</button>
           </div>
-          <p className="hint">{offer ? `About a ${Math.round(bountyTruth(s, offer) * 100)}% chance the name that comes back is the right one.` : `Around ${money(bountyAsk(s))} gets taken seriously. More money, better information.`}</p>
+          <p className="hint">{offer ? `About a ${Math.round(bountyTruth(s, offer) * 100)}% chance the name that comes back is the right one.` : `Around ${money(bountyAsk(s))} gets taken seriously, and the whole street hears you're coming. Put up less and people sell you whatever name gets them paid.`}</p>
           <div className="button-row">
             <button disabled={funds < askCost(s)} onClick={() => play({ type: 'rat', action: 'ask' })}>Just ask around, {money(askCost(s))}</button>
             <button onClick={() => play({ type: 'rat', action: 'drop' })}>Let it go</button>

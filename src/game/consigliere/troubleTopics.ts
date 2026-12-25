@@ -6,7 +6,14 @@ import { money } from '../format';
 import { makeUpCost } from '../rusk/answer';
 import { askCost } from '../town/rat';
 import { yourBodegas } from '../town/bodegas';
+import { causesIn } from '../config/causes';
+import { localRespect } from '../respect';
+import { isEndless } from '../selectors';
+import { causeAgain, causeAsk } from '../town/causes';
 import type { GameState, Tip } from '../types';
+
+/** She brings up respect when it's under this. */
+const RESPECT_ADVICE_BELOW = 5;
 import type { Answers } from './topics';
 
 /** Somebody set you up. Find out who before you do anything, then hit back hard enough to send a message. */
@@ -46,5 +53,20 @@ export function aboutRusk(s: GameState): Answers | null {
   return {
     good: { text: `Rusk is angry with you, and angry cops set people up.${bodegas} An envelope, ${money(cost)}, and he cools off.`, move: { type: 'ruskPay', paying: true, makeUp: true } },
     bad: { text: 'Rusk will cool off on his own. Don\'t pay him more than you have to.' },
+  };
+}
+
+/** Low respect here means more robberies. A gift to the right cause brings it back. */
+export function aboutRespect(s: GameState): Answers | null {
+  if (!isEndless(s)) return null;
+  const here = localRespect(s);
+  if (here >= RESPECT_ADVICE_BELOW) return null;
+  const cause = causesIn(s.at).find(c => c.gift === 'respect' && s.day >= causeAgain(s, c.key));
+  if (!cause) return null;
+  const ask = causeAsk(s, cause.key);
+  if (s.cash < ask) return null;
+  return {
+    good: { text: `Your respect here is ${here} of 10, and that's why you keep getting robbed. Give ${money(ask)} to ${cause.name}. People remember who helped.`, move: { type: 'give', cause: cause.key, amount: ask } },
+    bad: { text: 'Respect comes back on its own. Keep your money and let people forget.' },
   };
 }

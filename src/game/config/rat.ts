@@ -1,9 +1,11 @@
 /** Finding out who set you up at a bodega, and what you do about it. */
 export const RAT = {
   /** Asking around costs this share of what you lost, never less than the minimum. The answer is right this often. */
-  askShare: 0.02, askMin: 2000, truth: 0.75,
+  askShare: 0.02, askMin: 5000, truth: 0.6,
   /** A bounty: name your price. This share of what you lost is a serious offer, and the more you put up, the likelier the right name comes back. */
-  bountyShare: 0.05, bountyMin: 5000, bountyTruth: [0.5, 0.97],
+  bountyShare: 0.1, bountyMin: 25000, bountyTruth: [0.3, 0.97],
+  /** A bounty that big tells the street you don't take a loss lying down. */
+  bountyRespect: 1,
   /** An out-of-town hitter costs this share of what you're worth, never less than the minimum. Now and then it gets traced back to you. */
   hitterShare: 0.05, hitterMin: 100000, hitterTraced: 0.1,
   /** Killing a cop brings this many stars if it's traced back to you. */

@@ -31,16 +31,17 @@ export function restoreRun(saved: unknown): Run | null {
 
 /** A bodega setup from before they were tracked: find it in the log so you can still go after whoever did it. */
 function oldSetUp(town: GameState['town'], state: GameState): GameState['town'] {
-  if (town.setUp || !state.log) return town;
+  // An early guess at the loss came out far too low, so guess again.
+  if ((town.setUp && town.setUp.loss >= 10000) || !state.log) return town;
   for (const entry of state.log) {
     if (entry.day < state.day - 30) break;
     const m = /Narcotics hit (.+?) the minute you walked in, and took the (\d+) you brought/.exec(entry.text);
     if (!m) continue;
     const place = (Object.keys(BODEGAS) as PlaceId[]).find(p => BODEGAS[p]!.name === m[1]);
     if (!place) return town;
-    // The log doesn't say which drug, so guess from the priciest one you've been carrying.
-    const each = Math.max(...GOODS.map(g => Math.max(state.paid?.[g.id] ?? 0, state.stashPaid?.[g.id] ?? 0)), 1);
-    return { ...town, setUp: { place, day: entry.day, loss: Math.round(Number(m[2]) * each), culprit: 'rusk' } };
+    // The log doesn't say which drug, so guess the priciest one at its usual price. Only big dealers get set up.
+    const each = Math.max(...GOODS.map(g => Math.round((g.min + g.max) / 2)));
+    return { ...town, setUp: { ...town.setUp, place, day: entry.day, loss: Math.round(Number(m[2]) * each), culprit: 'rusk' } };
   }
   return town;
 }

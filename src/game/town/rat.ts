@@ -25,6 +25,7 @@ export const bountyAsk = (s: GameState) => Math.max(RAT.bountyMin, Math.round((s
 /** Odds the right name comes back for this bounty. */
 export const bountyTruth = (s: GameState, amount: number) => {
   const [low, high] = RAT.bountyTruth;
+  // Well under a serious offer, people sell you whatever name gets them paid.
   return Math.min(high, low + (high - low) * Math.min(1, giftScale(amount, bountyAsk(s)) / 1.5));
 };
 export const askCost = (s: GameState) => Math.max(RAT.askMin, Math.round((s.town.setUp?.loss ?? 0) * RAT.askShare / 100) * 100);
@@ -91,7 +92,11 @@ export function settleSetUp(s: GameState, move: RatMove): boolean {
     if (setUp.suspect || cost < 1 || !spend(s, cost)) return false;
     book(s, 'gear', -cost);
     const right = chance(s, move.action === 'ask' ? RAT.truth : bountyTruth(s, cost));
-    if (move.action === 'bounty') say(s, `You put ${money(cost)} on the street for a name.`);
+    if (move.action === 'bounty') {
+      const serious = cost >= bountyAsk(s);
+      if (serious) changeRespect(s, RAT.bountyRespect, setUp.place);
+      say(s, `You put ${money(cost)} on the street for a name.${serious ? ' Everybody heard about it. You don\'t take a loss lying down.' : ''}`);
+    }
     setUp.suspect = right ? setUp.culprit : setUp.culprit === 'rusk' ? 'owner' : 'rusk';
     say(s, setUp.suspect === 'rusk'
       ? 'Word is the tip came from a detective. Rusk knew when you would be there.'
