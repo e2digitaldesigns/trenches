@@ -156,7 +156,8 @@ export function makeUpWithRusk(s: GameState): boolean {
   s.bank -= cost - fromCash;
   book(s, 'law', -cost);
   s.record.bribesPaid += cost;
-  moveRusk(s, { mood: 20, leverage: 2 });
-  say(s, `You slid Detective Rusk an envelope with ${money(cost)} in it. He's ${rusk.mood >= RUSK.angryAt ? 'calmer now' : 'still sore, but it helped'}.`);
+  // One envelope settles it: he's back to neutral, and the button goes away.
+  moveRusk(s, { mood: RUSK.starMood - rusk.mood, leverage: 2 });
+  say(s, `You slid Detective Rusk an envelope with ${money(cost)} in it. You're square with him again.`);
   return true;
 }

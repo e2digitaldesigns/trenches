@@ -58,6 +58,7 @@ test('a missed payment can be made up later', () => {
 test('an envelope calms an angry Rusk', () => {
   const s: GameState = { ...game({ cash: 100000 }), rusk: { ...newGame(0, 4).rusk, heard: true, met: true, pay: 5000, mood: 10 } };
   const made = applyMove(s, { type: 'ruskPay', paying: true, makeUp: true })!;
-  expect([made.cash, made.rusk.mood]).toEqual([95000, 30]);
+  expect([made.cash, made.rusk.mood]).toEqual([95000, RUSK.starMood]);
+  expect(applyMove(made, { type: 'ruskPay', paying: true, makeUp: true })).toBeNull();
   expect(applyMove({ ...s, rusk: { ...s.rusk, mood: 80 } }, { type: 'ruskPay', paying: true, makeUp: true })).toBeNull();
 });
