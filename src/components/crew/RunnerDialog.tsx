@@ -30,7 +30,7 @@ export function RunnerDialog({ id, onOpen, onClose }: Props) {
   return (
     <Dialog onClose={onClose}>
       <h2>{r.name}{isBoss && ', your lieutenant'}</h2>
-      <div className="runner-facts"><Rating label="Skill" value={r.skill} /><Rating label="Heat" value={r.heat} /><Rating label="Reputation" value={r.rep} /></div>
+      <div className="runner-facts"><Rating label="Skill" value={r.skill} /><Rating label="Arrest risk" value={r.heat} /><Rating label="Reputation" value={r.rep} /></div>
       <p>{isBoss ? `Runs the street for ${percent(lieutenantShare(r))} of what the crew brings in.` : `Keeps ${percent(r.share)} of what they sell.`} {days ? `With you for ${days} day${days > 1 ? 's' : ''}.` : 'Started today.'}</p>
       {isBoss && r.reports.length > 0 && <p>Last time they took {money(r.reports[0])}.</p>}
       {post && (

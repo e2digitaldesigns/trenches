@@ -11,12 +11,12 @@ export function HireRunners() {
     <HireTab
       have={`You have ${runners(s).length} of ${s.crewRoom} runners.`}
       empty={!s.candidates.length}
-      hint="Runners sell your product and keep a percentage. Skill is how much they sell. Heat is how often they get arrested. Nobody will tell you who's honest."
+      hint="Runners sell your product and keep a percentage. Skill is how much they sell. Arrest risk is how often the cops pick them up. Nobody will tell you who's honest."
     >
       {s.candidates.map(c => (
         <CandidateCard key={c.id} name={c.name} wage={`${percent(c.share)} of what they sell`} full={!hasRoom(s)} onHire={() => play({ type: 'hire', id: c.id })}>
           <Rating label="Skill" value={c.skill} />
-          <Rating label="Heat" value={c.heat} />
+          <Rating label="Arrest risk" value={c.heat} />
         </CandidateCard>
       ))}
     </HireTab>
