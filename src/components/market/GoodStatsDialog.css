@@ -1,0 +1,9 @@
+.trend-line{margin-top:6px}
+.good-stats{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px}
+.good-stats th{text-align:left;font-weight:400;font-size:13px;color:var(--soft)}
+.good-stats th,.good-stats td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}
+.good-stats .cheapest td{color:var(--good)}
+.good-held{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.good-held div{padding:8px 10px;border-radius:6px;background:var(--bg)}
+.good-held dt{font-size:13px;color:var(--soft)}
+.good-held dd{margin:2px 0 0;font-size:18px}

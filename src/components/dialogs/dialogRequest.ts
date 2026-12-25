@@ -17,7 +17,10 @@ export type DialogRequest =
   | { type: 'lot'; id: string }
   | { type: 'supplier'; good: GoodId }
   | { type: 'hire'; tab?: number }
-  | { type: 'town' | 'bodega' }
+  | { type: 'town' }
+  /** From the page, closing goes back to the page; from Look around, back there. */
+  | { type: 'bodega'; fromPage?: boolean }
+  | { type: 'goodStats'; good: GoodId }
   /** Giving to a cause, or to a charity that takes stars off. */
   | { type: 'gift'; cause?: string; charity?: boolean }
   | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'lawyer' | 'alerts' | 'books' | 'story' };

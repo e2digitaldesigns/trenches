@@ -17,3 +17,5 @@
   .market-row .actions button{flex:1}
 }
 .market-row .owned{grid-column:1/-1}
+.market-row .good-name{padding:0;border:0;background:none;color:var(--ink);text-align:left;text-decoration:underline dotted var(--soft);text-underline-offset:4px;cursor:pointer}
+.market-row .good-name:hover{color:var(--hot)}

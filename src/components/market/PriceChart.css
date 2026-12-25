@@ -1,0 +1,6 @@
+.price-chart{margin:8px 0 0}
+.price-chart svg{display:block;width:100%;height:auto;border-radius:6px;background:var(--bg)}
+.price-chart .usual{fill:var(--line);opacity:.45}
+.price-chart polyline{fill:none;stroke:var(--hot);stroke-width:2}
+.price-chart circle{fill:var(--ink)}
+.price-chart figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:13px;color:var(--soft)}

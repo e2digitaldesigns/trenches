@@ -1,6 +1,6 @@
 import type { Good } from '../../game/config/goods';
 import { money } from '../../game/format';
-import { maxBuy, sellPrice } from '../../game/selectors';
+import { isEndless, maxBuy, sellPrice } from '../../game/selectors';
 import { whyPrice } from '../../game/supplyDemand';
 import { bodegaAt, hasBodega } from '../../game/town/bodegas';
 import { useGame } from '../../state/useGame';
@@ -25,7 +25,7 @@ export function GoodRow({ good, onOpen }: Props) {
 
   return (
     <div className={`market-row ${s.flags[good.id] ?? ''}`}>
-      <div><b>{good.name}</b></div>
+      <div>{isEndless(s) ? <button className="good-name" onClick={() => onOpen({ type: 'goodStats', good: good.id })} aria-label={`${good.name}: price trend and where yours is`}><b>{good.name}</b></button> : <b>{good.name}</b>}</div>
       <div>{price ? <PriceGauge good={good} price={price} /> : <span className="muted">Nobody has any today</span>}</div>
       <div className="actions">
         <button onClick={open('buy')} disabled={!maxBuy(s, good.id)} aria-label={`Buy ${good.name}`}>Buy</button>

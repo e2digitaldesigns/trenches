@@ -392,6 +392,13 @@ export interface DaySales {
 }
 
 /** Recent sales. Older saves only have them from the day they were updated. */
+/** A price you saw on the street. */
+export interface PriceSeen {
+  day: number;
+  at: PlaceId;
+  price: number;
+}
+
 export interface SalesLog {
   since: number;
   days: DaySales[];
@@ -551,6 +558,8 @@ export interface GameState {
   over: null | 'shot' | 'done';
   record: PlayerRecord;
   salesLog: SalesLog;
+  /** Prices you've seen, newest last, for following the trend. Endless games only. */
+  priceLog?: Partial<Record<GoodId, PriceSeen[]>>;
   crew: Runner[];
   candidates: Candidate[];
   muscle: Guard[];

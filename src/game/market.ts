@@ -13,6 +13,7 @@ export function rollPrices(s: GameState, withNews = true) {
   s.flags = {};
   if (isEndless(s)) {
     rollStreet(s, withNews);
+    notePrices(s);
     return;
   }
   for (const g of GOODS) if (chance(s, RULES.stockChance)) s.prices[g.id] = between(s, g.min, g.max);
@@ -35,6 +36,20 @@ function rollStreet(s: GameState, withNews: boolean) {
   // Shortages mean fewer people have any.
   for (const g of GOODS) if (chance(s, RULES.stockChance * Math.min(1, Math.sqrt(supplyOf(s, g.id))))) price(g);
   while (Object.keys(s.prices).length < RULES.minInStock) price(pick(s, GOODS));
+}
+
+/** How many prices to keep for each drug. */
+const KEEP = 90;
+
+/** Writes down what everything cost today, so you can follow the trend. */
+function notePrices(s: GameState) {
+  const log = { ...s.priceLog };
+  for (const g of GOODS) {
+    const price = s.prices[g.id];
+    if (!price) continue;
+    log[g.id] = [...(log[g.id] ?? []).filter(p => p.day !== s.day), { day: s.day, at: s.at, price }].slice(-KEEP);
+  }
+  s.priceLog = log;
 }
 
 function rollNews(s: GameState) {

@@ -29,7 +29,7 @@ export function BodegasPanel({ onOpen }: Props) {
                 <small>{held(b)} of {roomOf(b)} used{b.rent ? `, ${money(b.rent)} a week` : ''}. {trustWord(b)}.{b.owed ? ` You owe ${money(b.owed)}.` : ''}</small>
               </span>
               {!!b.owed && <button className="hot" disabled={s.cash + s.bank < b.owed} onClick={() => play({ type: 'bodegaDeal', action: 'payOwed', place })}>Pay {money(b.owed)}</button>}
-              {place === s.at && <button onClick={() => onOpen({ type: 'bodega' })}>Open</button>}
+              {place === s.at && <button onClick={() => onOpen({ type: 'bodega', fromPage: true })}>Open</button>}
             </div>
           );
         })}
