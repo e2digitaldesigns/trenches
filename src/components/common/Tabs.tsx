@@ -10,14 +10,16 @@ interface Props {
   /** What the group is for, for screen readers. */
   label: string;
   tabs: readonly Tab[];
+  /** The tab that opens first. */
+  start?: number;
 }
 
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
 /** One panel at a time. The arrow keys move between tabs. */
-export function Tabs({ label, tabs }: Props) {
+export function Tabs({ label, tabs, start = 0 }: Props) {
   const id = useId();
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(start);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   const move = (e: KeyboardEvent) => {

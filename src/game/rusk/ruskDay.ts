@@ -71,6 +71,14 @@ function revenge(s: GameState) {
 
 const activeRivals = (s: GameState) => RIVALS.filter(r => !['gone', 'joined'].includes(s.turf[r.place]?.status ?? 'gone'));
 
+/** Ask Rusk for a meeting at the diner. */
+export function meetRusk(s: GameState): boolean {
+  const { rusk } = s;
+  if (!rusk.met || rusk.owned || s.pending.some(p => p.type === 'rusk')) return false;
+  meet(s);
+  return s.pending.some(p => p.type === 'rusk');
+}
+
 /** Picks what he wants this time, from where things stand. */
 function meet(s: GameState) {
   const { rusk } = s;

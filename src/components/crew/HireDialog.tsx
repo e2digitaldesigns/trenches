@@ -17,15 +17,17 @@ const TABS: readonly Tab[] = [
 ];
 
 interface Props {
+  /** The tab to open on, if you came from somewhere that hires one kind of person. */
+  tab?: number;
   onClose: () => void;
 }
 
-export function HireDialog({ onClose }: Props) {
+export function HireDialog({ tab, onClose }: Props) {
   return (
     <Dialog onClose={onClose}>
       <h2>Looking for work</h2>
       <p>New faces come by every {CREW.newFacesEvery} days.</p>
-      <div className="hire"><Tabs label="Who to hire" tabs={TABS} /></div>
+      <div className="hire"><Tabs label="Who to hire" tabs={TABS} start={tab} /></div>
       <div className="dialog-buttons"><button onClick={onClose}>Done</button></div>
     </Dialog>
   );

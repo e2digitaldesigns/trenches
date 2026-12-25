@@ -24,6 +24,7 @@ import { answerCaught, answerMugging, answerRobbery, type CaughtChoice, type Mug
 import { bribeCops, callLawyer, runFromCops, shootCops, surrender } from './police';
 import { answerRusk, setRuskPay } from './rusk/answer';
 import { checkStage } from './stages';
+import { visit } from './town/town';
 import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
@@ -34,6 +35,7 @@ import { buyPaper, printCorrection, printTip, runStory } from './wall/paper';
 import { answerSec, type SecChoice } from './wall/sec';
 import { onWall } from './wall/stocks';
 import { buyStock, sellStock } from './wall/trading';
+import type { SpotId } from './config/town';
 import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push, Rent, StockId, StoryKind } from './types';
 
 export type FreeMove =
@@ -42,7 +44,8 @@ export type FreeMove =
   | { type: 'money'; kind: MoneyMove; amount: number }
   | { type: 'stash'; good: GoodId; dir: 'in' | 'out'; qty: number }
   | { type: 'tossGun' | 'buyStashSpace' | 'heal' | 'donate' | 'finish' }
-  | { type: 'ruskPay'; paying: boolean };
+  | { type: 'ruskPay'; paying: boolean }
+  | { type: 'visit'; spot: SpotId; action: string };
 
 export type CrewMove =
   | { type: 'hire' | 'fire' | 'raise' | 'recall' | 'checkBooks' | 'promote'; id: number }
@@ -206,6 +209,7 @@ function act(s: GameState, move: Move): boolean {
     case 'donate': return donate(s);
     case 'finish': return finish(s);
     case 'ruskPay': return setRuskPay(s, move.paying);
+    case 'visit': return visit(s, move.spot, move.action);
     case 'signDeal': return signDeal(s, move.good, move.size);
     case 'order': return order(s, move.good, move.qty);
     case 'toggleDealers': return toggleDealers(s, move.good);

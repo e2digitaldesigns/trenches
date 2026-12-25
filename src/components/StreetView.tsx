@@ -4,6 +4,7 @@ import { PlaceButtons } from './common/PlaceButtons';
 import { useGame } from '../state/useGame';
 import { ConsiglierePanel } from './consigliere/ConsiglierePanel';
 import { CrewPanel } from './crew/CrewPanel';
+import { TownPanel } from './town/TownPanel';
 import { TurfPanel } from './turf/TurfPanel';
 import { RuskPanel } from './rusk/RuskPanel';
 import type { OpenDialog } from './dialogs/dialogRequest';
@@ -28,6 +29,7 @@ export function StreetView({ onOpen, onGo }: Props) {
         {isBoss(state) && <PlaceButtons here="street" onGo={onGo} />}
         <PerksPanel />
         <TravelPanel onOpen={onOpen} />
+        <TownPanel onOpen={onOpen} />
         <BasePanel onOpen={onOpen} />
         <SuppliersPanel onOpen={onOpen} />
         <CrewPanel onOpen={onOpen} />

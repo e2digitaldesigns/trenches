@@ -15,6 +15,8 @@ export type DialogRequest =
   | { type: 'runner' | 'guard' | 'driver'; id: number }
   | { type: 'lot'; id: string }
   | { type: 'supplier'; good: GoodId }
-  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'hire' | 'lawyer' | 'alerts' | 'books' | 'story' };
+  | { type: 'hire'; tab?: number }
+  | { type: 'town' }
+  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'lawyer' | 'alerts' | 'books' | 'story' };
 
 export type OpenDialog = (request: DialogRequest) => void;

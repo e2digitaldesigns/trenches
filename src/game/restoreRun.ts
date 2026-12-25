@@ -24,7 +24,7 @@ export function restoreRun(saved: unknown): Run | null {
   const state = upgradeCrew({ ...old, crew: old.crew ?? [], candidates: old.candidates ?? [], nextRunnerId: old.nextRunnerId ?? 1, notices: [] });
   // Stash space used to be free, so an older save gets enough to hold what's already in there.
   const stashSpace = state.stashSpace ?? Math.ceil(stashed({ ...base, ...state }) / RULES.stashBonus) * RULES.stashBonus;
-  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, salesLog: state.salesLog ?? { since: state.day, days: [] }, turf: state.turf ?? base.turf, rusk: state.rusk ?? base.rusk, ...oldRespect(state), properties: (state.properties ?? []).map(fillProperty),  pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
+  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, salesLog: state.salesLog ?? { since: state.day, days: [] }, turf: state.turf ?? base.turf, rusk: state.rusk ?? base.rusk, town: state.town ?? base.town, ...oldRespect(state), properties: (state.properties ?? []).map(fillProperty),  pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
 }
 
 /** Saves from before every borough had its own respect counted it from 0 to 5. */

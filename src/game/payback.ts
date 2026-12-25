@@ -1,5 +1,6 @@
 import { MUSCLE } from './config/muscle';
 import { RESPECT } from './config/respect';
+import { TOWN } from './config/town';
 import { RULES } from './config/rules';
 import { supplierOf } from './config/suppliers';
 import { findDriver } from './crew/drivers';
@@ -45,7 +46,7 @@ export const selfOdds = (s: GameState) => RESPECT.selfBase + s.guns * RESPECT.se
 
 /** Odds of beating a mugger on the spot. */
 export const fightOdds = (s: GameState) =>
-  Math.min(RESPECT.topOdds, RESPECT.fightBase + s.guns * RESPECT.fightPerGun + guardsOf(s, 'you').reduce((sum, g) => sum + g.strength, 0) * RESPECT.fightPerStrength);
+  Math.min(RESPECT.topOdds, RESPECT.fightBase + s.town.toughness * TOWN.fightPerTough + s.guns * RESPECT.fightPerGun + guardsOf(s, 'you').reduce((sum, g) => sum + g.strength, 0) * RESPECT.fightPerStrength);
 
 function drawAttention(s: GameState, odds: number): string {
   if (s.stars >= RULES.maxStars || !chance(s, odds)) return '';

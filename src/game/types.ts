@@ -554,6 +554,8 @@ export interface GameState {
   /** Suppliers who have called you. */
   supplies: Partial<Record<GoodId, Supply>>;
   rusk: RuskState;
+  /** How tough you are from the gym, where Brannigan is working, and when the church takes another gift. */
+  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number };
   /** The crews that run every neighborhood but yours. */
   turf: Partial<Record<PlaceId, Turf>>;
   /** Random number generator state. Same seed and same moves always give the same run. */
