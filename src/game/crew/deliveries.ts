@@ -51,7 +51,7 @@ function load(s: GameState, r: Posted) {
 function drop(s: GameState, driver: Driver, r: Posted): boolean {
   const { good } = r.post;
   const units = amountFor(s, r);
-  if (chance(s, DRIVERS.robbed * (1 - (driver.skill - 1) * DRIVERS.saferPerSkill) * robberyRate(s) * calmer(s, r.post.place, 'robberies'))) {
+  if (chance(s, DRIVERS.robbed * (1 - (driver.skill - 1) * DRIVERS.saferPerSkill) * robberyRate(s, r.post.place) * calmer(s, r.post.place, 'robberies'))) {
     const cost = s.stashPaid[good];
     s.stash[good] -= units;
     if (stolenFrom(s, { type: 'robbery', victim: driver.id, to: r.id, lost: Math.round(units * marketPrice(s, good)), good, units, cost }, `Somebody robbed ${driver.name}'s car and took ${units} ${supplierOf(good).unit}.`)) return false;

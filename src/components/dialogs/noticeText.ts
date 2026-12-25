@@ -1,3 +1,4 @@
+import { COP } from '../../game/config/people';
 import { companyById } from '../../game/config/wall';
 import { RIVAL } from '../../game/config/trouble';
 import { ESTATE, lotById } from '../../game/config/estate';
@@ -63,6 +64,7 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
     }
     case 'protected': return { title: 'Your muscle earned their pay', button: 'Nice', line: notice.line };
     case 'payback': return { title: notice.won ? 'The street got the message' : 'That went badly', button: 'Got it', line: notice.line };
+    case 'copStop': return { title: `${COP} stopped you`, button: 'Keep moving', line: `He went through your coat and found nothing, so he let you go. No star, no arrest. Carrying product is what gets you chased.` };
     case 'turfHit': return { title: 'Another crew hit your runner', button: 'Got it', line: notice.line };
     case 'crewArrest': return { title: 'One of your crews got picked up', button: 'Got it', line: notice.line };
     case 'freed': return { title: "They're out", button: 'Good', line: notice.line };

@@ -75,7 +75,7 @@ export function leanOnRival(s: GameState, id: string): boolean {
   const cops = noticed ? ' The cops noticed.' : '';
   if (won) {
     s.rival.lots = s.rival.lots.filter(other => other !== id);
-    changeRespect(s, 1);
+    changeRespect(s, 1, lot.place);
     say(s, `${muscle.name} had a talk with ${RIVAL.short}, and ${lot.name} is back on the market.${cops}`, 'good');
     return true;
   }

@@ -1,3 +1,4 @@
+import { newStanding } from '../src/game/respect';
 import { describe, expect, test } from 'vitest';
 import { CREW } from '../src/game/config/crew';
 import { fixPrice } from '../src/game/crew/arrests';
@@ -114,7 +115,7 @@ describe('deliveries', () => {
   });
 
   test('cars get robbed, and guards stop most of it', () => {
-    const robbed = (muscle: Guard[]) => Array.from({ length: 600 }, (_, i) => stocked({ crew: [waiting('harlem')], drivers: [driver], muscle, respect: 0 }, i * 7919))
+    const robbed = (muscle: Guard[]) => Array.from({ length: 600 }, (_, i) => stocked({ crew: [waiting('harlem')], drivers: [driver], muscle, respect: 0, standing: newStanding(0) }, i * 7919))
       .filter(s => s.pending.some(p => p.type === 'robbery' && p.victim === driver.id && p.to === 1)).length;
     const alone = robbed([]);
     expect(alone).toBeGreaterThan(30);

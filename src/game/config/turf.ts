@@ -10,7 +10,7 @@ export const TURF = {
   ownSales: 1.15,
 
   /** How strong you are: muscle, respect, a lieutenant and guns. Compared with a crew's strength. */
-  might: { perStrength: 8, perRespect: 5, lieutenant: 10, perGun: 3 },
+  might: { perStrength: 8, perRespect: 3, lieutenant: 10, perGun: 3 },
   /** Hitting a crew. Every hit brings the cops. */
   hitStars: 1, hitDamage: [20, 40], lostGuard: 0.4, bestOdds: 0.9,
   /** Days before you can hit the same crew again. */

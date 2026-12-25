@@ -1,3 +1,4 @@
+import { newStanding } from '../src/game/respect';
 import { describe, expect, test } from 'vitest';
 import { FUNDRAISER_LIST } from '../src/game/config/fundraisers';
 import { arrestChance } from '../src/game/crew/arrests';
@@ -65,13 +66,15 @@ describe('perks', () => {
   });
 
   test('the school keeps robbers away', () => {
-    expect(rides(donate('noRobberies', { respect: 0, crew: [posted] })).some(r => r.pending.some(p => p.type === 'mugging' || p.type === 'robbery'))).toBe(false);
+    expect(rides(donate('noRobberies', { respect: 0, standing: newStanding(0), crew: [posted] })).some(r => r.pending.some(p => p.type === 'mugging' || p.type === 'robbery'))).toBe(false);
   });
 
   test('the playground raises your respect and keeps it there', () => {
-    const s = donate('respect', { respect: 4, respectSince: 1 });
-    expect(s.respect).toBe(5);
-    expect(rides({ ...s, respectSince: -100 }, 20).every(r => r.respect === 5)).toBe(true);
+    const s = donate('respect', { respect: 6, standing: newStanding(6) });
+    expect(s.respect).toBe(7);
+    const old = newStanding(7);
+    for (const local of Object.values(old)) local.since = -100;
+    expect(rides({ ...s, standing: old }, 20).every(r => r.respect === 7)).toBe(true);
   });
 
   test('the block party raises what you sell for, not what you pay', () => {

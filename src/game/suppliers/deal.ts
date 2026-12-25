@@ -42,7 +42,7 @@ export function signDeal(s: GameState, good: GoodId, size: number): boolean {
 }
 
 function shame(s: GameState) {
-  changeRespect(s, -1);
+  changeRespect(s, -1, 'all');
   for (const r of s.crew) changeLoyalty(r, -SUPPLY.shameLoyalty);
   say(s, `Word got out about who you're buying from. The street is disgusted${s.crew.length ? ', and so is your crew' : ''}.`, 'bad');
 }

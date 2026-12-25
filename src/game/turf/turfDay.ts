@@ -8,6 +8,7 @@ import { guardsStop } from '../crew/muscle';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
+import { changeRespect } from '../respect';
 import { chance, spread } from '../rng';
 import { isEndless } from '../selectors';
 import { countSales } from '../suppliers/sales';
@@ -39,6 +40,7 @@ function warHit(s: GameState, place: PlaceId, r: Runner) {
   post.stock -= units;
   book(s, 'stolen', -Math.round(units * post.paid));
   changeLoyalty(r, TURF.hitLoyalty);
+  changeRespect(s, -1, place);
   if (chance(s, TURF.hitStar)) s.stars = Math.min(RULES.maxStars, s.stars + 1);
   const line = `${rival.crew} jumped ${r.name} in ${placeById(place).name.replace('The ', 'the ')} and took ${units} ${supplierOf(post.good).unit}.`;
   say(s, line, 'bad');

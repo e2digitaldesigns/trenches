@@ -14,7 +14,7 @@ export const SUPPLY = {
   cooldown: 30,
 
   // Dealers want size / month x (base + perRespect x respect) a day, at a share of the usual street price.
-  dealerBase: 0.6, dealerPerRespect: 0.1, dealerSpread: [0.6, 1.4], dealerPay: [0.65, 0.8],
+  dealerBase: 0.6, dealerPerRespect: 0.05, dealerSpread: [0.6, 1.4], dealerPay: [0.65, 0.8],
 
   // Once you're at war.
   hitChance: 0.15, hurt: [20, 45], stashTaken: [0.4, 0.8],

@@ -1,3 +1,4 @@
+import { newStanding } from '../src/game/respect';
 import { describe, expect, test } from 'vitest';
 import { SUPPLIERS, supplierOf, termsOf } from '../src/game/config/suppliers';
 import { applyMove, type Move } from '../src/game/moves';
@@ -110,8 +111,8 @@ describe('coming up short', () => {
 });
 
 test('the crew and the street hate the militia', () => {
-  const s = play(game({ ...known('acid'), crew: [runner(1)], respect: 3 }), { type: 'signDeal', good: 'acid', size: 0 });
-  expect([s.respect, s.crew[0].loyalty]).toEqual([2, 65]);
+  const s = play(game({ ...known('acid'), crew: [runner(1)], standing: newStanding(5) }), { type: 'signDeal', good: 'acid', size: 0 });
+  expect([s.respect, s.crew[0].loyalty]).toEqual([4, 65]);
   expect(supplierOf('acid').shameful).toBe(true);
 });
 

@@ -312,7 +312,8 @@ export type Notice =
   | { type: 'newCrewRules' }
   | { type: 'rivalBought'; lot: string }
   | { type: 'stockTip'; stock: StockId }
-  | { type: 'turfHit' | 'crewArrest'; line: string };
+  | { type: 'turfHit' | 'crewArrest'; line: string }
+  | { type: 'copStop' };
 
 /** What sold of one drug in one day, by you, the crew and the dealers who buy from you. */
 export interface DaySales {
@@ -350,6 +351,8 @@ export interface PlayerRecord {
   audits: number;
   /** Times you sent muscle after a rival crew, and crews you finished. */
   crewHits: number;
+  /** Times the regular cops stopped you. That's how the dirty one hears your name. */
+  copStops: number;
   crewsTaken: number;
   /** Everything you and the crew have sold, by drug. */
   sold: Bag;
@@ -452,6 +455,8 @@ export interface GameState {
   respect: number;
   /** Day the respect last changed. */
   respectSince: number;
+  /** How each borough sees you, from 0 to 10, and when that last changed. Respect is their average. */
+  standing: Record<PlaceId, { level: number; since: number }>;
   /** How angry the shark is. Raised by shooting his goons, cleared by paying him off. */
   grudge: number;
   /** Goons stay away through this day. */

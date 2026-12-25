@@ -51,7 +51,7 @@ export function answerTheft(s: GameState, { runner, amount }: Theft, choice: The
   const rough = choice === 'roughUp';
   const days = rough ? CREW.roughUp.scaredDays : RESPECT.scaredDays;
   scareThieves(s, days);
-  changeRespect(s, 1);
+  changeRespect(s, 1, 'all');
   s.record.examples++;
   s.stars = Math.min(RULES.maxStars, s.stars + (rough ? CREW.roughUp.stars : 1));
   for (const other of s.crew) changeLoyalty(other, CREW.loyalty.example);

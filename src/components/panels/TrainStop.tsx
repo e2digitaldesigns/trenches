@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Place } from '../../game/config/places';
-import { isLastDay } from '../../game/selectors';
+import { localRespect } from '../../game/respect';
+import { isEndless, isLastDay } from '../../game/selectors';
 import { useGame } from '../../state/useGame';
 
 interface Props {
@@ -17,7 +18,7 @@ export function TrainStop({ place }: Props) {
       disabled={here || isLastDay(s)}
       onClick={() => play({ type: 'travel', to: place.id })}
     >
-      <em>{place.line}</em>{place.name}
+      <em>{place.line}</em>{place.name}{isEndless(s) && <small className="stop-respect" title="Your respect here, out of 10">{localRespect(s, place.id)}</small>}
     </button>
   );
 }

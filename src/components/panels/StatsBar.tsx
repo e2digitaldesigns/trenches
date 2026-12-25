@@ -1,4 +1,6 @@
+import { placeById } from '../../game/config/places';
 import { RULES } from '../../game/config/rules';
+import { localRespect } from '../../game/respect';
 import { irsMood } from '../../game/estate/irs';
 import { isBoss } from '../../game/estate/properties';
 import { money, shortMoney } from '../../game/format';
@@ -7,7 +9,6 @@ import { secMood } from '../../game/wall/sec';
 import { onWall, stocksValue } from '../../game/wall/stocks';
 import { useGame } from '../../state/useGame';
 import type { View } from '../../state/view';
-import { Rating } from '../common/Rating';
 import { WantedStars } from '../common/WantedStars';
 import { debtNote } from './debtNote';
 import { Stat } from './Stat';
@@ -35,7 +36,7 @@ export function StatsBar({ place }: Props) {
       {!trading && <Stat label="Health" value={s.health} bar={s.health} />}
       {boss && <Stat label="IRS" value={irsMood(s.irs.heat)} bar={s.irs.heat} title={`${Math.round(s.irs.heat)} of 100`} />}
       {trading && <Stat label="SEC" value={secMood(s.wall.sec.heat)} bar={s.wall.sec.heat} title={`${Math.round(s.wall.sec.heat)} of 100`} />}
-      {isEndless(s) && <div className="respect"><span>Respect</span><Rating value={s.respect} /></div>}
+      {isEndless(s) && <Stat label="Respect" value={`${s.respect} of 10`} bar={s.respect * 10} note={`${placeById(s.at).name}: ${localRespect(s)}`} title="The average of every borough" />}
       <div className="wanted"><span>Wanted</span><WantedStars count={s.stars} /></div>
     </section>
   );

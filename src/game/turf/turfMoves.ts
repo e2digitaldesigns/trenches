@@ -58,13 +58,15 @@ export function hitCrew(s: GameState, place: PlaceId): boolean {
   s.stars = Math.min(RULES.maxStars, s.stars + TURF.hitStars);
   if (chance(s, hitOdds(s, turf))) {
     turf.strength = Math.max(0, turf.strength - between(s, TURF.hitDamage[0], TURF.hitDamage[1]));
+    changeRespect(s, 1, place);
     if (turf.strength > 0) say(s, `Your people hit ${rival.crew} hard. They're weaker now, and the cops heard every shot.`, 'good');
     else takeOver(s, place);
     return true;
   }
   const lost = s.muscle.length && chance(s, TURF.lostGuard) ? pick(s, s.muscle) : null;
   if (lost) s.muscle = s.muscle.filter(m => m !== lost);
-  say(s, `${rival.crew} saw you coming.${lost ? ` ${lost.name} didn't make it back.` : ' Your people got out, barely.'}`, 'bad');
+  changeRespect(s, -1, place);
+  say(s, `${rival.crew} saw you coming.${lost ? ` ${lost.name} didn't make it back.` : ' Your people got out, barely.'} ${placeById(place).name} thinks you're weak.`, 'bad');
   return true;
 }
 
@@ -72,7 +74,7 @@ function takeOver(s: GameState, place: PlaceId) {
   const rival = rivalAt(place)!;
   turfAt(s, place)!.status = 'gone';
   s.record.crewsTaken++;
-  changeRespect(s, 1);
+  changeRespect(s, 2, place);
   scareThieves(s);
   say(s, `${rival.crew} are finished, and ${rival.boss} left town. ${placeById(place).name} is yours.`, 'good');
 }

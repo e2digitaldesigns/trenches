@@ -35,7 +35,7 @@ export function answerFundraiser(s: GameState, { id, price }: FundraiserAsk, yes
   s.record.donated += price;
   s.perks[id] = s.day + days;
   if (id === 'noCops') s.stars = 0;
-  if (id === 'respect') changeRespect(s, 1);
+  if (id === 'respect') changeRespect(s, 1, 'all');
   say(s, `You donated ${money(price)}. ${thanks}`, 'good');
   return true;
 }

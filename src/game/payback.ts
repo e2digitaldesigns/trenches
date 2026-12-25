@@ -9,7 +9,7 @@ import { addStock, backToStash } from './crew/stock';
 import { listNames, money } from './format';
 import { book } from './ledger';
 import { say } from './log';
-import { changeRespect, scareThieves } from './respect';
+import { changeRespect, placeOf, scareThieves } from './respect';
 import { between, chance } from './rng';
 import type { Caught, GameState, Mugging, Robbery, Runner } from './types';
 
@@ -82,7 +82,7 @@ function lookWeak(s: GameState, { victim }: Robbery) {
   if (victim === null) return;
   const r = findRunner(s, victim);
   if (r) changeRep(r, -1);
-  changeRespect(s, -1);
+  changeRespect(s, -1, placeOf(s, victim));
 }
 
 const weakLine = (s: GameState, { victim }: Robbery) => {
@@ -188,7 +188,7 @@ export function answerCaught(s: GameState, caught: Caught, choice: CaughtChoice)
 function makeExample(s: GameState, { victim }: Caught) {
   const r = victim === null ? undefined : findRunner(s, victim);
   if (r) changeRep(r, 1);
-  changeRespect(s, 1);
+  changeRespect(s, 1, placeOf(s, victim));
   scareThieves(s);
   s.stars = Math.min(RULES.maxStars, s.stars + 1);
   s.record.examples++;

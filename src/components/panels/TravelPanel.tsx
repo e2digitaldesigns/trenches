@@ -20,7 +20,7 @@ export function TravelPanel({ onOpen }: Props) {
       <div className="stops">{PLACES.map(p => <TrainStop key={p.id} place={p} />)}</div>
       {last
         ? <button className="hot wide" onClick={() => play({ type: 'finish' })}>Finish the run</button>
-        : <p className="hint">Each ride takes a day.</p>}
+        : <p className="hint">Each ride takes a day.{isEndless(s) && ' The number on each stop is your respect there, out of 10. Muggers and robbers go by it.'}</p>}
       {s.stars > 0 && !place(s).charity && (
         <p className="hint">You're wanted, so cops are more likely to find you. Donate to a charity in {charityStops} to cool off.</p>
       )}

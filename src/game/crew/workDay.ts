@@ -131,7 +131,7 @@ function payWages(s: GameState) {
 
 function robbed(s: GameState, r: PostedRunner): boolean {
   const { post } = r;
-  if (!post.stock || !chance(s, CREW.robbed * CREW.repRobbed[r.rep] * robberyRate(s) * calmer(s, post.place, 'robberies'))) return false;
+  if (!post.stock || !chance(s, CREW.robbed * CREW.repRobbed[r.rep] * robberyRate(s, post.place) * calmer(s, post.place, 'robberies'))) return false;
   const units = Math.ceil(post.stock * spread(s, CREW.robbedLoss));
   const gone = stolenFrom(s, { type: 'robbery', victim: r.id, lost: Math.round(units * usualPrice(post.good)), good: post.good, units, cost: post.paid }, `Somebody robbed ${r.name} and took ${units} ${supplierOf(post.good).unit}.`);
   // The payback may already have put some of it back in their bag.

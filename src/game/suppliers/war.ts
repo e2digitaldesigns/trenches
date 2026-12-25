@@ -15,7 +15,7 @@ export function startWar(s: GameState, supply: Supply) {
   supply.deal = null;
   say(s, `You told ${contact} no. Now it's a war.`, 'bad');
   if (shameful) {
-    changeRespect(s, 1);
+    changeRespect(s, 1, 'all');
     say(s, 'The street likes you a lot more for it.', 'good');
   }
   hit(s, supply);
