@@ -1,0 +1,3 @@
+/* Hire on its own line, and room for one more under it. */
+.crew-buttons{display:grid;gap:8px;margin-top:12px}
+.crew-buttons button{width:100%}

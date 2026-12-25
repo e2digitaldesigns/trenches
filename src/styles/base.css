@@ -1,6 +1,6 @@
-:root{color-scheme:dark;--bg:#2a1019;--panel:#3a1a24;--line:#5c303b;--ink:#fbeedb;--soft:#d3b3a8;--hot:#ff6f4e;--good:#8fe0c8;--bad:#ff9d9d;--scroll:#8a4b58;--page:1400px;--gutter:max(16px,calc(50vw - var(--page)/2 + 16px))}
+:root{color-scheme:dark;--bg:#2a1019;--panel:#3a1a24;--line:#5c303b;--ink:#fbeedb;--soft:#d3b3a8;--hot:#ff6f4e;--good:#8fe0c8;--bad:#ff9d9d;--scroll:#8a4b58;--page:calc(100vw - 48px);--gutter:max(16px,calc(50vw - var(--page)/2 + 16px))}
 /* A consigliere gets a column of their own, so the page gets wider. */
-:root:has(main>.consigliere){--page:1720px}
+:root:has(main>.consigliere){--page:calc(100vw - 48px)}
 *{box-sizing:border-box;min-width:0}
 html{scrollbar-color:var(--scroll) var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
