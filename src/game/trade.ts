@@ -4,7 +4,7 @@ import { money } from './format';
 import { book } from './ledger';
 import { say } from './log';
 import { clampQty } from './quantity';
-import { maxBuy, sellPrice } from './selectors';
+import { isEndless, maxBuy, sellPrice } from './selectors';
 import { countSales } from './suppliers/sales';
 import { tradeOnMarket } from './supplyDemand';
 import type { GameState, GoodId } from './types';
@@ -30,6 +30,17 @@ export function buy(s: GameState, id: GoodId, qty: number): boolean {
   return true;
 }
 
+/** How the street measures each drug, from what each one goes for: one and many. */
+const UNITS: Record<GoodId, [string, string]> = {
+  coke: ['kilo of cocaine', 'kilos of cocaine'],
+  heroin: ['ounce of heroin', 'ounces of heroin'],
+  acid: ['book of acid', 'books of acid'],
+  weed: ['pound of weed', 'pounds of weed'],
+  speed: ['gram of speed', 'grams of speed'],
+  ludes: ['lude', 'ludes'],
+};
+const amountOf = (id: GoodId, n: number) => `${n} ${UNITS[id][n === 1 ? 0 : 1]}`;
+
 export function sell(s: GameState, id: GoodId, qty: number): boolean {
   const price = sellPrice(s, id);
   const n = clampQty(qty, s.bag[id]);
@@ -39,7 +50,11 @@ export function sell(s: GameState, id: GoodId, qty: number): boolean {
   s.cash += n * price;
   book(s, 'sales', profit);
   countSales(s, id, n, n * price);
-  say(s, `Sold ${n} ${goodById(id).name.toLowerCase()} for ${money(n * price)}, ${profit >= 0 ? 'up' : 'down'} ${money(Math.abs(profit))}.`, profit >= 0 ? 'good' : 'bad');
+  // The 30 and 90-day games keep their original wording.
+  const line = isEndless(s)
+    ? `Sold ${amountOf(id, n)} for ${money(n * price)}, a ${profit >= 0 ? 'profit' : 'loss'} of ${money(Math.abs(profit))}.`
+    : `Sold ${n} ${goodById(id).name.toLowerCase()} for ${money(n * price)}, ${profit >= 0 ? 'up' : 'down'} ${money(Math.abs(profit))}.`;
+  say(s, line, profit >= 0 ? 'good' : 'bad');
   return true;
 }
 
