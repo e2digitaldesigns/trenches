@@ -4,7 +4,7 @@ import { donationCost } from '../../game/charity';
 import { money } from '../../game/format';
 import { careDiscount, hospitalQuote } from '../../game/hospital';
 import { maxHealth, room } from '../../game/selectors';
-import { bodegaAt, held } from '../../game/town/bodegas';
+import { bodegaAt, hasDeal, held } from '../../game/town/bodegas';
 import { trainCost } from '../../game/town/town';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
@@ -61,8 +61,8 @@ export function SpotRow({ spot, onOpen }: Props) {
         return <button disabled={!able} onClick={() => visit('meet')}>{s.rusk.owned ? 'Rusk works for you' : s.rusk.met ? 'Ask Rusk to sit down' : "Rusk doesn't know you yet"}</button>;
       }
       case 'bodega': {
-        const n = held(bodegaAt(s));
-        return <button onClick={() => onOpen({ type: 'bodega' })}>{n ? `The back room, ${n} held` : 'Use the back room'}</button>;
+        const b = bodegaAt(s);
+        return <button onClick={() => onOpen({ type: 'bodega' })}>{hasDeal(b) ? `The back room, ${held(b)} held` : 'Talk about the back room'}</button>;
       }
       default: return null;
     }

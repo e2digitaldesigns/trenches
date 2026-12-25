@@ -25,6 +25,7 @@ import { bribeCops, callLawyer, runFromCops, shootCops, surrender, talkToCops } 
 import { answerRusk, payRuskLate, setRuskPay } from './rusk/answer';
 import { checkStage } from './stages';
 import { moveBodega } from './town/bodegas';
+import { bodegaDeal, type DealAction } from './town/bodegaDeals';
 import { giveTo } from './town/causes';
 import { visit } from './town/town';
 import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
@@ -50,7 +51,8 @@ export type FreeMove =
   | { type: 'ruskPay'; paying: boolean; late?: boolean }
   | { type: 'visit'; spot: SpotId; action: string }
   | { type: 'give'; cause: string; amount: number }
-  | { type: 'bodega'; good: GoodId; dir: 'in' | 'out'; qty: number };
+  | { type: 'bodega'; good: GoodId; dir: 'in' | 'out'; qty: number }
+  | ({ type: 'bodegaDeal' } & DealAction);
 
 export type CrewMove =
   | { type: 'hire' | 'fire' | 'raise' | 'recall' | 'checkBooks' | 'promote'; id: number }
@@ -218,6 +220,7 @@ function act(s: GameState, move: Move): boolean {
     case 'visit': return visit(s, move.spot, move.action);
     case 'give': return giveTo(s, move.cause, move.amount);
     case 'bodega': return moveBodega(s, move.good, move.dir, move.qty);
+    case 'bodegaDeal': return bodegaDeal(s, move);
     case 'signDeal': return signDeal(s, move.good, move.size);
     case 'order': return order(s, move.good, move.qty);
     case 'toggleDealers': return toggleDealers(s, move.good);

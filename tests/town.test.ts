@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { BODEGA } from '../src/game/config/bodegas';
+import { BODEGA, BODEGAS } from '../src/game/config/bodegas';
 import { TOWN } from '../src/game/config/town';
 import { applyMove } from '../src/game/moves';
 import { newGame } from '../src/game/newGame';
@@ -77,7 +77,9 @@ test('a bulletproof vest raises your health limit to 150', () => {
 });
 
 test('a bodega holds product for a cut, and the cops can raid it', () => {
-  const s0: GameState = { ...game({ at: 'harlem' }), bag: { ...newGame(0, 9).bag, weed: 50 }, paid: { ...newGame(0, 9).paid, weed: 400 }, prices: { weed: 600 } };
+  const fresh: GameState = { ...game({ at: 'harlem' }), bag: { ...newGame(0, 9).bag, weed: 50 }, paid: { ...newGame(0, 9).paid, weed: 400 }, prices: { weed: 600 } };
+  expect(applyMove(fresh, { type: 'bodega', good: 'weed', dir: 'in', qty: 50 })).toBeNull();
+  const s0: GameState = { ...fresh, town: { ...fresh.town, bodegas: { harlem: { stock: newGame(0, 9).bag, paid: newGame(0, 9).paid, raidOn: 0, deal: true, room: 100, cut: BODEGA.fee } } } };
   const left = applyMove(s0, { type: 'bodega', good: 'weed', dir: 'in', qty: 50 })!;
   expect([left.bag.weed, left.town.bodegas?.harlem?.stock.weed, s0.cash - left.cash]).toEqual([0, 50, Math.round(50 * 600 * BODEGA.fee)]);
   expect(applyMove(left, { type: 'bodega', good: 'weed', dir: 'out', qty: 20 })!.bag.weed).toBe(20);
@@ -114,4 +116,41 @@ test('a hospital wing cuts bills; your name on it brings respect and heat', () =
   expect(named.irs.heat).toBeGreaterThan(s0.irs.heat);
   expect(named.stars).toBe(s0.stars + 1);
   expect(applyMove(named, { type: 'visit', spot: 'hospital', action: 'quietWing' })).toBeNull();
+});
+
+test('you have to make a deal with a bodega owner first, and haggling can work or drive him off', () => {
+  const s0 = game({ at: 'harlem', cash: 100000 });
+  const opened = applyMove(s0, { type: 'bodegaDeal', action: 'open', room: 75 })!;
+  const talk = opened.town.bodegas!.harlem!.talk!;
+  expect(talk.cut).toBe(BODEGAS.harlem!.cut);
+  const took = applyMove(opened, { type: 'bodegaDeal', action: 'accept' })!;
+  const b = took.town.bodegas!.harlem!;
+  expect([b.deal, b.room, b.rent]).toEqual([true, 75, talk.rent]);
+  expect(opened.cash - took.cash).toBe(talk.rent * BODEGA.upFront);
+  // An offer at his own floor always lands; a silly one three times sends him away.
+  const fair = applyMove(opened, { type: 'bodegaDeal', action: 'offer', rent: Math.ceil(talk.askRent * talk.floor / 100) * 100, cut: talk.askCut })!;
+  expect(fair.town.bodegas!.harlem!.deal).toBe(true);
+  let low = opened;
+  for (let i = 0; i < BODEGA.tries; i++) low = applyMove(low, { type: 'bodegaDeal', action: 'offer', rent: 100, cut: 0 })!;
+  expect(low.town.bodegas!.harlem!.talk).toBeUndefined();
+  expect(low.town.bodegas!.harlem!.walkedUntil).toBeGreaterThan(low.day);
+  expect(applyMove(low, { type: 'bodegaDeal', action: 'open', room: 75 })).toBeNull();
+});
+
+test('leaning on him with muscle is cheap but costs his trust, and missed rent can be paid from anywhere', () => {
+  const s0 = game({ at: 'harlem', cash: 100000 });
+  const opened = applyMove(s0, { type: 'bodegaDeal', action: 'open', room: 150 })!;
+  expect(applyMove(opened, { type: 'bodegaDeal', action: 'lean' })).toBeNull();
+  const withMuscle: GameState = { ...opened, stage: 'crew', muscle: [{ id: 1, name: 'Brick', strength: 4, wage: 100, guards: null } as GameState['muscle'][number]] };
+  const leaned = applyMove(withMuscle, { type: 'bodegaDeal', action: 'lean' })!;
+  const b = leaned.town.bodegas!.harlem!;
+  expect(b.rent!).toBeLessThan(opened.town.bodegas!.harlem!.talk!.askRent);
+  expect(b.trust!).toBeLessThan(BODEGA.trustStart);
+  const broke: GameState = { ...leaned, cash: 0, bank: 0, at: 'park' };
+  const missed = applyMove(broke, { type: 'travel', to: 'midtown' });
+  let s = missed!;
+  while (!(s.town.bodegas!.harlem!.owed)) s = applyMove({ ...s, pending: [], cash: 0, bank: 0 }, { type: 'travel', to: s.at === 'park' ? 'midtown' : 'park' })!;
+  const owed = s.town.bodegas!.harlem!.owed!;
+  const paid = applyMove({ ...s, pending: [], cash: owed }, { type: 'bodegaDeal', action: 'payOwed', place: 'harlem' })!;
+  expect([paid.cash, paid.town.bodegas!.harlem!.owed]).toEqual([0, 0]);
 });

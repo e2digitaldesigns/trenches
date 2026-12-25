@@ -6,6 +6,7 @@ import { ConsiglierePanel } from './consigliere/ConsiglierePanel';
 import { TownPanel } from './town/TownPanel';
 import type { OpenDialog } from './dialogs/dialogRequest';
 import { BasePanel } from './panels/BasePanel';
+import { BodegasPanel } from './town/BodegasPanel';
 import { SideTabs } from './panels/SideTabs';
 import { MarketPanel } from './panels/MarketPanel';
 import { PerksPanel } from './panels/PerksPanel';
@@ -27,6 +28,7 @@ export function StreetView({ onOpen, onGo }: Props) {
         <TravelPanel />
         <TownPanel onOpen={onOpen} />
         <BasePanel onOpen={onOpen} />
+        <BodegasPanel onOpen={onOpen} />
       </aside>
       <ConsiglierePanel onOpen={onOpen} />
       <SideTabs onOpen={onOpen} />

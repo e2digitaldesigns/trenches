@@ -1,0 +1,4 @@
+.bodega-list{display:grid;gap:6px;margin-top:8px}
+.bodega-line{display:flex;align-items:center;gap:8px}
+.bodega-line span{flex:1;min-width:0}
+.bodega-line small{display:block;font-size:13px;color:var(--soft)}

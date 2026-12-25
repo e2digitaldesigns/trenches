@@ -257,6 +257,33 @@ export interface Bodega {
   stock: Bag;
   paid: Bag;
   raidOn: number;
+  /** You shook on it. Bodegas used before deals existed count as a deal. */
+  deal?: boolean;
+  /** The terms you agreed: spaces, a weekly price and his cut of what you leave. */
+  room?: number;
+  rent?: number;
+  cut?: number;
+  rentDue?: number;
+  /** Rent you missed. He holds your product until you pay. */
+  owed?: number;
+  /** 0 to 100. */
+  trust?: number;
+  /** A deal you're still talking over. */
+  talk?: BodegaTalk;
+  /** He won't talk to you before this day. */
+  walkedUntil?: number;
+}
+
+export interface BodegaTalk {
+  room: number;
+  /** What he asked first, and what's on the table now. */
+  askRent: number;
+  askCut: number;
+  rent: number;
+  cut: number;
+  /** The worst deal he'll take, as a share of his first ask. You don't see it. */
+  floor: number;
+  tries: number;
 }
 
 /** Where you stand with the dirty cop. */

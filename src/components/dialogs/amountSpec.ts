@@ -14,8 +14,7 @@ import { orderMax, stillDue, unitPrice } from '../../game/suppliers/deal';
 import { stockPrice } from '../../game/wall/stocks';
 import { buyCost, maxSell, maxShares, saleValue } from '../../game/wall/trading';
 import type { GameState } from '../../game/types';
-import { BODEGA } from '../../game/config/bodegas';
-import { bodegaAt, bodegaFee, bodegaMax, held } from '../../game/town/bodegas';
+import { bodegaAt, bodegaFee, bodegaMax, roomLeft } from '../../game/town/bodegas';
 import type { AmountRequest } from './dialogRequest';
 
 /** Everything the amount window needs for one kind of move. */
@@ -85,7 +84,7 @@ function bodegaSpec(s: GameState, { dir, good }: Extract<AmountRequest, { type: 
   return {
     title: leaving ? `Leave ${name}` : `Take ${name}`,
     verb: leaving ? 'Leave' : 'Take',
-    line: leaving ? `You have ${s.bag[good]} on you, and there's room for ${BODEGA.room - held(b)} in the back.` : `${b.stock[good]} in the back, and room for ${room(s)} more in your coat.`,
+    line: leaving ? `You have ${s.bag[good]} on you, and there's room for ${roomLeft(b)} in the back.` : `${b.stock[good]} in the back, and room for ${room(s)} more in your coat.`,
     max,
     total: n => (leaving ? `His cut is ${money(bodegaFee(s, good, n))}` : `${n} of ${b.stock[good]}`),
     move: qty => ({ type: 'bodega', good, dir, qty }),

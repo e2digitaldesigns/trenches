@@ -1,0 +1,5 @@
+.bodega-talk{margin-top:12px;padding:10px 12px;border-radius:6px;background:var(--bg)}
+.talk-fields{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.talk-fields label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.talk-fields input{width:140px}
+.bodega-talk .button-row{flex-wrap:wrap}

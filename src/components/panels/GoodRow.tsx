@@ -2,6 +2,7 @@ import type { Good } from '../../game/config/goods';
 import { money } from '../../game/format';
 import { maxBuy, sellPrice } from '../../game/selectors';
 import { whyPrice } from '../../game/supplyDemand';
+import { bodegaAt, hasBodega } from '../../game/town/bodegas';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import { PriceGauge } from './PriceGauge';
@@ -18,7 +19,8 @@ export function GoodRow({ good, onOpen }: Props) {
   const reason = whyPrice(s, good.id, price);
   const have = s.bag[good.id];
   const paid = s.paid[good.id];
-  const owned = have ? `You have ${have}${paid ? `, paid ${money(paid)}` : ''}` : 'None in your coat';
+  const backRoom = hasBodega(s) ? bodegaAt(s).stock[good.id] : 0;
+  const owned = (have ? `You have ${have}${paid ? `, paid ${money(paid)}` : ''}` : 'None in your coat') + (backRoom ? `. ${backRoom} in the bodega here` : '');
   const open = (action: 'buy' | 'sell' | 'drop') => () => onOpen({ type: 'trade', action, good: good.id });
 
   return (
