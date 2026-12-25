@@ -1,4 +1,4 @@
-import { place, room } from '../game/selectors';
+import { isEndless, place, room } from '../game/selectors';
 import { useGame } from '../state/useGame';
 import type { OpenDialog } from './dialogs/dialogRequest';
 import './Header.css';
@@ -20,6 +20,7 @@ export function Header({ onOpen }: Props) {
       <div className="header-buttons">
         <button onClick={() => onOpen({ type: 'bestRuns' })}>Best runs</button>
         <button onClick={() => onOpen({ type: 'newGame' })}>New game</button>
+        {isEndless(state) && <button onClick={() => onOpen({ type: 'endGame' })}>End game</button>}
       </div>
     </header>
   );

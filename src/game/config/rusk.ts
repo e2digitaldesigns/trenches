@@ -15,6 +15,8 @@ export const RUSK = {
   /** Chance he warns you before a rival crew hits your runner, and how much worse it gets when he's angry and lying to you. */
   warnPaid: 0.45, warnOwned: 0.7, warnMood: 50, lieMood: 30, lies: 1.3,
   /** An angry detective quietly hurts you: chance a day, and how much of the stash a raid takes. */
+  /** Odds the wire gets past him: he trusts a man who pays him, and he searches a man he's mad at. */
+  wireOdds: { paid: 0.88, usual: 0.6, angry: 0.35 },
   angryAt: 25, revenge: 0.08, raidShare: 0.3,
   /** Scenes that open up as the rope moves. */
   squeezeAt: -60, flipAt: 80,

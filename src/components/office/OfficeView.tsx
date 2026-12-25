@@ -1,7 +1,6 @@
 import type { View } from '../../state/view';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import { ConsiglierePanel } from '../consigliere/ConsiglierePanel';
-import { RuskPanel } from '../rusk/RuskPanel';
 import { SideTabs } from '../panels/SideTabs';
 import { HomeBasePanel } from '../panels/HomeBasePanel';
 import { PerksPanel } from '../panels/PerksPanel';
@@ -26,7 +25,6 @@ export function OfficeView({ onOpen, onGo }: Props) {
         <HomeBasePanel title="Bank and stash" onOpen={onOpen} />
         <MarketNewsPanel />
         <CleaningPanel />
-        <RuskPanel />
       </aside>
       <ConsiglierePanel onOpen={onOpen} />
       <SideTabs onOpen={onOpen} />

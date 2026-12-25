@@ -10,6 +10,12 @@ import { worth } from '../selectors';
 import type { GameState, RuskMeeting } from '../types';
 import { moveRusk, onPayroll, ruskPay } from './rusk';
 
+/** Odds he doesn't find the wire. */
+export function wireOdds(s: GameState): number {
+  if (s.rusk.mood < RUSK.angryAt) return RUSK.wireOdds.angry;
+  return onPayroll(s) ? RUSK.wireOdds.paid : RUSK.wireOdds.usual;
+}
+
 /** What a choice costs in cash, if anything. */
 export function choiceCost(s: GameState, { scene }: RuskMeeting, choice: string): number {
   if (scene === 'double' && choice === 'payDouble') return s.rusk.pay * 2;
@@ -74,7 +80,7 @@ export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): 
       break;
     case 'holdBag:refuse': moveRusk(s, { mood: -5 }); line = 'You told Rusk to hold his own bag.'; break;
     case 'wire:wear':
-      if (chance(s, 0.6)) { moveRusk(s, { leverage: 25 }); line = 'You got Rusk on tape, taking money and naming names. That tape is worth a lot.'; }
+      if (chance(s, wireOdds(s))) { moveRusk(s, { leverage: 25 }); line = 'You got Rusk on tape, taking money and naming names. That tape is worth a lot.'; }
       else { moveRusk(s, { mood: -40 }); line = 'Rusk patted you down and found the wire. He walked out without a word.'; }
       break;
     case 'wire:skip': line = 'You met Rusk with nothing on you. Just coffee.'; break;

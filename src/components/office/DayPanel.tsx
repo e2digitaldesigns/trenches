@@ -13,7 +13,7 @@ interface Props {
 }
 
 /** Yesterday at a glance, and the button that starts tomorrow. */
-export function DayPanel({ onOpen, here, onGo }: Props) {
+export function DayPanel({ here, onGo }: Props) {
   const { state: s, play } = useGame();
   const { route, crew, dealers, wages, rent, washed, cleaned } = s.report;
   return (
@@ -29,7 +29,6 @@ export function DayPanel({ onOpen, here, onGo }: Props) {
       </dl>
       <button className="hot wide" onClick={() => play({ type: 'endDay' })}>End day</button>
       <PlaceButtons here={here} onGo={onGo} />
-      <div className="button-row"><button onClick={() => onOpen({ type: 'endGame' })}>End game</button></div>
       <p className="hint">Stay in and your lieutenant runs your route. Go out and you'll make more yourself, but so will the people looking for you.</p>
     </section>
   );

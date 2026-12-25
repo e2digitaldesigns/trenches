@@ -11,7 +11,7 @@ interface Props {
   onOpen: OpenDialog;
 }
 
-export function TravelPanel({ onOpen }: Props) {
+export function TravelPanel(_: Props) {
   const { state: s, play } = useGame();
   const last = isLastDay(s);
   return (
@@ -24,7 +24,6 @@ export function TravelPanel({ onOpen }: Props) {
       {s.stars > 0 && !place(s).charity && (
         <p className="hint">You're wanted, so cops are more likely to find you. Donate to a charity in {charityStops} to cool off.</p>
       )}
-      {isEndless(s) && <button className="wide" onClick={() => onOpen({ type: 'endGame' })}>End game</button>}
     </section>
   );
 }

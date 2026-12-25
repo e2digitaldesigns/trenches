@@ -4,7 +4,6 @@ import { PlaceButtons } from './common/PlaceButtons';
 import { useGame } from '../state/useGame';
 import { ConsiglierePanel } from './consigliere/ConsiglierePanel';
 import { TownPanel } from './town/TownPanel';
-import { RuskPanel } from './rusk/RuskPanel';
 import type { OpenDialog } from './dialogs/dialogRequest';
 import { BasePanel } from './panels/BasePanel';
 import { SideTabs } from './panels/SideTabs';
@@ -28,7 +27,6 @@ export function StreetView({ onOpen, onGo }: Props) {
         <TravelPanel onOpen={onOpen} />
         <TownPanel onOpen={onOpen} />
         <BasePanel onOpen={onOpen} />
-        <RuskPanel />
       </aside>
       <ConsiglierePanel onOpen={onOpen} />
       <SideTabs onOpen={onOpen} />
