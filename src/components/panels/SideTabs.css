@@ -1,3 +1,4 @@
 .side-tabs>.tabs{margin:0;padding:0}
 .side-tabs>.tab-panel>section>h2{display:none}
-.side-tabs>.tab-panel>section,.side-tabs>.tab-panel>.log{margin-top:4px}
+.side-tabs>.tab-panel>.log{margin-top:4px}
+.side-tabs>.tab-panel>section{margin-top:16px}

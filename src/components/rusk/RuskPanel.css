@@ -2,3 +2,4 @@
 .rusk .track{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--bad),var(--line) 50%,var(--good))}
 .rusk .track i{position:absolute;top:50%;width:14px;height:14px;border:2px solid var(--bg);border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
 .rusk p{margin-top:8px}
+.rusk .button-row{margin-top:12px}
