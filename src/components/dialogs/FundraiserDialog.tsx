@@ -1,5 +1,8 @@
 import { fundraiserById } from '../../game/config/fundraisers';
-import { money, shortMoney } from '../../game/format';
+import { money } from '../../game/format';
+import { giftDays } from '../../game/fundraisers';
+import { GiftAmount } from '../town/GiftAmount';
+import './AmountDialog.css';
 import type { FundraiserAsk } from '../../game/types';
 import { useGame } from '../../state/useGame';
 import { FundraiserScene } from '../scene/FundraiserScene';
@@ -19,10 +22,10 @@ export function FundraiserDialog({ ask: { id, price } }: Props) {
       <p>{ask}</p>
       <p><b>{now && `${now} `}For the next {days} days, {promise}.</b></p>
       <p>You have {money(s.cash)}.</p>
-      <div className="dialog-buttons">
-        <button onClick={() => play({ type: 'fundraiser', yes: false })}>Not today</button>
-        <button className="hot" disabled={s.cash < price} onClick={() => play({ type: 'fundraiser', yes: true })}>Donate {shortMoney(price)}</button>
-      </div>
+      <GiftAmount asked={price} max={s.cash} verb="Donate" cancel="Not today"
+        effect={n => { const { days: d, full } = giftDays(id, n, price); return d ? `${d} day${d > 1 ? 's' : ''}${now && !full ? `, but not enough for the rest` : ''}` : 'Too little to make a difference'; }}
+        onCancel={() => play({ type: 'fundraiser', yes: false })}
+        onGive={amount => play({ type: 'fundraiser', yes: true, amount })} />
     </Dialog>
   );
 }

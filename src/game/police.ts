@@ -13,6 +13,8 @@ import { carried, isEndless } from './selectors';
 import { removeFromBag } from './trade';
 import { lawyerCut, lawyerOdds } from './crew/lawyer';
 import { copHeat } from './town/town';
+import { hasPull } from './town/causes';
+import { CAUSE_TERMS } from './config/causes';
 import { localRespect } from './respect';
 import type { CopEncounter, GameState } from './types';
 
@@ -139,7 +141,7 @@ export function callLawyer(s: GameState, p: CopEncounter): boolean {
 
 /** Your chance of talking your way out. Respect in this borough helps, stars hurt. */
 export function talkOdds(s: GameState): number {
-  return Math.max(0.05, Math.min(0.9, 0.25 + localRespect(s) * 0.05 - s.stars * 0.05 - (carried(s) > 50 ? 0.1 : 0)));
+  return Math.max(0.05, Math.min(0.9, 0.25 + localRespect(s) * 0.05 - s.stars * 0.05 - (carried(s) > 50 ? 0.1 : 0) + (hasPull(s) ? CAUSE_TERMS.pullTalk : 0)));
 }
 
 /** One try. Get it right and he lets you go with no star. Get it wrong and he writes you up, and the chase is on. */

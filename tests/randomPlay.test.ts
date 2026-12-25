@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { LOTS } from '../src/game/config/estate';
 import { COMPANIES } from '../src/game/config/wall';
+import { CAUSES } from '../src/game/config/causes';
 import { GOODS } from '../src/game/config/goods';
 import { PLACES } from '../src/game/config/places';
 import { net } from '../src/game/ledger';
@@ -45,7 +46,8 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
     { type: 'turf', choice: pick(dice, ['pay', 'split', 'refuse', 'leave']) }, { type: pick(dice, ['hitCrew', 'hitCrew', 'makePeace', 'bringIn', 'bringIn']), place },
     { type: 'crewPrice', place, price: pick(dice, ['low', 'fair', 'high']) },
     { type: 'rusk', choice: pick(dice, ['pay', 'info', 'dumb', 'payDouble', 'payUsual', 'refuse', 'giveUp', 'fakeName', 'hold', 'wear', 'skip', 'rivalStash', 'ownRunner', 'decline', 'own', 'release']) }, { type: 'ruskPay', paying: chance(dice, 0.5) },
-    { type: 'visit', spot: pick(dice, ['gym', 'pawn', 'barber', 'diner', 'church']), action: pick(dice, ['train', 'buyGun', 'sellGun', 'gossip', 'meet', 'give']) },
+    { type: 'visit', spot: pick(dice, ['gym', 'pawn', 'barber', 'diner']), action: pick(dice, ['train', 'buyGun', 'sellGun', 'gossip', 'meet']) },
+    { type: 'give', cause: pick(dice, CAUSES).key, amount: between(dice, 1, 60000) }, { type: 'donate', amount: between(dice, 1, 60000) },
     { type: 'continue' }, { type: 'offer', yes: true }, { type: 'offer', yes: false },
     { type: 'cops', choice: pick(dice, ['run', 'shoot', 'bribe', 'surrender', 'lawyer', 'talk']) }, { type: 'goons', choice: pick(dice, ['pay', 'run', 'shoot']) },
     { type: 'mugging', choice: pick(dice, ['fight', 'handOver']) }, { type: 'robbery', choice: pick(dice, ['self', 'crew', 'victim', 'letGo']) }, { type: 'arrest', choice: pick(dice, ['bail', 'lawyer', 'dirtyCop', 'leave']) }, { type: 'theft', choice: pick(dice, ['forgive', 'fire', 'example', 'roughUp']) },

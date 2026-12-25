@@ -1,7 +1,7 @@
 import type { PlaceId } from '../types';
 
 /** Places to visit in each borough. Endless games only. */
-export type SpotId = 'gym' | 'pawn' | 'hospital' | 'barber' | 'charity' | 'diner' | 'lawOffice' | 'church' | 'arcade' | 'bar';
+export type SpotId = 'gym' | 'pawn' | 'hospital' | 'barber' | 'charity' | 'diner' | 'lawOffice' | 'arcade' | 'bar';
 
 export interface Spot {
   id: SpotId;
@@ -21,7 +21,6 @@ export const SPOTS: readonly Spot[] = [
   { id: 'diner', place: 'midtown', name: 'The Starlight Diner', about: 'Where people meet who shouldn\u2019t be seen together. Detective Rusk keeps a booth.' },
   { id: 'lawOffice', place: 'midtown', name: 'Feld & Marsh, attorneys', about: 'Lawyers who take clients like you.', hires: 3 },
   { id: 'charity', place: 'brooklyn', name: 'Brooklyn Soup Kitchen', about: 'A donation takes a star off you.' },
-  { id: 'church', place: 'brooklyn', name: "St. Brendan's Church", about: 'Give to the church and Brooklyn thinks better of you.' },
   { id: 'arcade', place: 'coney', name: 'Boardwalk Arcade', about: 'Kids looking for work hang around here. So do cops.', hires: 0 },
   { id: 'bar', place: 'coney', name: 'The Anchor Bar', about: 'Drivers between jobs drink here.', hires: 1 },
 ];
@@ -37,6 +36,4 @@ export const TOWN = {
   haircut: 150,
   /** Brannigan works his favorite borough for this many days. Cops are this much likelier there, and less likely elsewhere. */
   hotDays: 3, hot: 1.6, cool: 0.8,
-  /** The church takes a share of what you're worth, at least this much, and needs this many days between gifts. */
-  churchShare: 0.004, churchMin: 1000, churchGap: 10,
 } as const;

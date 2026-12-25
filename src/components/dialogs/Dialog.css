@@ -1,4 +1,4 @@
-dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 24px 80px #000a;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
+dialog{width:min(600px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 24px 80px #000a;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
 dialog::backdrop{background:#14060bc0}
 dialog h2{font-size:26px;font-stretch:85%}
 dialog h3{margin:18px 0 0;font-size:17px;line-height:1.2}

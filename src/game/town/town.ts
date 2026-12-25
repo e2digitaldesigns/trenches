@@ -1,28 +1,29 @@
 import { PLACES, placeById } from '../config/places';
 import { COP } from '../config/people';
 import { RULES } from '../config/rules';
+import { CAUSE_TERMS } from '../config/causes';
 import { TOWN, spotsIn, type SpotId } from '../config/town';
+import { hasPull } from './causes';
 import { RIVALS } from '../config/turf';
 import { passDay } from '../day';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
-import { changeRespect } from '../respect';
 import { pick } from '../rng';
 import { meetRusk } from '../rusk/ruskDay';
-import { isEndless, room, worth } from '../selectors';
+import { isEndless, room } from '../selectors';
 import type { GameState } from '../types';
 
-export const newTown = (): GameState['town'] => ({ toughness: 0, hotspot: null, churchAgain: 0 });
+export const newTown = (): GameState['town'] => ({ toughness: 0, hotspot: null, churchAgain: 0, givenAgain: {}, pull: {} });
 
 export const trainCost = (s: GameState) => TOWN.trainPer * (s.town.toughness + 1);
-export const churchCost = (s: GameState) => Math.max(TOWN.churchMin, Math.round((worth(s) * TOWN.churchShare) / 100) * 100);
 
 /** How much likelier the cops are in a borough, given where Brannigan is working this week. */
 export function copHeat(s: GameState): number {
   const spot = s.town.hotspot;
-  if (!spot || s.day > spot.until) return 1;
-  return spot.place === s.at ? TOWN.hot : TOWN.cool;
+  const pull = hasPull(s) ? CAUSE_TERMS.pullCops : 1;
+  if (!spot || s.day > spot.until) return pull;
+  return (spot.place === s.at ? TOWN.hot : TOWN.cool) * pull;
 }
 
 const isHere = (s: GameState, id: SpotId) => isEndless(s) && spotsIn(s.at).some(spot => spot.id === id);
@@ -65,16 +66,6 @@ export function visit(s: GameState, id: SpotId, action: string): boolean {
     }
     case 'diner:meet':
       return meetRusk(s);
-    case 'church:give': {
-      const cost = churchCost(s);
-      if (s.day < s.town.churchAgain || s.cash < cost) return false;
-      spend(s, cost, 'donations');
-      s.record.donated += cost;
-      s.town.churchAgain = s.day + TOWN.churchGap;
-      changeRespect(s, 1, 'brooklyn');
-      say(s, `You gave ${money(cost)} to St. Brendan's. Brooklyn noticed.`, 'good');
-      return true;
-    }
     default: return false;
   }
 }

@@ -24,6 +24,7 @@ import { answerCaught, answerMugging, answerRobbery, type CaughtChoice, type Mug
 import { bribeCops, callLawyer, runFromCops, shootCops, surrender, talkToCops } from './police';
 import { answerRusk, setRuskPay } from './rusk/answer';
 import { checkStage } from './stages';
+import { giveTo } from './town/causes';
 import { visit } from './town/town';
 import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
@@ -43,9 +44,11 @@ export type FreeMove =
   | { type: 'buy' | 'sell' | 'drop'; good: GoodId; qty: number }
   | { type: 'money'; kind: MoneyMove; amount: number }
   | { type: 'stash'; good: GoodId; dir: 'in' | 'out'; qty: number }
-  | { type: 'tossGun' | 'buyStashSpace' | 'heal' | 'donate' | 'finish' }
+  | { type: 'tossGun' | 'buyStashSpace' | 'heal' | 'finish' }
+  | { type: 'donate'; amount?: number }
   | { type: 'ruskPay'; paying: boolean }
-  | { type: 'visit'; spot: SpotId; action: string };
+  | { type: 'visit'; spot: SpotId; action: string }
+  | { type: 'give'; cause: string; amount: number };
 
 export type CrewMove =
   | { type: 'hire' | 'fire' | 'raise' | 'recall' | 'checkBooks' | 'promote'; id: number }
@@ -88,7 +91,8 @@ export type Answer =
   | { type: 'arrest'; choice: ArrestChoice }
   | { type: 'theft'; choice: TheftChoice }
   | { type: 'supplyDue'; choice: DueChoice }
-  | { type: 'fundraiser' | 'rivalOffer'; yes: boolean }
+  | { type: 'fundraiser'; yes: boolean; amount?: number }
+  | { type: 'rivalOffer'; yes: boolean }
   | { type: 'audit'; choice: AuditChoice }
   | { type: 'sec'; choice: SecChoice }
   | { type: 'fireDamage'; choice: FireChoice }
@@ -116,7 +120,7 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
     case 'fire': return move.type === 'fireDamage' && answerFire(s, waiting, move.choice);
     case 'strike': return move.type === 'strike' && answerStrike(s, waiting, move.choice);
     case 'rivalOffer': return move.type === 'rivalOffer' && answerRivalOffer(s, waiting, move.yes);
-    case 'fundraiser': return move.type === 'fundraiser' && answerFundraiser(s, waiting, move.yes);
+    case 'fundraiser': return move.type === 'fundraiser' && answerFundraiser(s, waiting, move.yes, move.amount);
     case 'supplyDue': return move.type === 'supplyDue' && answerDue(s, waiting, move.choice);
     case 'turf': return move.type === 'turf' && answerTurf(s, waiting, move.choice);
     case 'rusk': return move.type === 'rusk' && answerRusk(s, waiting, move.choice);
@@ -206,10 +210,11 @@ function act(s: GameState, move: Move): boolean {
     case 'tossGun': return tossGun(s);
     case 'buyStashSpace': return buyStashSpace(s);
     case 'heal': return heal(s);
-    case 'donate': return donate(s);
+    case 'donate': return donate(s, move.amount);
     case 'finish': return finish(s);
     case 'ruskPay': return setRuskPay(s, move.paying);
     case 'visit': return visit(s, move.spot, move.action);
+    case 'give': return giveTo(s, move.cause, move.amount);
     case 'signDeal': return signDeal(s, move.good, move.size);
     case 'order': return order(s, move.good, move.qty);
     case 'toggleDealers': return toggleDealers(s, move.good);

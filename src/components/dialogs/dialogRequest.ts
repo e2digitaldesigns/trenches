@@ -17,6 +17,8 @@ export type DialogRequest =
   | { type: 'supplier'; good: GoodId }
   | { type: 'hire'; tab?: number }
   | { type: 'town' }
+  /** Giving to a cause, or to a charity that takes stars off. */
+  | { type: 'gift'; cause?: string; charity?: boolean }
   | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'lawyer' | 'alerts' | 'books' | 'story' };
 
 export type OpenDialog = (request: DialogRequest) => void;

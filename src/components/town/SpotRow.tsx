@@ -1,10 +1,10 @@
 import { RULES } from '../../game/config/rules';
 import { TOWN, type Spot } from '../../game/config/town';
-import { canDonate, donationCost } from '../../game/charity';
+import { donationCost } from '../../game/charity';
 import { money } from '../../game/format';
 import { hospitalQuote } from '../../game/hospital';
 import { room } from '../../game/selectors';
-import { churchCost, trainCost } from '../../game/town/town';
+import { trainCost } from '../../game/town/town';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 
@@ -41,15 +41,10 @@ export function SpotRow({ spot, onOpen }: Props) {
         return <button className={points > 0 ? 'hot' : undefined} disabled={points < 1} onClick={() => play({ type: 'heal' })}>{s.health >= RULES.health ? "You're healthy" : `Heal ${points} for ${money(cost)}`}</button>;
       }
       case 'barber': return <button disabled={s.cash < TOWN.haircut} onClick={() => visit('gossip')}>Get a haircut, {money(TOWN.haircut)}</button>;
-      case 'charity': return <button disabled={!canDonate(s)} onClick={() => play({ type: 'donate' })}>{s.stars ? `Donate ${money(donationCost(s))}` : "You're not wanted"}</button>;
+      case 'charity': return <button disabled={!s.stars} onClick={() => onOpen({ type: 'gift', charity: true })}>{s.stars ? `Donate, they ask ${money(donationCost(s))}` : "You're not wanted"}</button>;
       case 'diner': {
         const able = s.rusk.met && !s.rusk.owned;
         return <button disabled={!able} onClick={() => visit('meet')}>{s.rusk.owned ? 'Rusk works for you' : s.rusk.met ? 'Ask Rusk to sit down' : "Rusk doesn't know you yet"}</button>;
-      }
-      case 'church': {
-        const cost = churchCost(s);
-        const wait = s.day < s.town.churchAgain;
-        return <button disabled={wait || s.cash < cost} onClick={() => visit('give')}>{wait ? `Again on day ${s.town.churchAgain}` : `Give ${money(cost)}`}</button>;
       }
       default: return null;
     }

@@ -18,3 +18,6 @@ button.wide{width:100%;margin-top:10px}
 .hint{margin-top:10px;font-size:14px;color:var(--soft)}
 .button-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* The page behind an open window stays put. */
+html:has(dialog[open]){overflow:hidden}
