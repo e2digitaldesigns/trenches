@@ -1,6 +1,8 @@
 import { GOONS } from './config/goons';
 import { SHARK } from './config/people';
 import { RULES } from './config/rules';
+import { STU } from './config/stu';
+import { changeStu, debtLimit } from './stu';
 import { isBoss } from './estate/properties';
 import { money } from './format';
 import { book } from './ledger';
@@ -15,7 +17,7 @@ export type MoneyMove = 'repay' | 'borrow' | 'deposit' | 'withdraw';
 export function moneyMax(s: GameState, kind: MoneyMove): number {
   switch (kind) {
     case 'repay': return Math.min(s.cash, s.debt);
-    case 'borrow': return Math.max(0, RULES.debtLimit - s.debt);
+    case 'borrow': return Math.max(0, debtLimit(s) - s.debt);
     case 'deposit': return isBoss(s) ? 0 : s.cash; // the bank wants clean money now
     case 'withdraw': return s.bank;
   }
@@ -30,9 +32,12 @@ export const inTrouble = (s: GameState) => s.debt >= GOONS.start || s.grudge > 0
 function repay(s: GameState, n: number) {
   s.cash -= n;
   s.debt -= n;
+  changeStu(s, STU.repaid);
   if (s.debt) return;
   s.grudge = 0;
-  say(s, `You're square with ${SHARK}.`, 'good');
+  const fast = s.day - s.stu.borrowedOn <= STU.fastDays;
+  changeStu(s, STU.paidOff + (fast ? STU.fast : 0));
+  say(s, `You're square with ${SHARK}.${fast && isEndless(s) ? ' Paid back fast, and he noticed.' : ''}`, 'good');
 }
 
 function borrow(s: GameState, n: number) {
@@ -40,6 +45,7 @@ function borrow(s: GameState, n: number) {
   s.cash += n;
   s.debt += n;
   s.record.borrowed += n;
+  s.stu.borrowedOn = s.day;
   if (graced) s.graceUntil = s.day + GOONS.grace;
   say(s, `Borrowed ${money(n)} from ${SHARK}.${graced ? ` No goons through day ${s.graceUntil}.` : ''}`);
 }

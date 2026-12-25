@@ -28,6 +28,9 @@ export interface CopEncounter {
   note: string;
   fired: boolean;
   refused: boolean;
+  /** Endless games: you tried to talk, or ran, already. */
+  talked?: boolean;
+  ran?: boolean;
 }
 
 export interface GoonEncounter {
@@ -554,6 +557,8 @@ export interface GameState {
   /** Suppliers who have called you. */
   supplies: Partial<Record<GoodId, Supply>>;
   rusk: RuskState;
+  /** How Stu feels about you, from 0 to 100, and the day you last borrowed. */
+  stu: { trust: number; borrowedOn: number };
   /** How tough you are from the gym, where Brannigan is working, and when the church takes another gift. */
   town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number };
   /** The crews that run every neighborhood but yours. */

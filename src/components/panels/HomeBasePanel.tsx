@@ -1,6 +1,8 @@
 import { GOONS } from '../../game/config/goons';
 import { MODES } from '../../game/config/modes';
 import { SHARK_SHORT } from '../../game/config/people';
+import { isEndless } from '../../game/selectors';
+import { debtRate, stuMood } from '../../game/stu';
 import { isBoss } from '../../game/estate/properties';
 import { money } from '../../game/format';
 import { moneyMax, type MoneyMove } from '../../game/homeBase';
@@ -38,7 +40,7 @@ export function HomeBasePanel({ title = 'Home base', onOpen }: Props) {
         <button onClick={() => onOpen({ type: 'stash' })}>Stash</button>
       </div>
       <p className="hint">
-        Debt grows 10% a day. Owe {money(GOONS.start)} or more and {SHARK_SHORT} sends his goons.{' '}
+        Debt grows {Math.round(debtRate(s) * 100)}% a day. Owe {money(GOONS.start)} or more and {SHARK_SHORT} sends his goons.{isEndless(s) && ` ${SHARK_SHORT} ${stuMood(s)}. Pay fast and he gives you better terms. Run from his goons and he gets meaner.`}{' '}
         {bankNote}
       </p>
     </section>

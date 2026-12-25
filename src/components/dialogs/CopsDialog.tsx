@@ -1,6 +1,6 @@
 import { COP } from '../../game/config/people';
 import { money } from '../../game/format';
-import { bribeQuote, caseOdds } from '../../game/police';
+import { bribeQuote, caseOdds, talkOdds } from '../../game/police';
 import { isEndless } from '../../game/selectors';
 import type { CopEncounter } from '../../game/types';
 import { useGame } from '../../state/useGame';
@@ -33,7 +33,12 @@ export function CopsDialog({ encounter }: Props) {
       <div className="heat">Wanted <WantedStars count={s.stars} /></div>
       <HealthBar health={s.health} />
       <div className="choices">
-        <button className="hot" onClick={() => play({ type: 'cops', choice: 'run' })}>Run</button>
+        {isEndless(s) && (
+          <button className="hot" disabled={encounter.fired || encounter.talked} onClick={() => play({ type: 'cops', choice: 'talk' })}>
+            {encounter.talked ? 'He stopped listening' : `Talk your way out, ${Math.round(talkOdds(s) * 100)}%`}
+          </button>
+        )}
+        <button className={isEndless(s) ? undefined : 'hot'} onClick={() => play({ type: 'cops', choice: 'run' })}>Run</button>
         <button disabled={!s.guns} onClick={() => play({ type: 'cops', choice: 'shoot' })}>{s.guns ? 'Shoot' : 'No gun'}</button>
         <button disabled={!!blocked} onClick={() => play({ type: 'cops', choice: 'bribe' })}>{blocked ? 'Bribe' : `Bribe ${money(cost)}`}</button>
         <button onClick={() => play({ type: 'cops', choice: 'surrender' })}>Give up</button>
@@ -44,7 +49,7 @@ export function CopsDialog({ encounter }: Props) {
         )}
       </div>
       <p className="hint">
-        {bribeNote} Giving up costs you everything in your coat and a quarter of your cash.{isEndless(s) && s.lawyer && ` ${s.lawyer.name} beats small cases easily. Win and you keep your coat, minus a cut. Lose and it's the same as giving up.`}{s.guns > 0 && ' Shooting makes you even more wanted.'}
+        {isEndless(s) && 'Talking works better where people respect you. Fail and he writes you up for a star. Running costs a star even if you get away. '}{bribeNote} Giving up costs you everything in your coat and a quarter of your cash.{isEndless(s) && s.lawyer && ` ${s.lawyer.name} beats small cases easily. Win and you keep your coat, minus a cut. Lose and it's the same as giving up.`}{s.guns > 0 && ' Shooting makes you even more wanted.'}
       </p>
     </Dialog>
   );

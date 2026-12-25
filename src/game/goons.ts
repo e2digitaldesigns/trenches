@@ -3,7 +3,9 @@ import { GOONS as G } from './config/goons';
 import { SHARK_SHORT } from './config/people';
 import { endEncounter, playerHits, takeFire } from './combat';
 import { money } from './format';
+import { STU } from './config/stu';
 import { chance } from './rng';
+import { changeStu, goonMood } from './stu';
 import { crewStock } from './selectors';
 import type { GameState, GoonEncounter } from './types';
 
@@ -11,7 +13,7 @@ import type { GameState, GoonEncounter } from './types';
 export function goonChance(s: GameState): number {
   if (!s.debt || s.day <= s.graceUntil) return 0;
   const owed = s.debt >= G.start ? Math.min(G.max, G.base + G.perDouble * Math.log2(s.debt / G.start)) : 0;
-  return owed + s.grudge * G.perGrudge;
+  return (owed + s.grudge * G.perGrudge) * goonMood(s);
 }
 
 export function meetGoons(s: GameState): boolean {
@@ -52,6 +54,7 @@ export function payGoons(s: GameState, p: GoonEncounter): boolean {
   const { take, blocked } = goonQuote(s, p);
   if (blocked) return false;
   collect(s, take);
+  changeStu(s, STU.paidGoons);
   endEncounter(s, `You paid ${SHARK_SHORT}'s goons ${money(take)}. It came off your debt.`);
   return true;
 }
@@ -59,12 +62,14 @@ export function payGoons(s: GameState, p: GoonEncounter): boolean {
 export function runFromGoons(s: GameState, p: GoonEncounter): boolean {
   const { take, beating } = goonQuote(s, p);
   if (chance(s, G.escape - (p.count - 2) * 0.05)) {
+    changeStu(s, STU.ranAway);
     endEncounter(s, `You gave ${SHARK_SHORT}'s goons the slip.`);
     return true;
   }
   const before = s.health;
   s.health = Math.max(1, s.health - beating); // a beating never kills: he wants his money
   s.record.beatings++;
+  changeStu(s, STU.caught);
   collect(s, take);
   endEncounter(s, `${SHARK_SHORT}'s goons caught you. You lost ${before - s.health} health${take ? ` and ${money(take)}, which came off your debt` : ''}.`, 'bad');
   return true;
@@ -76,6 +81,7 @@ export function shootGoons(s: GameState, p: GoonEncounter): boolean {
     p.fired = true;
     s.record.goonFights++;
     s.grudge = Math.min(G.maxGrudge, s.grudge + 1);
+    changeStu(s, STU.shot);
   }
   const landed = playerHits(s);
   if (landed) p.count--;

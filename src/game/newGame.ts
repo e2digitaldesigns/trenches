@@ -8,6 +8,7 @@ import { say } from './log';
 import { rollPrices } from './market';
 import { newStanding } from './respect';
 import { newRusk } from './rusk/rusk';
+import { newStu } from './stu';
 import { newTown } from './town/town';
 import { newTurf } from './turf/turf';
 import { newStocks } from './wall/stocks';
@@ -28,7 +29,7 @@ export function newGame(days: GameLength, seed: number): GameState {
     salesLog: { since: 1, days: [] },
     crew: [], candidates: [], muscle: [], muscleCandidates: [], lawyer: null, lawyerCandidate: null, drivers: [], driverCandidates: [], scaredUntil: 0, consigliere: null, consigliereCandidate: null, tips: [], books: { today: {}, days: [] }, crewRoom: CREW.startRoom, lieutenant: null, nextRunnerId: 1,
     wall: { stocks: newStocks(), news: [], story: null, tip: null, trades: [], paper: null, sec: { heat: 0, met: false, nextVisit: 0 }, frozenUntil: 0, managers: false },
-    properties: [], irs: { heat: 0, met: false, nextVisit: 0 }, rival: { lots: [], leanAgain: 0 }, goodwill: { bronx: 0, harlem: 0, park: 0, midtown: 0, brooklyn: 0, coney: 0 }, cashFloor: ESTATE.startFloor, tipped: false, report: emptyReport(), supplies: {}, turf: newTurf(), rusk: newRusk(), town: newTown(), perks: {}, nextAsk: 0,
+    properties: [], irs: { heat: 0, met: false, nextVisit: 0 }, rival: { lots: [], leanAgain: 0 }, goodwill: { bronx: 0, harlem: 0, park: 0, midtown: 0, brooklyn: 0, coney: 0 }, cashFloor: ESTATE.startFloor, tipped: false, report: emptyReport(), supplies: {}, turf: newTurf(), rusk: newRusk(), town: newTown(), stu: newStu(), perks: {}, nextAsk: 0,
     rng: seed | 0,
   };
   rollPrices(s, false);

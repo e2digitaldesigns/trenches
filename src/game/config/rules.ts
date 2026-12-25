@@ -1,5 +1,5 @@
 /** Balance numbers. Change these to retune the game, and raise RULES_VERSION when you do. */
-export const RULES_VERSION = 16;
+export const RULES_VERSION = 17;
 
 export const RULES = {
   cash: 2000, debt: 5500, space: 100, health: 100,
@@ -15,7 +15,7 @@ export const RULES = {
   shotHits: 0.34, aimBase: 0.4, aimPerGun: 0.12, doctorBelow: 70,
 
   // Donation = stars x a share of cash and bank, never above stars x stars x (capBase + capPerDay x day).
-  donationShare: 0.05, donationMin: 200, donationCapBase: 250, donationCapPerDay: 150,
+  donationShare: 0.05, donationShareEndless: 0.02, donationMin: 200, donationCapBase: 250, donationCapPerDay: 150,
 
   // Bribe = cops x (base + perDay x day) x (1 + perStar x stars) + a share of cash.
   bribeBase: 300, bribePerDay: 200, bribePerStar: 0.5, bribeCashShare: 0.1,

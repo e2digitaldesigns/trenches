@@ -2,12 +2,14 @@ import { RULES as R } from './config/rules';
 import { money } from './format';
 import { book } from './ledger';
 import { say } from './log';
-import { place } from './selectors';
+import { isEndless, place } from './selectors';
 import type { GameState } from './types';
 
 /** Price of taking off one star. It follows your cash and bank, up to a limit. */
 export function donationCost(s: GameState): number {
-  const share = s.stars * Math.max(R.donationMin, Math.round((s.cash + s.bank) * R.donationShare));
+  // Endless games take a smaller bite, since you're there for the long haul.
+  const rate = isEndless(s) ? R.donationShareEndless : R.donationShare;
+  const share = s.stars * Math.max(R.donationMin, Math.round((s.cash + s.bank) * rate));
   const cap = s.stars ** 2 * (R.donationCapBase + R.donationCapPerDay * s.day);
   return Math.min(share, cap);
 }

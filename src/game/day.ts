@@ -14,6 +14,7 @@ import { endPerks } from './perks';
 import { fadeRespect } from './respect';
 import { ruskDay } from './rusk/ruskDay';
 import { turfDay } from './turf/turfDay';
+import { debtRate } from './stu';
 import { supplyDay } from './suppliers/supplyDay';
 import { streetEvents } from './streetEvents';
 import { managersDay } from './wall/managers';
@@ -35,7 +36,7 @@ export function passDay(s: GameState, { news, idleRunner, inOffice = false }: Da
   if (inOffice) s.at = 'bronx'; // that's where the office is
   s.report = emptyReport();
   const owed = s.debt;
-  s.debt = Math.min(RULES.debtMax, Math.round(s.debt * (1 + RULES.debtRate)));
+  s.debt = Math.min(RULES.debtMax, Math.round(s.debt * (1 + debtRate(s))));
   book(s, 'interest', owed - s.debt);
   s.bank = Math.round(s.bank * (1 + MODES[s.days].bankRate));
   say(s, news);

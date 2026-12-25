@@ -13,6 +13,7 @@ import { carried, isEndless } from './selectors';
 import { removeFromBag } from './trade';
 import { lawyerCut, lawyerOdds } from './crew/lawyer';
 import { copHeat } from './town/town';
+import { localRespect } from './respect';
 import type { CopEncounter, GameState } from './types';
 
 /** Carrying product draws some attention. Every star adds more, even with an empty coat. */
@@ -35,13 +36,19 @@ export function meetCops(s: GameState): boolean {
     s.notices.push({ type: 'copStop' });
     return true;
   }
-  addStar(s); // just being spotted makes you more wanted
+  // In the 30 and 90-day games just being spotted makes you more wanted. In endless, running or shooting does.
+  if (!isEndless(s)) addStar(s);
   const deputies = dirty ? 0 : between(s, 1, Math.min(5, 2 + Math.floor(s.day / 8)));
   s.pending.push({ type: 'cops', dirty, deputies, note: '', fired: false, refused: false });
   return true;
 }
 
 export function runFromCops(s: GameState, p: CopEncounter): boolean {
+  // He saw your face, so running costs a star even if you get away. Once is enough.
+  if (isEndless(s) && !p.ran) {
+    p.ran = true;
+    addStar(s);
+  }
   if (chance(s, Math.max(0.35, 0.65 - p.deputies * 0.05))) endEncounter(s, `You lost ${copName(p)} in the crowd.`);
   else p.note = `They cut you off. ${copsShoot(s, p)}`;
   return true;
@@ -127,6 +134,24 @@ export function callLawyer(s: GameState, p: CopEncounter): boolean {
   s.cash -= cut;
   book(s, 'law', -cut);
   say(s, `They took you in, and ${s.lawyer.name} had you out by morning. Charges dropped, and you kept your coat.${cut ? ` The fee was ${money(cut)}.` : ''}`, 'good');
+  return true;
+}
+
+/** Your chance of talking your way out. Respect in this borough helps, stars hurt. */
+export function talkOdds(s: GameState): number {
+  return Math.max(0.05, Math.min(0.9, 0.25 + localRespect(s) * 0.05 - s.stars * 0.05 - (carried(s) > 50 ? 0.1 : 0)));
+}
+
+/** One try. Get it right and he lets you go with no star. Get it wrong and he writes you up, and the chase is on. */
+export function talkToCops(s: GameState, p: CopEncounter): boolean {
+  if (!isEndless(s) || p.fired || p.talked) return false;
+  p.talked = true;
+  if (chance(s, talkOdds(s))) {
+    endEncounter(s, `You talked your way out. ${copName(p)} let you go with a warning.`);
+    return true;
+  }
+  addStar(s);
+  p.note = `${copName(p)} didn't buy it, and wrote you up. ${copsShoot(s, p)}`;
   return true;
 }
 

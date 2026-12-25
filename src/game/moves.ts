@@ -21,7 +21,7 @@ import { buyStashSpace, moveMoney, moveStash, type MoneyMove } from './homeBase'
 import { heal } from './hospital';
 import { answerOffer } from './offers';
 import { answerCaught, answerMugging, answerRobbery, type CaughtChoice, type MuggingChoice, type PaybackChoice } from './payback';
-import { bribeCops, callLawyer, runFromCops, shootCops, surrender } from './police';
+import { bribeCops, callLawyer, runFromCops, shootCops, surrender, talkToCops } from './police';
 import { answerRusk, setRuskPay } from './rusk/answer';
 import { checkStage } from './stages';
 import { visit } from './town/town';
@@ -80,7 +80,7 @@ export type WallMove =
 /** Answers to whatever is waiting on the player. */
 export type Answer =
   | { type: 'offer'; yes: boolean }
-  | { type: 'cops'; choice: 'run' | 'shoot' | 'bribe' | 'surrender' | 'lawyer' }
+  | { type: 'cops'; choice: 'run' | 'shoot' | 'bribe' | 'surrender' | 'lawyer' | 'talk' }
   | { type: 'goons'; choice: 'pay' | 'run' | 'shoot' }
   | { type: 'mugging'; choice: MuggingChoice }
   | { type: 'robbery'; choice: PaybackChoice }
@@ -103,7 +103,7 @@ export type Move = FreeMove | CrewMove | EstateMove | SupplyMove | WallMove | An
 function answer(s: GameState, waiting: Pending, move: Move): boolean {
   switch (waiting.type) {
     case 'cops':
-      return move.type === 'cops' && { run: runFromCops, shoot: shootCops, bribe: bribeCops, surrender, lawyer: callLawyer }[move.choice](s, waiting);
+      return move.type === 'cops' && { run: runFromCops, shoot: shootCops, bribe: bribeCops, surrender, lawyer: callLawyer, talk: talkToCops }[move.choice](s, waiting);
     case 'goons':
       return move.type === 'goons' && { pay: payGoons, run: runFromGoons, shoot: shootGoons }[move.choice](s, waiting);
     case 'mugging': return move.type === 'mugging' && answerMugging(s, waiting, move.choice);
