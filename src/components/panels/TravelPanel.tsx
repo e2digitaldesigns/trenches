@@ -1,17 +1,12 @@
 import { PLACES } from '../../game/config/places';
 import { isEndless, isLastDay, place } from '../../game/selectors';
 import { useGame } from '../../state/useGame';
-import type { OpenDialog } from '../dialogs/dialogRequest';
 import { TrainStop } from './TrainStop';
 import './TravelPanel.css';
 
 const charityStops = PLACES.filter(p => p.charity).map(p => p.name).join(' or ');
 
-interface Props {
-  onOpen: OpenDialog;
-}
-
-export function TravelPanel(_: Props) {
+export function TravelPanel() {
   const { state: s, play } = useGame();
   const last = isLastDay(s);
   return (

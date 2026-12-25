@@ -24,7 +24,7 @@ export function StreetView({ onOpen, onGo }: Props) {
       <aside>
         {isBoss(state) && <PlaceButtons here="street" onGo={onGo} />}
         <PerksPanel />
-        <TravelPanel onOpen={onOpen} />
+        <TravelPanel />
         <TownPanel onOpen={onOpen} />
         <BasePanel onOpen={onOpen} />
       </aside>
