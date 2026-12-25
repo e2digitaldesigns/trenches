@@ -1,10 +1,8 @@
 import type { View } from '../../state/view';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import { ConsiglierePanel } from '../consigliere/ConsiglierePanel';
-import { CrewPanel } from '../crew/CrewPanel';
-import { TurfPanel } from '../turf/TurfPanel';
 import { RuskPanel } from '../rusk/RuskPanel';
-import { EventLog } from '../panels/EventLog';
+import { SideTabs } from '../panels/SideTabs';
 import { HomeBasePanel } from '../panels/HomeBasePanel';
 import { PerksPanel } from '../panels/PerksPanel';
 import { CityMap } from './CityMap';
@@ -30,12 +28,10 @@ export function OfficeView({ onOpen, onGo }: Props) {
         <MarketNewsPanel />
         <CleaningPanel />
         <SuppliersPanel onOpen={onOpen} />
-        <CrewPanel onOpen={onOpen} />
-        <TurfPanel />
         <RuskPanel />
       </aside>
       <ConsiglierePanel onOpen={onOpen} />
-      <EventLog onOpen={onOpen} />
+      <SideTabs onOpen={onOpen} />
     </main>
   );
 }
