@@ -2,6 +2,7 @@ import type { View } from '../../state/view';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import { ConsiglierePanel } from '../consigliere/ConsiglierePanel';
 import { CrewPanel } from '../crew/CrewPanel';
+import { TurfPanel } from '../turf/TurfPanel';
 import { EventLog } from '../panels/EventLog';
 import { HomeBasePanel } from '../panels/HomeBasePanel';
 import { PerksPanel } from '../panels/PerksPanel';
@@ -29,6 +30,7 @@ export function OfficeView({ onOpen, onGo }: Props) {
         <CleaningPanel />
         <SuppliersPanel onOpen={onOpen} />
         <CrewPanel onOpen={onOpen} />
+        <TurfPanel />
       </aside>
       <ConsiglierePanel onOpen={onOpen} />
       <EventLog onOpen={onOpen} />

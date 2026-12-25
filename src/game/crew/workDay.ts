@@ -19,6 +19,7 @@ import { changeLoyalty, lieutenant, removeRunner, runners } from './members';
 import { rollMuscle } from './muscle';
 import { dailyGoal, dailySales } from './posts';
 import { stolenFrom } from './robberies';
+import { tollOn } from '../turf/turf';
 
 type PostedRunner = Runner & { post: Post };
 const isPosted = (r: Runner): r is PostedRunner => r.post !== null;
@@ -67,12 +68,14 @@ function workCorner(s: GameState, r: PostedRunner): number {
   const sales = Math.round(units * price);
   const theirs = Math.round(sales * r.share);
   const taken = skim(s, r, sales - theirs);
-  s.cash += sales - theirs - taken;
+  const toll = tollOn(s, post.place, sales - theirs - taken);
+  s.cash += sales - theirs - taken - toll;
+  book(s, 'turf', -toll);
   book(s, 'crew', sales - taken - Math.round(units * post.paid));
   book(s, 'commission', -theirs);
   post.stock -= units;
   countSales(s, post.good, units, sales);
-  return report(r, sales - theirs - taken, goal);
+  return report(r, sales - theirs - taken - toll, goal);
 }
 
 function report(r: Runner, made: number, goal: number): number {

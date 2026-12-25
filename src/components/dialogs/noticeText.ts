@@ -63,6 +63,8 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
     }
     case 'protected': return { title: 'Your muscle earned their pay', button: 'Nice', line: notice.line };
     case 'payback': return { title: notice.won ? 'The street got the message' : 'That went badly', button: 'Got it', line: notice.line };
+    case 'turfHit': return { title: 'Another crew hit your runner', button: 'Got it', line: notice.line };
+    case 'crewArrest': return { title: 'One of your crews got picked up', button: 'Got it', line: notice.line };
     case 'freed': return { title: "They're out", button: 'Good', line: notice.line };
     case 'runnerQuit': return {
       title: `${notice.name} quit`, button: 'Got it',

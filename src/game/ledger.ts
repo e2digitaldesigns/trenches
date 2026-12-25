@@ -23,6 +23,7 @@ export const LEDGER_LINES: readonly { id: LedgerLine; label: string }[] = [
   { id: 'stolen', label: 'Lost or stolen' },
   { id: 'law', label: 'Cops, bribes, bail and lawyers' },
   { id: 'suppliers', label: 'Supplier fees' },
+  { id: 'turf', label: 'Rival crews: their cut, peace and buy-ins' },
   { id: 'cleaning', label: 'Cost of cleaning money' },
   { id: 'taxes', label: 'Taxes and audits' },
   { id: 'fines', label: 'SEC fines' },

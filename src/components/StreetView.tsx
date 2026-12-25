@@ -4,6 +4,7 @@ import { PlaceButtons } from './common/PlaceButtons';
 import { useGame } from '../state/useGame';
 import { ConsiglierePanel } from './consigliere/ConsiglierePanel';
 import { CrewPanel } from './crew/CrewPanel';
+import { TurfPanel } from './turf/TurfPanel';
 import type { OpenDialog } from './dialogs/dialogRequest';
 import { BasePanel } from './panels/BasePanel';
 import { EventLog } from './panels/EventLog';
@@ -29,6 +30,7 @@ export function StreetView({ onOpen, onGo }: Props) {
         <BasePanel onOpen={onOpen} />
         <SuppliersPanel onOpen={onOpen} />
         <CrewPanel onOpen={onOpen} />
+        <TurfPanel />
       </aside>
       <ConsiglierePanel onOpen={onOpen} />
       <EventLog onOpen={onOpen} />

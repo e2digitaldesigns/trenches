@@ -6,6 +6,7 @@ import { say } from '../log';
 import { hasPerk } from '../perks';
 import { clampQty } from '../quantity';
 import { place } from '../selectors';
+import { turfSales } from '../turf/turf';
 import { customers, marketPrice } from '../supplyDemand';
 import { removeFromBag } from '../trade';
 import type { GameState, GoodId, PlaceId, Post, Runner } from '../types';
@@ -21,7 +22,7 @@ export function dailySales(s: GameState, r: Runner, job: Job): number {
   const help = 1 + (boss ? boss.skill * CREW.lieutenantBonus : 0);
   const crowds = hasPerk(s, 'crewBoost') ? FUNDRAISERS.crewBoost : 1;
   const known = 1 + (r.rep - CREW.repStart) * CREW.repSales;
-  return SELLS[job.good] * CORNERS[job.place].take * skill * help * crowds * known * customers(s, job.good);
+  return SELLS[job.good] * CORNERS[job.place].take * turfSales(s, job.place) * skill * help * crowds * known * customers(s, job.good);
 }
 
 /** What an honest runner should hand you on a normal day, after their percentage. */

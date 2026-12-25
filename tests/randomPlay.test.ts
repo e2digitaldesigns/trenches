@@ -42,6 +42,8 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
       { type: 'buyStock', stock, qty: between(dice, 1, 50000) }, { type: 'buyStock', stock, qty: 1e9 }, { type: 'sellStock', stock, qty: between(dice, 1, 90000) }, { type: 'buyPaper' }, { type: 'printTip' }, { type: 'printCorrection' }, { type: 'toggleManagers' },
       { type: 'runStory', stock, kind: pick(dice, ['smear', 'puff']) }, { type: 'sec', choice: pick(dice, ['pay', 'lawyer', 'refuse']) },
     ] as Move[] : []),
+    { type: 'turf', choice: pick(dice, ['pay', 'split', 'refuse', 'leave']) }, { type: pick(dice, ['hitCrew', 'hitCrew', 'makePeace', 'bringIn', 'bringIn']), place },
+    { type: 'crewPrice', place, price: pick(dice, ['low', 'fair', 'high']) },
     { type: 'continue' }, { type: 'offer', yes: true }, { type: 'offer', yes: false },
     { type: 'cops', choice: pick(dice, ['run', 'shoot', 'bribe', 'surrender']) }, { type: 'goons', choice: pick(dice, ['pay', 'run', 'shoot']) },
     { type: 'mugging', choice: pick(dice, ['fight', 'handOver']) }, { type: 'robbery', choice: pick(dice, ['self', 'crew', 'victim', 'letGo']) }, { type: 'arrest', choice: pick(dice, ['bail', 'lawyer', 'dirtyCop', 'leave']) }, { type: 'theft', choice: pick(dice, ['forgive', 'fire', 'example', 'roughUp']) },

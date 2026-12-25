@@ -27,6 +27,7 @@ import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
+import { answerTurf, bringIn, hitCrew, makePeace, setCrewPrice, type TurfChoice } from './turf/turfMoves';
 import { toggleManagers } from './wall/managers';
 import { buyPaper, printCorrection, printTip, runStory } from './wall/paper';
 import { answerSec, type SecChoice } from './wall/sec';
@@ -49,7 +50,9 @@ export type CrewMove =
   | { type: 'hireDriver' | 'fireDriver'; id: number }
   | { type: 'handOff'; id: number; qty: number }
   | { type: 'buyRoom' | 'hireLawyer' | 'fireLawyer' | 'hireConsigliere' | 'fireConsigliere' }
-  | { type: 'takeTip'; index: number };
+  | { type: 'takeTip'; index: number }
+  | { type: 'hitCrew' | 'makePeace' | 'bringIn'; place: PlaceId }
+  | { type: 'crewPrice'; place: PlaceId; price: Rent };
 
 export type EstateMove =
   | { type: 'endDay' }
@@ -85,6 +88,7 @@ export type Answer =
   | { type: 'sec'; choice: SecChoice }
   | { type: 'fireDamage'; choice: FireChoice }
   | { type: 'strike'; choice: StrikeChoice }
+  | { type: 'turf'; choice: TurfChoice }
   | { type: 'continue' };
 
 /** Everything a player can do. Moves are plain data, so a run can be recorded and replayed. */
@@ -108,6 +112,7 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
     case 'rivalOffer': return move.type === 'rivalOffer' && answerRivalOffer(s, waiting, move.yes);
     case 'fundraiser': return move.type === 'fundraiser' && answerFundraiser(s, waiting, move.yes);
     case 'supplyDue': return move.type === 'supplyDue' && answerDue(s, waiting, move.choice);
+    case 'turf': return move.type === 'turf' && answerTurf(s, waiting, move.choice);
     case 'doyle':
     case 'stage':
       if (move.type !== 'continue') return false;
@@ -145,6 +150,10 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'fireConsigliere': return fireConsigliere(s);
     case 'takeTip': return takeTip(s, move.index);
     case 'guard': return setGuard(s, move.id, move.who);
+    case 'hitCrew': return hitCrew(s, move.place);
+    case 'makePeace': return makePeace(s, move.place);
+    case 'bringIn': return bringIn(s, move.place);
+    case 'crewPrice': return setCrewPrice(s, move.place, move.price);
     default: return manageEstate(s, move);
   }
 }

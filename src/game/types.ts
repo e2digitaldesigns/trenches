@@ -216,7 +216,31 @@ export interface FundraiserAsk {
   price: number;
 }
 
-export type Pending = DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
+/** A rival boss wants a word about your runner on his corners. */
+export interface TurfMeeting {
+  type: 'turf';
+  place: PlaceId;
+}
+
+/** Where you stand with the crew that runs a neighborhood. */
+export interface Turf {
+  /** Quiet until you put a runner on their corners. Gone once you've taken them out. */
+  status: 'quiet' | 'paying' | 'split' | 'war' | 'gone' | 'joined';
+  /** From 0 to 100. Hitting them wears it down. */
+  strength: number;
+  /** Once they work for you, from 0 to 100. Low loyalty means they buy less and talk when arrested. */
+  loyalty: number;
+  /** What they pay for your product once they work for you. */
+  price: Rent;
+  /** You've been at war with them. They remember. */
+  warred: boolean;
+  /** Out of business through this day. */
+  jailedUntil: number;
+  /** You can't hit them again before this day. */
+  nextHit: number;
+}
+
+export type Pending = TurfMeeting | DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
 
 /** What you agreed to buy straight from the source. */
 export interface SupplyDeal {
@@ -287,7 +311,8 @@ export type Notice =
   /** An older save moved to paying the crew a percentage. */
   | { type: 'newCrewRules' }
   | { type: 'rivalBought'; lot: string }
-  | { type: 'stockTip'; stock: StockId };
+  | { type: 'stockTip'; stock: StockId }
+  | { type: 'turfHit' | 'crewArrest'; line: string };
 
 /** What sold of one drug in one day, by you, the crew and the dealers who buy from you. */
 export interface DaySales {
@@ -323,6 +348,9 @@ export interface PlayerRecord {
   cleaned: number;
   lotsBought: number;
   audits: number;
+  /** Times you sent muscle after a rival crew, and crews you finished. */
+  crewHits: number;
+  crewsTaken: number;
   /** Everything you and the crew have sold, by drug. */
   sold: Bag;
 }
@@ -340,7 +368,7 @@ export interface MarketEvent {
 /** One kind of money made or spent. */
 export type LedgerLine =
   | 'sales' | 'crew' | 'commission' | 'route' | 'dealers' | 'rent' | 'loot'
-  | 'wages' | 'lieutenant' | 'consigliere' | 'muscle' | 'interest' | 'stolen' | 'law' | 'suppliers' | 'cleaning' | 'taxes' | 'stocks' | 'media' | 'fines' | 'buildings' | 'gear' | 'health' | 'donations';
+  | 'turf' | 'wages' | 'lieutenant' | 'consigliere' | 'muscle' | 'interest' | 'stolen' | 'law' | 'suppliers' | 'cleaning' | 'taxes' | 'stocks' | 'media' | 'fines' | 'buildings' | 'gear' | 'health' | 'donations';
 /** Money made is above zero, and money spent is below. */
 export type Ledger = Partial<Record<LedgerLine, number>>;
 
@@ -492,6 +520,8 @@ export interface GameState {
   nextAsk: number;
   /** Suppliers who have called you. */
   supplies: Partial<Record<GoodId, Supply>>;
+  /** The crews that run every neighborhood but yours. */
+  turf: Partial<Record<PlaceId, Turf>>;
   /** Random number generator state. Same seed and same moves always give the same run. */
   rng: number;
 }

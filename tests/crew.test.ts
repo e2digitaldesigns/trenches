@@ -14,7 +14,7 @@ import type { Arrest, Driver, GameState, Guard, PlaceId, Runner } from '../src/g
 const runner = (id: number, more: Partial<Runner> = {}): Runner => ({
   id, name: `Runner ${id}`, skill: 3, heat: 1, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more,
 });
-const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 7), stage: 'crew', day: 30, cash: 3e6, debt: 0, crew: [runner(1), runner(2)], ...more });
+const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 7), stage: 'crew', day: 30, cash: 3e6, debt: 0, crew: [runner(1), runner(2)], turf: {}, ...more });
 const posted = { place: 'midtown', good: 'acid', stock: 100, paid: 1000 } as const;
 
 function play(s: GameState, ...moves: Move[]): GameState {
