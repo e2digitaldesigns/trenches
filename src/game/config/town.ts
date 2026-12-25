@@ -13,7 +13,7 @@ export interface Spot {
 }
 
 export const SPOTS: readonly Spot[] = [
-  { id: 'gym', place: 'bronx', name: "Sully's Gym", about: 'Train to get tougher, so muggers think twice and you win more fights. Muscle for hire works out here too.', hires: 2 },
+  { id: 'gym', place: 'bronx', name: "Sully's Gym", about: 'Train to get tougher, so you win more fist fights. Every win raises your respect, and respect keeps muggers away. Muscle for hire works out here too.', hires: 2 },
   { id: 'pawn', place: 'bronx', name: 'Grand Concourse Pawn', about: 'Buys and sells guns, no questions asked.' },
   { id: 'hospital', place: 'harlem', name: 'Harlem Hospital', about: 'Patches you up, for a price.' },
   { id: 'barber', place: 'harlem', name: "Lenny's Barbershop", about: 'Everybody talks in a barber chair. A haircut buys you the gossip.' },
@@ -31,8 +31,8 @@ export const spotsIn = (place: PlaceId) => SPOTS.filter(spot => spot.place === p
 export const TOWN = {
   /** Training costs this much per level you already have, and takes a day. */
   trainPer: 1500, toughMax: 5,
-  /** Each level of toughness: better odds in a fight, and fewer muggers bother. */
-  fightPerTough: 0.05, mugCutPerTough: 0.08,
+  /** Each level of toughness: better odds once a fist fight starts. Winning fights raises your respect, and that's what keeps muggers away. */
+  fightPerTough: 0.05,
   gunBuy: 750, gunSell: 200,
   haircut: 150,
   /** Brannigan works his favorite borough for this many days. Cops are this much likelier there, and less likely elsewhere. */
