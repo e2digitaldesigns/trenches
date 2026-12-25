@@ -64,7 +64,7 @@ function badName({ rep }: Runner): Finding[] {
 
 function lastDay({ reports: [made], goals: [goal] }: Runner): Finding[] {
   if (made === undefined || !goal) return [];
-  if (made < 0) return [{ text: `They had to dump ${money(-made)} of product on their last day. That happens to everybody about one day in ${Math.round(1 / CREW.badDay)}.` }];
+  if (made < 0) return [{ text: `Bad day: the cops came around and they had to throw away ${money(-made)} worth of product. It's just bad luck, about one day in ${Math.round(1 / CREW.badDay)} for anybody. They didn't steal it.` }];
   const share = made / goal;
   if (share >= 0.95 || share < honestLow - 0.01) return [];
   return [{ text: `Their last day was slow, at ${round(share)} of the goal. Normal days land anywhere from ${round(honestLow)} to ${round(1 + CREW.daySpread)}.` }];

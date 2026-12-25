@@ -16,11 +16,14 @@ import type { GameState } from './types';
 /** What happens on arrival. Cops and goons never show up on the same ride. */
 export function streetEvents(s: GameState) {
   if (meetCops(s) || meetGoons(s)) return;
-  if (s.cash > 500 && chance(s, RULES.mugChance * robberyRate(s))) getMugged(s);
+  if (s.cash > 500 && !newInTown(s) && chance(s, RULES.mugChance * robberyRate(s))) getMugged(s);
   else if (room(s) > 0 && chance(s, RULES.findChance)) findBag(s);
   offerGear(s);
   meetFundraiser(s);
 }
+
+/** Muggers leave a new face alone for the first few days of an endless game. */
+const newInTown = (s: GameState) => isEndless(s) && s.day <= RULES.safeDays;
 
 function getMugged(s: GameState) {
   const lost = Math.round((s.cash * between(s, 10, 30)) / 100);

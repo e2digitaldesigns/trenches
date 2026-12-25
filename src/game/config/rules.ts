@@ -6,7 +6,10 @@ export const RULES = {
   debtRate: 0.1, debtLimit: 25000, debtMax: 1e12, logKeep: 200,
 
   stockChance: 0.85, minInStock: 3, spikeChance: 0.06, crashChance: 0.08,
-  mugChance: 0.08, findChance: 0.08, coatChance: 0.1, gunChance: 0.1,
+  mugChance: 0.08,
+  /** Endless games: nobody mugs you through this day, while you learn the ropes. */
+  safeDays: 5,
+  findChance: 0.08, coatChance: 0.1, gunChance: 0.1,
 
   copBase: 0.1, copPerUnit: 0.0012, copMax: 0.36, copPerStar: 0.06, maxStars: 5,
   shotHits: 0.34, aimBase: 0.4, aimPerGun: 0.12, doctorBelow: 70,

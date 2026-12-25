@@ -8,11 +8,17 @@ const guard = (id: number, guards: GuardPost = null): Guard => ({ id, name: `Gua
 const game = (more: Partial<GameState>, seed = 1): GameState => ({ ...newGame(0, seed), stage: 'crew', debt: 0, cash: 50000, ...more });
 
 test('a guard stops most muggings', () => {
-  const muggings = (muscle: Guard[]) => Array.from({ length: 1500 }, (_, seed) => applyMove(game({ muscle }, seed), { type: 'travel', to: 'harlem' })!)
+  const muggings = (muscle: Guard[]) => Array.from({ length: 1500 }, (_, seed) => applyMove(game({ muscle, day: 20 }, seed), { type: 'travel', to: 'harlem' })!)
     .filter(s => s.pending.some(p => p.type === 'mugging')).length;
   const alone = muggings([]);
   expect(alone).toBeGreaterThan(80);
   expect(muggings([guard(1, 'you')])).toBeLessThan(alone * 0.25);
+});
+
+test('nobody mugs you in your first few days', () => {
+  const mugged = Array.from({ length: 1500 }, (_, seed) => applyMove(game({}, seed), { type: 'travel', to: 'harlem' })!)
+    .filter(s => s.pending.some(p => p.type === 'mugging' || p.type === 'robbery') || s.notices.some(n => n.type === 'mugged'));
+  expect(mugged).toHaveLength(0);
 });
 
 test('one person can have up to three guards, and each one helps', () => {
