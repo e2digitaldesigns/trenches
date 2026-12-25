@@ -22,7 +22,7 @@ import { heal } from './hospital';
 import { answerOffer } from './offers';
 import { answerCaught, answerMugging, answerRobbery, type CaughtChoice, type MuggingChoice, type PaybackChoice } from './payback';
 import { bribeCops, callLawyer, runFromCops, shootCops, surrender, talkToCops } from './police';
-import { answerRusk, setRuskPay } from './rusk/answer';
+import { answerRusk, payRuskLate, setRuskPay } from './rusk/answer';
 import { checkStage } from './stages';
 import { moveBodega } from './town/bodegas';
 import { giveTo } from './town/causes';
@@ -47,7 +47,7 @@ export type FreeMove =
   | { type: 'stash'; good: GoodId; dir: 'in' | 'out'; qty: number }
   | { type: 'tossGun' | 'buyStashSpace' | 'heal' | 'finish' }
   | { type: 'donate'; amount?: number }
-  | { type: 'ruskPay'; paying: boolean }
+  | { type: 'ruskPay'; paying: boolean; late?: boolean }
   | { type: 'visit'; spot: SpotId; action: string }
   | { type: 'give'; cause: string; amount: number }
   | { type: 'bodega'; good: GoodId; dir: 'in' | 'out'; qty: number };
@@ -214,7 +214,7 @@ function act(s: GameState, move: Move): boolean {
     case 'heal': return heal(s);
     case 'donate': return donate(s, move.amount);
     case 'finish': return finish(s);
-    case 'ruskPay': return setRuskPay(s, move.paying);
+    case 'ruskPay': return move.late ? payRuskLate(s) : setRuskPay(s, move.paying);
     case 'visit': return visit(s, move.spot, move.action);
     case 'give': return giveTo(s, move.cause, move.amount);
     case 'bodega': return moveBodega(s, move.good, move.dir, move.qty);

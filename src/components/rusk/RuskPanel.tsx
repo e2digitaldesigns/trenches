@@ -23,6 +23,7 @@ export function RuskPanel() {
       <p><b>{ruskHold(s)}</b>. He's {ruskMood(s).toLowerCase()}.{paying && ` You pay him ${money(rusk.pay)} every ${RUSK.payEvery} days.`}</p>
       {!rusk.owned && (
         <div className="button-row">
+          {!!rusk.owed && <button className="hot" disabled={s.cash + s.bank < rusk.owed} onClick={() => play({ type: 'ruskPay', paying: true, late: true })}>Pay what you owe him, {money(rusk.owed)}</button>}
           {paying
             ? <button onClick={() => play({ type: 'ruskPay', paying: false })}>Stop paying him</button>
             : <button onClick={() => play({ type: 'ruskPay', paying: true })}>Put him on your payroll, {money(ruskPay(worth(s)))}</button>}

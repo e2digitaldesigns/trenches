@@ -30,7 +30,8 @@ function payday(s: GameState) {
   const { pay } = s.rusk;
   if (s.cash + s.bank < pay) {
     moveRusk(s, { mood: -20 });
-    say(s, `You couldn't pay Detective Rusk his ${money(pay)}. He noticed.`, 'bad');
+    s.rusk.owed = (s.rusk.owed ?? 0) + pay;
+    say(s, `You couldn't pay Detective Rusk his ${money(pay)}. He noticed. You can still make it up.`, 'bad');
     return;
   }
   const fromCash = Math.min(s.cash, pay);

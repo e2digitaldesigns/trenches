@@ -46,7 +46,7 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
     ] as Move[] : []),
     { type: 'turf', choice: pick(dice, ['pay', 'split', 'refuse', 'leave']) }, { type: pick(dice, ['hitCrew', 'hitCrew', 'makePeace', 'bringIn', 'bringIn']), place },
     { type: 'crewPrice', place, price: pick(dice, ['low', 'fair', 'high']) },
-    { type: 'rusk', choice: pick(dice, ['pay', 'info', 'dumb', 'payDouble', 'payUsual', 'refuse', 'giveUp', 'fakeName', 'hold', 'wear', 'skip', 'rivalStash', 'ownRunner', 'decline', 'own', 'release']) }, { type: 'ruskPay', paying: chance(dice, 0.5) },
+    { type: 'rusk', choice: pick(dice, ['pay', 'info', 'dumb', 'payDouble', 'payUsual', 'refuse', 'giveUp', 'fakeName', 'hold', 'wear', 'skip', 'rivalStash', 'ownRunner', 'decline', 'own', 'release']) }, { type: 'ruskPay', paying: chance(dice, 0.5) }, { type: 'ruskPay', paying: true, late: true },
     { type: 'visit', spot: pick(dice, ['gym', 'pawn', 'barber', 'diner']), action: pick(dice, ['train', 'buyGun', 'sellGun', 'vest', 'gossip', 'meet']) },
     { type: 'give', cause: pick(dice, CAUSES).key, amount: between(dice, 1, 60000) }, { type: 'donate', amount: between(dice, 1, 60000) },
     { type: 'bodega', good, dir: pick(dice, ['in', 'out']), qty: between(dice, 1, 80) },

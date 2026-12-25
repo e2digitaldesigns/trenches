@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { money } from '../../game/format';
+import { capAmount } from '../common/capAmount';
 
 interface Props {
   asked: number;
@@ -21,7 +22,7 @@ export function GiftAmount({ asked, max, effect, verb = 'Give', onGive, onCancel
     <form onSubmit={e => { e.preventDefault(); if (amount > 0) onGive(amount); }}>
       <p>They ask for {money(asked)}. You can give whatever you like.</p>
       <div className="amount">
-        <input inputMode="numeric" autoComplete="off" aria-label="How much to give" value={text} onFocus={e => e.target.select()} onChange={e => setText(e.target.value)} />
+        <input inputMode="numeric" autoComplete="off" aria-label="How much to give" value={text} onFocus={e => e.target.select()} onChange={e => setText(capAmount(e.target.value, max))} />
         <button type="button" onClick={() => setText(String(Math.min(asked, max)))}>What they ask</button>
         <button type="button" onClick={() => setText(String(Math.min(asked * 2, max)))}>Double</button>
       </div>

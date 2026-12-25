@@ -5,6 +5,7 @@ import './AmountDialog.css';
 import { amountSpec } from './amountSpec';
 import { Dialog } from './Dialog';
 import type { AmountRequest } from './dialogRequest';
+import { capAmount } from '../common/capAmount';
 
 interface Props {
   request: AmountRequest;
@@ -29,7 +30,7 @@ export function AmountDialog({ request, onClose }: Props) {
         <h2>{title}</h2>
         <p>{line}</p>
         <div className="amount">
-          <input inputMode="numeric" autoComplete="off" aria-label="Amount" autoFocus onFocus={e => e.target.select()} value={text} onChange={e => setText(e.target.value)} />
+          <input inputMode="numeric" autoComplete="off" aria-label="Amount" autoFocus onFocus={e => e.target.select()} value={text} onChange={e => setText(capAmount(e.target.value, max))} />
           <button type="button" onClick={() => setText(String(Math.ceil(max / 2)))}>Half</button>
           <button type="button" onClick={() => setText(String(max))}>Max</button>
         </div>

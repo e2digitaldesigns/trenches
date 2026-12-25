@@ -275,6 +275,8 @@ export interface RuskState {
   coverUntil: number;
   /** You have enough on him that he works for you. */
   owned: boolean;
+  /** A payment you missed, which you can still make up. */
+  owed?: number;
 }
 
 export type Pending = RuskMeeting | TurfMeeting | DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;

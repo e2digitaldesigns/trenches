@@ -45,3 +45,12 @@ test('an empty coat gets you stopped, not chased', () => {
   expect(stopped.length).toBeGreaterThan(0);
   for (const s of stopped) expect([s.stars, s.pending.some(p => p.type === 'cops')]).toEqual([3, false]);
 });
+
+test('a missed payment can be made up later', () => {
+  const s: GameState = { ...game({ cash: 0, bank: 0 }), rusk: { ...newGame(0, 4).rusk, heard: true, met: true, pay: 5000, mood: 50, owed: 5000 } };
+  expect(applyMove(s, { type: 'ruskPay', paying: true, late: true })).toBeNull();
+  const paid = applyMove({ ...s, cash: 9000 }, { type: 'ruskPay', paying: true, late: true })!;
+  expect(paid.cash).toBe(4000);
+  expect(paid.rusk.owed).toBe(0);
+  expect(paid.rusk.mood).toBe(60);
+});

@@ -120,3 +120,19 @@ export function setRuskPay(s: GameState, paying: boolean): boolean {
   }
   return true;
 }
+
+/** Makes up a missed payment. He gets back half of what missing it cost you. */
+export function payRuskLate(s: GameState): boolean {
+  const { rusk } = s;
+  const owed = rusk.owed ?? 0;
+  if (!owed || s.cash + s.bank < owed) return false;
+  const fromCash = Math.min(s.cash, owed);
+  s.cash -= fromCash;
+  s.bank -= owed - fromCash;
+  book(s, 'law', -owed);
+  s.record.bribesPaid += owed;
+  rusk.owed = 0;
+  moveRusk(s, { mood: 10, leverage: 2 });
+  say(s, `You paid Detective Rusk the ${money(owed)} you owed him. Late, but he took it.`);
+  return true;
+}
