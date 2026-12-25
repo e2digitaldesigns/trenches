@@ -62,3 +62,17 @@ test('an envelope calms an angry Rusk', () => {
   expect(applyMove(made, { type: 'ruskPay', paying: true, makeUp: true })).toBeNull();
   expect(applyMove({ ...s, rusk: { ...s.rusk, mood: 80 } }, { type: 'ruskPay', paying: true, makeUp: true })).toBeNull();
 });
+
+test('you pay Rusk only for what you pick, haggle, and a paid-off Rusk asks no favors', () => {
+  const s: GameState = { ...game({ cash: 900000, stage: 'crew' }), pending: [], rusk: { ...newGame(0, 4).rusk, heard: true, met: true, mood: 60, leverage: 30 } };
+  const asked = applyMove(s, { type: 'ruskDeal', action: 'ask', services: ['warnings', 'noFavors'] })!;
+  const { ask, floor } = asked.rusk.talk!;
+  const deal = applyMove(asked, { type: 'ruskDeal', action: 'offer', amount: Math.ceil(ask * floor / 100) * 100 })!;
+  expect(deal.rusk.services).toEqual(['warnings', 'noFavors']);
+  expect(ruskCover(deal)).toBe(1);
+  // With no favors, his meetings never ask for one.
+  for (let i = 0; i < 40; i++) {
+    const met = days({ ...deal, rng: i * 7919 + 1, rusk: { ...deal.rusk, nextMeet: deal.day + 1 } }, 2);
+    for (const p of met.pending) if (p.type === 'rusk') expect(['holdBag', 'promotion', 'double', 'ratCrew']).not.toContain(p.scene);
+  }
+});

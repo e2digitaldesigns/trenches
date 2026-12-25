@@ -1,4 +1,5 @@
 import { RUSK } from '../config/rusk';
+import { RUSK_DEAL } from '../config/ruskDeal';
 import { RULES } from '../config/rules';
 import { rivalAt } from '../config/turf';
 import { changeLoyalty, removeRunner, runners } from '../crew/members';
@@ -44,6 +45,15 @@ function weaken(s: GameState, meeting: RuskMeeting, by: number) {
   if (turf) turf.strength = Math.max(1, turf.strength - by);
 }
 
+
+/** A favor done for Rusk is worth something real: a payday he lets slide, and a star off your file. */
+function favorDone(s: GameState): string {
+  if (onPayroll(s)) s.rusk.freeWeeks = (s.rusk.freeWeeks ?? 0) + RUSK_DEAL.favorWeeks;
+  const star = s.stars > 0;
+  if (star) s.stars--;
+  return `${onPayroll(s) ? ' He\'ll let next payday slide' : ''}${star ? `${onPayroll(s) ? ', and' : ' He'} took a star off your file` : ''}${onPayroll(s) || star ? '.' : ''}`;
+}
+
 export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): boolean {
   if (!canChoose(s, meeting, choice)) return false;
   const cost = choiceCost(s, meeting, choice);
@@ -64,10 +74,10 @@ export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): 
       moveRusk(s, { mood: -15 });
       line = 'Rusk smiles like he\'s heard that before. He\'ll be around.';
       break;
-    case 'double:payDouble': spend(s, cost); moveRusk(s, { mood: 10, leverage: -5 }); line = `You paid Rusk ${money(cost)}. His captain will stay busy.`; break;
+    case 'double:payDouble': spend(s, cost); moveRusk(s, { mood: 10, leverage: -5 }); line = `You paid Rusk ${money(cost)}. His captain will stay busy.`; line += favorDone(s); break;
     case 'double:payUsual': spend(s, cost); moveRusk(s, { mood: -10 }); line = `You paid Rusk the usual ${money(cost)}. He didn't say thank you.`; break;
     case 'double:refuse': moveRusk(s, { mood: -20, leverage: 5 }); line = 'You told Rusk no. He wrote something down.'; break;
-    case 'ratCrew:giveUp': weaken(s, meeting, 15); moveRusk(s, { mood: 10, leverage: -10 }); line = `You gave Rusk ${crew}. They're weaker now, and Rusk knows you snitch. He can use that against you.`; break;
+    case 'ratCrew:giveUp': weaken(s, meeting, 15); moveRusk(s, { mood: 10, leverage: -10 }); line = `You gave Rusk ${crew}. They're weaker now, and Rusk knows you snitch. He can use that against you.`; line += favorDone(s); break;
     case 'ratCrew:fakeName':
       if (chance(s, 0.6)) { line = 'You gave Rusk a fake name. He bought it, for now.'; }
       else { moveRusk(s, { mood: -25 }); line = 'You gave Rusk a fake name, and he figured it out by morning. He is not happy.'; }
@@ -77,6 +87,7 @@ export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): 
       moveRusk(s, { mood: 5, leverage: 15 });
       if (chance(s, 0.25)) s.stars = Math.min(RULES.maxStars, s.stars + 1);
       line = "You held Rusk's bag, and you looked inside. Evidence from three of his cases. Now you know something about him.";
+      line += favorDone(s);
       break;
     case 'holdBag:refuse': moveRusk(s, { mood: -5 }); line = 'You told Rusk to hold his own bag.'; break;
     case 'wire:wear':
@@ -84,13 +95,14 @@ export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): 
       else { moveRusk(s, { mood: -40 }); line = 'Rusk patted you down and found the wire. He walked out without a word.'; }
       break;
     case 'wire:skip': line = 'You met Rusk with nothing on you. Just coffee.'; break;
-    case 'promotion:rivalStash': weaken(s, meeting, 20); moveRusk(s, { mood: 15, leverage: -10 }); line = `You gave Rusk ${crew}'s stash. He made the papers, and now he knows you're a snitch. That's one more thing he can hold over you.`; break;
+    case 'promotion:rivalStash': weaken(s, meeting, 20); moveRusk(s, { mood: 15, leverage: -10 }); line = `You gave Rusk ${crew}'s stash. He made the papers, and now he knows you're a snitch. That's one more thing he can hold over you.`; line += favorDone(s); break;
     case 'promotion:ownRunner': {
       const r = pick(s, runners(s));
       removeRunner(s, r);
       for (const other of s.crew) changeLoyalty(other, -10);
       moveRusk(s, { mood: 25, leverage: 5 });
       line = `You gave Rusk ${r.name}. He got his bust. Your crew noticed.`;
+      line += favorDone(s);
       break;
     }
     case 'promotion:refuse': moveRusk(s, { mood: -10 }); line = 'You told Rusk to find his own bust.'; break;

@@ -116,9 +116,10 @@ export function settleSetUp(s: GameState, move: RatMove): boolean {
   if (move.action === 'tape') {
     if (setUp.suspect !== 'rusk' || s.rusk.dead || s.rusk.leverage < RAT.tapeLeverage) return false;
     const back = right ? payBack(s, RAT.tapeBack) : 0;
+    if (right && s.rusk.pay > 0) s.rusk.freeWeeks = (s.rusk.freeWeeks ?? 0) + RAT.tapeFreeWeeks;
     s.town.setUp = undefined;
     say(s, right
-      ? `You reminded Rusk about the tape. ${money(back)} found its way back to you, out of the evidence room.`
+      ? `You reminded Rusk about the tape. ${money(back)} found its way back to you, out of the evidence room${s.rusk.pay > 0 ? `, and he's working the next ${RAT.tapeFreeWeeks} paydays for free` : ''}.`
       : 'You leaned on Rusk with the tape. He swears it wasn\'t him, and for once he might be telling the truth.', right ? 'good' : '');
     return true;
   }

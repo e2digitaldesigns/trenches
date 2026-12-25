@@ -3,3 +3,5 @@
 .rusk .track i{position:absolute;top:50%;width:14px;height:14px;border:2px solid var(--bg);border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
 .rusk p{margin-top:8px}
 .rusk .button-row{margin-top:12px}
+.rusk-services{margin:10px 0 0;padding-left:18px;font-size:15px}
+.rusk-services li{margin-top:4px}

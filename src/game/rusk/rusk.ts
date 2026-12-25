@@ -1,4 +1,5 @@
 import { RUSK } from '../config/rusk';
+import type { RuskService } from '../config/ruskDeal';
 import type { GameState, RuskState } from '../types';
 
 export const newRusk = (): RuskState => ({ heard: false, met: false, leverage: RUSK.startLeverage, mood: RUSK.startMood, pay: 0, nextMeet: 0, coverUntil: 0, owned: false });
@@ -9,18 +10,20 @@ export function moveRusk(s: GameState, { mood = 0, leverage = 0 }: { mood?: numb
   s.rusk.leverage = clamp(s.rusk.leverage + leverage, -100, 100);
 }
 
-export const onPayroll = (s: GameState) => s.rusk.pay > 0;
+export const onPayroll = (s: GameState) => s.rusk.pay > 0 && !s.rusk.dead;
+/** On the payroll for this. Older saves, which never chose, pay for everything. */
+export const covers = (s: GameState, service: RuskService) => onPayroll(s) && (!s.rusk.services || s.rusk.services.includes(service));
 /** What his payroll costs every payday, based on how big you are. */
 export const ruskPay = (worth: number) => Math.round(Math.min(RUSK.payMax, Math.max(RUSK.payMin, worth * RUSK.payShare)) / 500) * 500;
 
 /** How much he cuts the chance of your runners getting picked up. */
 export function ruskCover(s: GameState): number {
   if (s.rusk.owned || s.day <= s.rusk.coverUntil) return RUSK.coverOwned;
-  return onPayroll(s) && s.rusk.mood >= RUSK.coverMood ? RUSK.coverPaid : 1;
+  return covers(s, 'cover') && s.rusk.mood >= RUSK.coverMood ? RUSK.coverPaid : 1;
 }
 
 /** Chance he warns you before a rival crew hits your runner. */
-export const warnChance = (s: GameState) => (s.rusk.owned ? RUSK.warnOwned : onPayroll(s) && s.rusk.mood >= RUSK.warnMood ? RUSK.warnPaid : 0);
+export const warnChance = (s: GameState) => (s.rusk.dead ? 0 : s.rusk.owned ? RUSK.warnOwned : covers(s, 'warnings') && s.rusk.mood >= RUSK.warnMood ? RUSK.warnPaid : 0);
 /** An angry detective on your payroll feeds you lies, so you walk into trouble. */
 export const lying = (s: GameState) => !s.rusk.owned && onPayroll(s) && s.rusk.mood < RUSK.lieMood;
 

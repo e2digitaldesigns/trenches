@@ -1,3 +1,5 @@
+import { RUSK_DEAL } from '../config/ruskDeal';
+import { covers } from '../rusk/rusk';
 import { CORNERS, CREW } from '../config/crew';
 import { LEGAL } from '../config/legal';
 import { DIRTY_COP } from '../config/people';
@@ -91,7 +93,7 @@ function sendLawyer(s: GameState, arrest: Arrest, r: Runner): boolean {
 
 /** What the dirty cop wants to make an arrest disappear. */
 export const fixPrice = (s: GameState, { bail, seized }: Arrest) =>
-  Math.ceil(((bail * LEGAL.fixBail + seized * LEGAL.fixSeized) * (1 + s.record.dirtyFavors * LEGAL.fixPerFavor) * (s.rusk.owned ? 0.5 : 1)) / 50) * 50;
+  Math.ceil(((bail * LEGAL.fixBail + seized * LEGAL.fixSeized) * (1 + s.record.dirtyFavors * LEGAL.fixPerFavor) * (s.rusk.owned ? 0.5 : covers(s, 'fixes') ? 1 - RUSK_DEAL.fixOff : 1)) / 50) * 50;
 
 /** In an endless game you can only call Rusk once you've met him. */
 export const canCallRusk = (s: GameState) => !isEndless(s) || s.rusk.met;

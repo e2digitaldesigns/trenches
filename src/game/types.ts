@@ -1,4 +1,5 @@
 import type { RuskScene } from './config/rusk';
+import type { RuskService } from './config/ruskDeal';
 import type { Move } from './moves';
 
 export type GoodId = 'coke' | 'heroin' | 'acid' | 'weed' | 'speed' | 'ludes';
@@ -317,6 +318,14 @@ export interface RuskState {
   owned: boolean;
   /** Somebody had him killed. */
   dead?: boolean;
+  /** What you pay him for. Older saves, which never chose, get all of it. */
+  services?: RuskService[];
+  /** Terms you're still talking over. */
+  talk?: { services: RuskService[]; ask: number; floor: number; tries: number };
+  /** He won't talk terms before this day. */
+  sulkUntil?: number;
+  /** Paydays he's letting slide, for favors you did him. */
+  freeWeeks?: number;
   /** A payment you missed, which you can still make up. */
   owed?: number;
 }

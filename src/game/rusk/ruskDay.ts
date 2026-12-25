@@ -1,3 +1,4 @@
+import { covers } from './rusk';
 import { GOODS } from '../config/goods';
 import { RUSK, type RuskScene } from '../config/rusk';
 import { RIVALS } from '../config/turf';
@@ -28,6 +29,11 @@ export function ruskDay(s: GameState) {
 
 function payday(s: GameState) {
   const { pay } = s.rusk;
+  if (s.rusk.freeWeeks) {
+    s.rusk.freeWeeks--;
+    say(s, 'Rusk let this payday slide. You did him a favor.');
+    return;
+  }
   if (s.cash + s.bank < pay) {
     moveRusk(s, { mood: -20 });
     s.rusk.owed = (s.rusk.owed ?? 0) + pay;
@@ -40,7 +46,7 @@ function payday(s: GameState) {
   book(s, 'law', -pay);
   s.record.bribesPaid += pay;
   moveRusk(s, { leverage: 2 }); // every payment is one more thing on record
-  if (s.rusk.mood >= RUSK.starMood && s.stars > 0) {
+  if (covers(s, 'stars') && s.rusk.mood >= RUSK.starMood && s.stars > 0) {
     s.stars--;
     say(s, `You paid Detective Rusk ${money(pay)}, and a star came off your file.`);
   } else say(s, `You paid Detective Rusk ${money(pay)}.`);
@@ -93,11 +99,14 @@ function meet(s: GameState) {
   if (rusk.leverage >= RUSK.flipAt) return void s.pending.push({ type: 'rusk', scene: 'flip' });
   if (rusk.leverage <= RUSK.squeezeAt && chance(s, 0.6)) return void s.pending.push({ type: 'rusk', scene: 'squeeze' });
   const rivals = activeRivals(s);
-  const options: RuskScene[] = ['holdBag', 'promotion'];
-  if (onPayroll(s)) options.push('double');
-  if (rivals.length) options.push('ratCrew');
+  // Paid not to, he doesn't come asking for favors.
+  const favors = !covers(s, 'noFavors') || !s.rusk.services;
+  const options: RuskScene[] = favors ? ['holdBag', 'promotion'] : [];
+  if (onPayroll(s) && favors) options.push('double');
+  if (rivals.length && favors) options.push('ratCrew');
   if (rusk.mood >= 40) options.push('wire');
   if (s.crew.some(r => r.post)) options.push('paperwork');
+  if (!options.length) return;
   const scene = pick(s, options);
   const place: PlaceId | undefined = rivals.length ? pick(s, rivals).place : undefined;
   s.pending.push({ type: 'rusk', scene, place });

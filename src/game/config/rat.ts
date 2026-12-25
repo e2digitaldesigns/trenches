@@ -10,8 +10,10 @@ export const RAT = {
   hitterShare: 0.05, hitterMin: 100000, hitterTraced: 0.1,
   /** Killing a cop brings this many stars if it's traced back to you. */
   copKillStars: 5,
-  /** With the upper hand on Rusk, the tape gets you this share of what you lost back. */
-  tapeLeverage: 25, tapeBack: 0.5,
+  /** With the upper hand on Rusk, the tape gets you this share of what you lost back: all of it. */
+  tapeLeverage: 25, tapeBack: 1,
+  /** On top of that, he works the next few paydays for free. */
+  tapeFreeWeeks: 4,
   /** With the owner gone, his family will sign the store over for this many of his weeks. It's yours then: no rent, no cut, every space. */
   takeOverWeeks: 20, takeOverMin: 25000,
   /** Running a store you own, every week, per 100 spaces: the clerk's wages, and what the register takes in, which goes in the bank clean. People shop more where they respect you. */

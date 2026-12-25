@@ -27,6 +27,7 @@ import { checkStage } from './stages';
 import { moveBodega } from './town/bodegas';
 import { bodegaDeal, type DealAction } from './town/bodegaDeals';
 import { settleSetUp, type RatMove } from './town/rat';
+import { ruskDeal, type RuskDealMove } from './rusk/ruskDeal';
 import { giveTo } from './town/causes';
 import { visit } from './town/town';
 import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
@@ -54,7 +55,8 @@ export type FreeMove =
   | { type: 'give'; cause: string; amount: number }
   | { type: 'bodega'; good: GoodId; dir: 'in' | 'out'; qty: number }
   | ({ type: 'bodegaDeal' } & DealAction)
-  | ({ type: 'rat' } & RatMove);
+  | ({ type: 'rat' } & RatMove)
+  | ({ type: 'ruskDeal' } & RuskDealMove);
 
 export type CrewMove =
   | { type: 'hire' | 'fire' | 'raise' | 'recall' | 'checkBooks' | 'promote'; id: number }
@@ -224,6 +226,7 @@ function act(s: GameState, move: Move): boolean {
     case 'bodega': return moveBodega(s, move.good, move.dir, move.qty);
     case 'bodegaDeal': return bodegaDeal(s, move);
     case 'rat': return settleSetUp(s, move);
+    case 'ruskDeal': return ruskDeal(s, move);
     case 'signDeal': return signDeal(s, move.good, move.size);
     case 'order': return order(s, move.good, move.qty);
     case 'toggleDealers': return toggleDealers(s, move.good);
