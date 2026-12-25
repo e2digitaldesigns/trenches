@@ -25,7 +25,7 @@ export function GoodRow({ good, onOpen }: Props) {
 
   return (
     <div className={`market-row ${s.flags[good.id] ?? ''}`}>
-      <div><b>{good.name}</b><small>{owned}</small></div>
+      <div><b>{good.name}</b></div>
       <div>{price ? <PriceGauge good={good} price={price} /> : <span className="muted">Nobody has any today</span>}</div>
       <div className="actions">
         <button onClick={open('buy')} disabled={!maxBuy(s, good.id)} aria-label={`Buy ${good.name}`}>Buy</button>
@@ -33,6 +33,7 @@ export function GoodRow({ good, onOpen }: Props) {
           ? <button onClick={open('drop')} aria-label={`Drop ${good.name}`}>Drop</button>
           : <button className={have && (sellPrice(s, good.id) ?? 0) > paid ? 'hot' : undefined} onClick={open('sell')} disabled={!have || !price} aria-label={`Sell ${good.name}`}>Sell</button>}
       </div>
+      <small className="owned">{owned}</small>
       {reason && <PriceReason reason={reason} />}
     </div>
   );

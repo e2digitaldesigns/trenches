@@ -16,3 +16,4 @@
   .market-row .actions{grid-column:1/-1}
   .market-row .actions button{flex:1}
 }
+.market-row .owned{grid-column:1/-1}
