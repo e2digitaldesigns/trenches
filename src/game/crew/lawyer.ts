@@ -12,7 +12,7 @@ export function rollLawyer(s: GameState) {
     id: s.nextRunnerId++,
     name: pick(s, LAWYER_NAMES.filter(name => name !== s.lawyer?.name)),
     skill,
-    wage: points(skill) * LEGAL.feePerSkill + between(s, 0, LEGAL.feeSpread),
+    wage: Math.round(points(skill) * LEGAL.feePerSkill) + between(s, 0, LEGAL.feeSpread),
   };
 }
 

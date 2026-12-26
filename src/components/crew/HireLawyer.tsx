@@ -1,3 +1,4 @@
+import { RATING_INFO } from '../../game/config/ratings';
 import { useGame } from '../../state/useGame';
 import { Rating } from '../common/Rating';
 import { CandidateCard } from './CandidateCard';
@@ -13,7 +14,7 @@ export function HireLawyer() {
     >
       {candidate && (
         <CandidateCard name={candidate.name} wage={candidate.wage} full={false} onHire={() => play({ type: 'hireLawyer' })}>
-          <Rating label="Skill" value={candidate.skill} />
+          <Rating label="Skill" value={candidate.skill} info={RATING_INFO.lawyer.ability!} />
         </CandidateCard>
       )}
     </HireTab>

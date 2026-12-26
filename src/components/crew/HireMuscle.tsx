@@ -1,9 +1,10 @@
 import { MUSCLE } from '../../game/config/muscle';
 import { muscleRoom } from '../../game/crew/muscle';
 import { useGame } from '../../state/useGame';
-import { Rating } from '../common/Rating';
 import { CandidateCard } from './CandidateCard';
 import { HireTab } from './HireTab';
+import { HomeLine } from './HomeLine';
+import { PersonRatings } from './PersonRatings';
 
 export function HireMuscle() {
   const { state: s, play } = useGame();
@@ -16,7 +17,8 @@ export function HireMuscle() {
     >
       {s.muscleCandidates.map(m => (
         <CandidateCard key={m.id} name={m.name} wage={m.wage} full={s.muscle.length >= room} onHire={() => play({ type: 'hireMuscle', id: m.id })}>
-          <Rating label="Strength" value={m.strength} />
+          <PersonRatings role="muscle" ability={m.strength} person={m} />
+          <HomeLine person={m} />
         </CandidateCard>
       ))}
     </HireTab>

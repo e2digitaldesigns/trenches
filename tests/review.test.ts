@@ -3,9 +3,10 @@ import { reviewRunner } from '../src/game/crew/review';
 import { applyMove } from '../src/game/moves';
 import { emptyBag, newGame } from '../src/game/newGame';
 import type { GameState, Runner } from '../src/game/types';
+import { talent } from './people';
 
 const runner = (more: Partial<Runner> = {}): Runner => ({
-  id: 1, name: 'Izzy', skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 90, hiredOn: 1, skimmed: 0, reports: [], goals: [],
+  ...talent, id: 1, name: 'Izzy', skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 90, hiredOn: 1, skimmed: 0, reports: [], goals: [],
   post: { place: 'bronx', good: 'coke', stock: 40, paid: 9000 }, ...more,
 });
 const game = (r: Runner): GameState => ({ ...newGame(0, 5), stage: 'crew', day: 20, cash: 500000, debt: 0, crew: [r] });
@@ -26,7 +27,7 @@ describe('why a runner is short', () => {
     expect(line({}).text).toContain('no cocaine in your stash');
     const stash = { ...emptyBag(), coke: 50 };
     expect(line({ stash }).text).toContain('need a driver');
-    expect(line({ stash, drivers: [{ id: 5, name: 'Dash', skill: 60, wage: 1 }] }).text).toContain('driver should reach them');
+    expect(line({ stash, drivers: [{ ...talent, id: 5, name: 'Dash', skill: 60, wage: 1 }] }).text).toContain('driver should reach them');
   });
   test('a bad reputation is worth fixing', () => expect(reviewRunner(game(runner({ rep: 1 })), runner({ rep: 1 }))[0].flag).toBe('Bad reputation'));
   test('an unhappy runner needs a raise', () => expect(fixes({ loyalty: 30 })).toEqual(['raise']));

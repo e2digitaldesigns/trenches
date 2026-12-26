@@ -16,7 +16,7 @@ export const turfAt = (s: GameState, place: PlaceId): Turf | undefined => s.turf
 /** How strong you are, to compare with a crew. */
 export function might(s: GameState): number {
   const { perStrength, perRespect, lieutenant: boss, perGun } = TURF.might;
-  return s.muscle.reduce((sum, m) => sum + points(m.strength) * perStrength, 0) + s.respect * perRespect + (lieutenant(s) ? boss : 0) + s.guns * perGun;
+  return Math.round(s.muscle.reduce((sum, m) => sum + points(m.strength) * perStrength, 0)) + s.respect * perRespect + (lieutenant(s) ? boss : 0) + s.guns * perGun;
 }
 
 /** Chance of winning a fight with a crew. */

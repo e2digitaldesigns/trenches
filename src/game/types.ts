@@ -55,13 +55,26 @@ export interface Post {
   paid: number;
 }
 
-export interface Candidate {
+/** How good someone could get, and what a scout thinks. Players only hear the scout's opinion. */
+export interface Prospects {
+  potential: number;
+  scouted: number;
+}
+
+/** What runners, drivers and muscle have in common. Ratings run from 1 to 100. */
+export interface Talent extends Prospects {
+  /** Smart people spot undercovers, dodge the cops and know when not to swing. */
+  smarts: number;
+  /** Keeps cool when things go wrong. */
+  nerve: number;
+  /** The borough they grew up in. */
+  home: PlaceId;
+}
+
+export interface Candidate extends Talent {
   id: number;
   name: string;
-  /** From 1 to 100, like every rating. */
   skill: number;
-  /** Smart people spot undercovers. */
-  smarts: number;
   /** Their percentage of what they sell, from 0 to 1. */
   share: number;
   /** 0 to 100. Players never see this. */
@@ -82,7 +95,7 @@ export interface Runner extends Candidate {
 }
 
 /** Moves product from the stash to the crew. */
-export interface Driver {
+export interface Driver extends Talent {
   id: number;
   name: string;
   skill: number;
@@ -92,7 +105,7 @@ export interface Driver {
 /** Who a guard is protecting: you, a runner or driver by id, or nobody yet. */
 export type GuardPost = 'you' | number | null;
 
-export interface MuscleCandidate {
+export interface MuscleCandidate extends Talent {
   id: number;
   name: string;
   strength: number;

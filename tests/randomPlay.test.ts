@@ -11,6 +11,7 @@ import { crewStock } from '../src/game/selectors';
 import { bodegaValue } from '../src/game/town/bodegas';
 import type { GameState } from '../src/game/types';
 import { playMove, replay, startRun } from '../src/game/run';
+import { talent } from './people';
 
 /** Everything you have, with product counted at what it cost. */
 const equity = (s: GameState) => s.cash + s.bank - s.debt + crewStock(s) + bodegaValue(s) + GOODS.reduce((sum, g) => sum + s.bag[g.id] * s.paid[g.id] + s.stash[g.id] * s.stashPaid[g.id], 0)
@@ -65,7 +66,7 @@ test('random endless runs stay sane and replay exactly', () => {
     // Rich from the start, so the crew stage opens right away.
     run.state.cash = 5e6;
     // Half of them start with a lieutenant, which opens real estate too.
-    if (seed % 2) Object.assign(run.state, { crew: [{ id: 900, name: 'Izzy', skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 }], lieutenant: 900 });
+    if (seed % 2) Object.assign(run.state, { crew: [{ ...talent, id: 900, name: 'Izzy', skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 }], lieutenant: 900 });
     // Some have cleaned enough for Wall Street.
     if (seed % 4 === 3) Object.assign(run.state, { stage: 'wall', record: { ...run.state.record, cleaned: 2e7 }, bank: 3e7, wall: { ...run.state.wall, sec: { heat: 100, met: false, nextVisit: 0 } } });
     // And some have a few buildings that the IRS already has its eye on.
@@ -73,6 +74,8 @@ test('random endless runs stay sane and replay exactly', () => {
       run.state.irs = { heat: 100, met: true, nextVisit: 0 };
       run.state.properties = ['bronx1', 'bronx2', 'harlem3', 'coney2'].map(lot => ({ lot, paid: 500000, push: 'high', rent: 'high', mood: 40, strikeUntil: 0, closedUntil: 0, burned: lot === 'bronx1' }));
     }
+    // A few owe a supplier an order that's almost due.
+    if (seed % 5 === 2) run.state.supplies = { weed: { good: 'weed', deal: { good: 'weed', size: 0, endsOn: 6, bought: 0, owed: 0, dealers: false }, war: null, awayUntil: 0 } };
     run.state.record.sold = { coke: 1e4, heroin: 1e4, acid: 1e4, weed: 1e4, speed: 1e4, ludes: 1e4 };
     const start = structuredClone(run.state);
     for (let i = 0; i < 1500 && !run.state.over; i++) {

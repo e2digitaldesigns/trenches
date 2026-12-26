@@ -11,9 +11,10 @@ import { applyMove, type Move } from '../src/game/moves';
 import { emptyBag, newGame } from '../src/game/newGame';
 import { worth } from '../src/game/selectors';
 import type { Arrest, Driver, GameState, Guard, PlaceId, Runner } from '../src/game/types';
+import { talent } from './people';
 
 const runner = (id: number, more: Partial<Runner> = {}): Runner => ({
-  id, name: `Runner ${id}`, skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more,
+  ...talent, id, name: `Runner ${id}`, skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more,
 });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 7), stage: 'crew', day: 30, cash: 3e6, debt: 0, crew: [runner(1), runner(2)], turf: {}, rusk: { ...newGame(0, 7).rusk, met: true }, ...more });
 const posted = { place: 'midtown', good: 'acid', stock: 100, paid: 1000 } as const;
@@ -92,7 +93,7 @@ describe('getting paid', () => {
 });
 
 describe('deliveries', () => {
-  const driver: Driver = { id: 40, name: 'Dash', skill: 20, wage: 100 };
+  const driver: Driver = { ...talent, id: 40, name: 'Dash', skill: 20, wage: 100 };
   const waiting = (place: PlaceId, id = 1) => runner(id, { post: { place, good: 'acid', stock: 0, paid: 0 } });
   const stocked = (more: Partial<GameState>, seed = 1) => {
     const s = game({ stashSpace: 4000, stash: { ...emptyBag(), acid: 2000 }, stashPaid: { ...emptyBag(), acid: 1000 }, rng: seed, ...more });
@@ -119,11 +120,11 @@ describe('deliveries', () => {
       .filter(s => s.pending.some(p => p.type === 'robbery' && p.victim === driver.id && p.to === 1)).length;
     const alone = robbed([]);
     expect(alone).toBeGreaterThan(30);
-    expect(robbed([{ id: 60, name: 'Tank', strength: 100, wage: 1, guards: driver.id }])).toBeLessThan(alone * 0.3);
+    expect(robbed([{ ...talent, id: 60, name: 'Tank', strength: 100, wage: 1, guards: driver.id }])).toBeLessThan(alone * 0.3);
   });
 
   test('drivers are hired and let go like anyone else', () => {
-    const s = play(game({ driverCandidates: [driver], muscle: [{ id: 60, name: 'Tank', strength: 100, wage: 1, guards: null }] }), { type: 'hireDriver', id: 40 }, { type: 'guard', id: 60, who: 40 });
+    const s = play(game({ driverCandidates: [driver], muscle: [{ ...talent, id: 60, name: 'Tank', strength: 100, wage: 1, guards: null }] }), { type: 'hireDriver', id: 40 }, { type: 'guard', id: 60, who: 40 });
     expect(s.muscle[0].guards).toBe(40);
     const after = play(s, { type: 'fireDriver', id: 40 });
     expect([after.drivers, after.muscle[0].guards]).toEqual([[], null]);
@@ -219,7 +220,7 @@ describe('the lieutenant', () => {
 });
 
 test('missing payroll loses everyone on a daily wage, but not the runners', () => {
-  const after = play(game({ cash: 100, drivers: [{ id: 40, name: 'Dash', skill: 20, wage: 5000 }] }), { type: 'travel', to: 'harlem' });
+  const after = play(game({ cash: 100, drivers: [{ ...talent, id: 40, name: 'Dash', skill: 20, wage: 5000 }] }), { type: 'travel', to: 'harlem' });
   expect([after.drivers.length, after.crew.length]).toEqual([0, 2]);
 });
 
@@ -229,7 +230,7 @@ test('older saves get their money back and two drivers to choose from', () => {
   for (const key of ['drivers', 'driverCandidates', 'scaredUntil', 'ratedTo']) delete (old as Record<string, unknown>)[key];
   const { state } = restoreRun({ rules: 10, seed: 7, days: 0, moves: [], state: old })!;
   expect(state.cash).toBe(3e6 + 250000);
-  expect(state.crew[0]).toEqual({ id: 1, name: 'Izzy', skill: 80, smarts: 80, loyalty: 70, hiredOn: 5, skimmed: 0, share: 0.175, rep: 3, reports: [], goals: [], post: { place: 'coney', good: 'coke', stock: 0, paid: 0 } });
+  expect(state.crew[0]).toMatchObject({ id: 1, name: 'Izzy', skill: 80, smarts: 80, loyalty: 70, hiredOn: 5, skimmed: 0, share: 0.175, rep: 3, reports: [], goals: [], post: { place: 'coney', good: 'coke', stock: 0, paid: 0 } });
   expect([state.driverCandidates.length, state.notices]).toEqual([2, [{ type: 'newCrewRules' }]]);
   expect(restoreRun({ rules: 11, seed: 7, days: 0, moves: [], state })!.state.notices).toEqual([]);
 });

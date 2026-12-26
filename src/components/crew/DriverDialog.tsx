@@ -2,8 +2,9 @@ import { findDriver, stops } from '../../game/crew/drivers';
 import { guardsOf } from '../../game/crew/muscle';
 import { listNames, money } from '../../game/format';
 import { useGame } from '../../state/useGame';
-import { Rating } from '../common/Rating';
 import { Dialog } from '../dialogs/Dialog';
+import { HomeLine } from './HomeLine';
+import { PersonRatings } from './PersonRatings';
 
 interface Props {
   id: number;
@@ -19,7 +20,7 @@ export function DriverDialog({ id, onClose }: Props) {
   return (
     <Dialog onClose={onClose}>
       <h2>{driver.name}, driver</h2>
-      <div className="runner-facts"><Rating label="Skill" value={driver.skill} /></div>
+      <div className="runner-facts"><PersonRatings role="driver" ability={driver.skill} person={driver} /><HomeLine person={driver} /></div>
       <p>{money(driver.wage)} a day. Brings product from your stash to {n} runner{n > 1 && 's'} a day, starting with whoever is lowest.</p>
       <p>{guards.length ? `${listNames(guards)} ${guards.length > 1 ? 'ride' : 'rides'} along to keep robbers away.` : 'Nobody is guarding the car. Open one of your muscle to have them ride along.'}</p>
       <div className="dialog-buttons">

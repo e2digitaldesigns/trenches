@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { carelessness, points } from '../src/game/crew/ratings';
+import { rollTalent, scoutRead } from '../src/game/crew/talent';
 import { newGame } from '../src/game/newGame';
 import { restoreRun } from '../src/game/restoreRun';
 import type { GameState } from '../src/game/types';
@@ -24,6 +25,27 @@ test('a save from when ratings went to 5 keeps its whole crew, on the new scale'
   const s = once.state;
   expect(s.crew[0]).toMatchObject({ id: 1, name: 'Izzy', skill: 80, smarts: 20, share: 0.175, loyalty: 80 });
   expect(s.crew[0]).not.toHaveProperty('heat');
+  // Everyone gets the ratings they never had, and nobody's best days are behind them.
+  for (const [person, ability] of [[s.crew[0], 80], [s.muscle[0], 100], [s.drivers[0], 40]] as const) {
+    expect(Math.min(person.smarts, person.nerve)).toBeGreaterThan(0);
+    expect(person.potential).toBeGreaterThanOrEqual(ability);
+  }
+  expect(s.drivers[0].home).not.toBe('bronx');
   expect([s.muscle[0].strength, s.drivers[0].skill, s.consigliere?.skill, s.lieutenant]).toEqual([100, 40, 20, 1]);
   expect(restoreRun(once)!.state).toEqual(s); // opening it again changes nothing
+});
+
+test('potential is never below what someone already is, and the scout is sometimes wrong', () => {
+  const people = Array.from({ length: 400 }, (_, i) => rollTalent({ rng: i * 7919 }, 60));
+  for (const p of people) expect(Math.min(p.potential, p.scouted)).toBeGreaterThanOrEqual(60);
+  const wrong = people.filter(p => p.scouted !== p.potential).length / people.length;
+  expect(wrong).toBeGreaterThan(0.1);
+  expect(wrong).toBeLessThan(0.35);
+});
+
+test('the scout talks about room to grow, not a number', () => {
+  expect(scoutRead(60, { potential: 95, scouted: 95 })).toBe('High ceiling');
+  expect(scoutRead(60, { potential: 72, scouted: 72 })).toBe('Some room to grow');
+  expect(scoutRead(60, { potential: 62, scouted: 62 })).toBe('As good as they get');
+  expect(scoutRead(70, { potential: 70, scouted: 100 })).toBe('As good as they get'); // by now you can tell
 });

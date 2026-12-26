@@ -7,13 +7,14 @@ import { needsAction } from '../src/game/needsAction';
 import { newGame } from '../src/game/newGame';
 import { makeRightCost, wrongedDay } from '../src/game/town/wronged';
 import type { GameState, SetUp } from '../src/game/types';
+import { talent } from './people';
 
 /** The word is it was Ramón. */
 const accused = (culprit: SetUp['culprit']): GameState => {
   const s = newGame(0, 9);
   return {
     ...s, day: 10, at: 'harlem', cash: 2000000, debt: 0, stage: 'crew', rusk: { ...s.rusk, met: true, heard: true },
-    muscle: [{ id: 1, name: 'Brick', strength: 80, wage: 100, guards: null }],
+    muscle: [{ ...talent, id: 1, name: 'Brick', strength: 80, wage: 100, guards: null }],
     town: { ...s.town, setUp: { place: 'harlem', day: 9, loss: 400000, culprit, suspect: 'owner' } },
   };
 };

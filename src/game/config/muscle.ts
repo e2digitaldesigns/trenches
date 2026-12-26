@@ -4,6 +4,8 @@ export const MUSCLE = {
   /** Most guards one person can have. */
   perPerson: 3,
   wagePerStrength: 800, wageSpread: 400,
+  /** A strong guard with no sense is cheaper than a calm one: the wage goes from this share of normal, plus this much more at 100 Smarts. */
+  wageHothead: 0.7, wageCalm: 0.5,
   /** Share of trouble a guard stops: base plus this much per point of strength. The next guard stops the same share of what's left. */
   stopBase: 0.4, stopPerStrength: 0.11,
   /** Share of the money they save or win back that they keep, per point of strength. The strongest keep 10%. */

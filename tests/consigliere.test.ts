@@ -6,9 +6,10 @@ import { addUp, net } from '../src/game/ledger';
 import { applyMove, type Move } from '../src/game/moves';
 import { emptyBag, newGame } from '../src/game/newGame';
 import type { Consigliere, GameState, Runner } from '../src/game/types';
+import { talent } from './people';
 
 const adviser = (skill = 100): Consigliere => ({ id: 90, name: 'Mr. Feldman', skill });
-const runner = (id: number, more: Partial<Runner> = {}): Runner => ({ id, name: `R${id}`, skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more });
+const runner = (id: number, more: Partial<Runner> = {}): Runner => ({ ...talent, id, name: `R${id}`, skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 5), stage: 'crew', day: 20, cash: 100000, debt: 0, prices: { coke: 16000, acid: 4300 }, ...more });
 const play = (s: GameState, move: Move) => {
   const next = applyMove(s, move);
@@ -84,7 +85,7 @@ test('taking a tip does it and crosses it off', () => {
 });
 
 test('the books add up', () => {
-  const s = play(game({ drivers: [{ id: 3, name: 'Dash', skill: 20, wage: 3000 }], debt: 1000 }), { type: 'travel', to: 'harlem' });
+  const s = play(game({ drivers: [{ ...talent, id: 3, name: 'Dash', skill: 20, wage: 3000 }], debt: 1000 }), { type: 'travel', to: 'harlem' });
   expect(s.books.days[0]).toMatchObject({ wages: -3000, interest: -100 });
   expect(net(addUp([{ sales: 5, wages: -2 }, { sales: 1 }]))).toBe(4);
 });

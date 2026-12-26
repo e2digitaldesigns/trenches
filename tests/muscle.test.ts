@@ -3,8 +3,9 @@ import { buildMuscle, catchesLeft, exposure, guardsStop, muscleCut } from '../sr
 import { applyMove } from '../src/game/moves';
 import { newGame } from '../src/game/newGame';
 import type { GameState, Guard, GuardPost } from '../src/game/types';
+import { talent } from './people';
 
-const guard = (id: number, guards: GuardPost = null): Guard => ({ id, name: `Guard ${id}`, strength: 100, wage: 1000, guards });
+const guard = (id: number, guards: GuardPost = null): Guard => ({ ...talent, id, name: `Guard ${id}`, strength: 100, wage: 1000, guards });
 const game = (more: Partial<GameState>, seed = 1): GameState => ({ ...newGame(0, seed), stage: 'crew', debt: 0, cash: 50000, ...more });
 
 test('a guard stops most muggings', () => {
@@ -36,7 +37,7 @@ test('one person can have up to three guards, and each one helps', () => {
 });
 
 test('a guard is free again when their runner leaves', () => {
-  const runner = { id: 7, name: 'Izzy', skill: 20, smarts: 100, share: 0.15, rep: 3, loyalty: 50, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 };
+  const runner = { ...talent, id: 7, name: 'Izzy', skill: 20, smarts: 100, share: 0.15, rep: 3, loyalty: 50, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 };
   const s = game({ crew: [runner], muscle: [guard(1, 7)] });
   expect(exposure(s, 7)).toBeLessThan(0.1);
   expect(applyMove(s, { type: 'fire', id: 7 })!.muscle[0].guards).toBeNull();

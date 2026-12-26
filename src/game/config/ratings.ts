@@ -3,4 +3,43 @@ export const RATINGS = {
   max: 100,
   /** The formulas count in points from 1 to 5. This much of a rating makes one point. */
   perPoint: 20,
+  /** Where a new face's ratings land. */
+  newFace: [20, 100],
+  /** How often a scout's read of someone's potential is right, and how far off it is when it isn't. */
+  readRight: 0.75, readOff: 30,
+  /** Room to grow, as a scout sees it. */
+  highCeiling: 25, someRoom: 8,
 } as const;
+
+/** Every kind of person you can hire. */
+export type Role = 'runner' | 'driver' | 'muscle' | 'lawyer' | 'consigliere';
+export type RatingName = 'ability' | 'smarts' | 'nerve' | 'connections' | 'ethics' | 'potential' | 'reputation';
+
+/** What each rating means for the job, in the player's words. */
+export const RATING_INFO: Record<Role, Partial<Record<RatingName, string>>> = {
+  runner: {
+    ability: 'How well they sell.',
+    smarts: 'Spots undercovers and stays out of cuffs.',
+    nerve: 'Stays calm when robbed, and quiet when arrested.',
+    potential: 'How good they could get. It\'s a scout\'s guess, and scouts get it wrong sometimes.',
+    reputation: 'How the street sees them. Robbers pick on people nobody is afraid of.',
+  },
+  driver: {
+    ability: 'How well they drive, and how many runners they reach in a day.',
+    smarts: 'Picks routes that dodge the cops.',
+    nerve: 'Stays calm when pulled over or jumped.',
+    potential: 'How good they could get. It\'s a scout\'s guess, and scouts get it wrong sometimes.',
+  },
+  muscle: {
+    ability: 'How often they win a fight.',
+    smarts: 'Knows when not to swing, so the cops stay away.',
+    nerve: 'Stands their ground when they\'re outnumbered.',
+    potential: 'How strong they could get. It\'s a scout\'s guess, and scouts get it wrong sometimes.',
+  },
+  lawyer: {
+    ability: 'How often they win in court.',
+  },
+  consigliere: {
+    ability: 'How many suggestions you get each day, and how often they\'re right.',
+  },
+};

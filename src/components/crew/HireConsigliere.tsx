@@ -1,5 +1,6 @@
 import { cutShare } from '../../game/consigliere/hire';
 import { percent } from '../../game/format';
+import { RATING_INFO } from '../../game/config/ratings';
 import { useGame } from '../../state/useGame';
 import { Rating } from '../common/Rating';
 import { CandidateCard } from './CandidateCard';
@@ -15,7 +16,7 @@ export function HireConsigliere() {
     >
       {candidate && (
         <CandidateCard name={candidate.name} wage={`${percent(cutShare(candidate))} of what you bring in`} full={false} onHire={() => play({ type: 'hireConsigliere' })}>
-          <Rating label="Skill" value={candidate.skill} />
+          <Rating label="Skill" value={candidate.skill} info={RATING_INFO.consigliere.ability!} />
         </CandidateCard>
       )}
     </HireTab>

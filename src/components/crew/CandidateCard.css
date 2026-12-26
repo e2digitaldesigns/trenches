@@ -1,4 +1,6 @@
-.candidate{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+/* The button sits beside the name, so the ratings get the whole width. */
+.candidate{position:relative;padding:12px 0;border-bottom:1px solid var(--line)}
 .candidate>span{display:grid;gap:2px}
-.candidate b{font-size:18px}
+.candidate>span>b{display:flex;align-items:center;min-height:44px;padding-right:90px;font-size:18px}
+.candidate>button{position:absolute;top:12px;right:0}
 .candidate small{font-size:14px;color:var(--soft)}

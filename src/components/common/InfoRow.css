@@ -1,0 +1,5 @@
+.info-row{display:grid;grid-template-columns:88px minmax(0,1fr) 44px;align-items:center;column-gap:10px;width:100%;font-size:15px}
+.info-row .info{display:grid;place-items:center;width:44px;min-height:34px;padding:0;background:none}
+.info-row .info i{display:grid;place-items:center;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;font:700 13px/1 Georgia,serif;color:var(--soft)}
+.info-row .info[aria-expanded=true] i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.info-row small{grid-column:1/-1;padding:0 0 6px;font-size:14px;color:var(--soft)}

@@ -19,12 +19,11 @@ const toHundred = <T extends object>(person: T): T => {
   return rest as T;
 };
 
-const one = <T extends object>(person: T | null | undefined): T | null => (person ? toHundred(person) : null);
-const all = <T extends object>(people: readonly T[] | undefined): T[] => (people ?? []).map(toHundred);
-
-/** Moves an older save to ratings out of 100. */
+/** Moves an older save to ratings out of 100. Saves from before some of these jobs existed get empty lists. */
 export function upgradeRatings(state: GameState): GameState {
-  if (state.ratedTo) return state;
+  const change = state.ratedTo ? null : toHundred;
+  const one = <T extends object>(person: T | null | undefined): T | null => (person ? change?.(person) ?? person : null);
+  const all = <T extends object>(people: readonly T[] | undefined): T[] => (people ?? []).map(p => change?.(p) ?? p);
   return {
     ...state, ratedTo: RATINGS.max,
     crew: all(state.crew), candidates: all(state.candidates), muscle: all(state.muscle), muscleCandidates: all(state.muscleCandidates),

@@ -27,7 +27,7 @@ export function arrestChance(s: GameState, r: Runner): number {
   return (carelessness(r.smarts) * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat * calmer(s, r.post.place, 'arrests') * ruskCover(s) * (hasPull(s, r.post.place) ? CAUSE_TERMS.pullArrests : 1);
 }
 
-const bailFor = (s: GameState, r: Runner) => points(r.skill) * (CREW.bailPerSkill + CREW.bailPerDay * s.day);
+const bailFor = (s: GameState, r: Runner) => Math.round(points(r.skill) * (CREW.bailPerSkill + CREW.bailPerDay * s.day));
 
 /** A tip-off means they're coming no matter what. */
 export function checkArrest(s: GameState, r: Runner, tipped = false) {

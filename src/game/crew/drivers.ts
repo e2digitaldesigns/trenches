@@ -4,6 +4,7 @@ import { say } from '../log';
 import { between, pick } from '../rng';
 import type { Driver, GameState } from '../types';
 import { points, rollRating } from './ratings';
+import { DRIVER_HOMES, rollTalent } from './talent';
 
 function newDriver(s: GameState): Driver {
   const taken = new Set([...s.drivers, ...s.driverCandidates].map(d => d.name));
@@ -12,7 +13,8 @@ function newDriver(s: GameState): Driver {
     id: s.nextRunnerId++,
     name: pick(s, DRIVER_NAMES.filter(name => !taken.has(name))),
     skill,
-    wage: points(skill) * DRIVERS.wagePerSkill + between(s, 0, DRIVERS.wageSpread),
+    ...rollTalent(s, skill, DRIVER_HOMES),
+    wage: Math.round(points(skill) * DRIVERS.wagePerSkill) + between(s, 0, DRIVERS.wageSpread),
   };
 }
 

@@ -4,19 +4,22 @@ import { listNames, money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
 import { between, chance, pick } from '../rng';
-import type { GameState, Guard, GuardPost, MuscleCandidate } from '../types';
+import type { GameState, Guard, GuardPost, MuscleCandidate, PlaceId } from '../types';
 import { findDriver } from './drivers';
 import { findRunner } from './members';
 import { points, rollRating } from './ratings';
+import { rollTalent } from './talent';
 
 function newFace(s: GameState): MuscleCandidate {
   const taken = new Set([...s.muscle, ...s.muscleCandidates].map(m => m.name));
   const strength = rollRating(s);
+  const talent = rollTalent(s, strength);
   return {
     id: s.nextRunnerId++,
     name: pick(s, MUSCLE_NAMES.filter(name => !taken.has(name))),
     strength,
-    wage: points(strength) * MUSCLE.wagePerStrength + between(s, 0, MUSCLE.wageSpread),
+    ...talent,
+    wage: Math.round(points(strength) * MUSCLE.wagePerStrength * (MUSCLE.wageHothead + MUSCLE.wageCalm * talent.smarts / RATINGS.max)) + between(s, 0, MUSCLE.wageSpread),
   };
 }
 
@@ -29,6 +32,12 @@ export function rollMuscle(s: GameState) {
 export const muscleRoom = (s: GameState) => (s.crewRoom + s.drivers.length + 1) * MUSCLE.perPerson;
 export const guardsOf = (s: GameState, who: GuardPost) => (who === null ? [] : s.muscle.filter(m => m.guards === who));
 export const canGuard = (s: GameState, who: GuardPost) => who === null || guardsOf(s, who).length < MUSCLE.perPerson;
+
+/** Where a guard is: wherever the person they're guarding is. A driver is all over town. */
+export function guardPlace(s: GameState, { guards }: Guard): PlaceId | null {
+  if (guards === 'you') return s.at;
+  return guards === null ? null : findRunner(s, guards)?.post?.place ?? null;
+}
 
 /** How much of the usual trouble still gets through. */
 export function exposure(s: GameState, who: GuardPost): number {

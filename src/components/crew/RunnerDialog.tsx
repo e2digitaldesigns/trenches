@@ -1,4 +1,5 @@
 import { supplierOf } from '../../game/config/suppliers';
+import { RATING_INFO } from '../../game/config/ratings';
 import { findRunner } from '../../game/crew/members';
 import { bagSize, dailyGoal, handOffMax } from '../../game/crew/posts';
 import { daysWorked } from '../../game/crew/promotion';
@@ -6,10 +7,11 @@ import { lieutenantShare } from '../../game/crew/workDay';
 import { money, percent } from '../../game/format';
 import { useGame } from '../../state/useGame';
 import { Dots } from '../common/Dots';
-import { Rating } from '../common/Rating';
 import { Dialog } from '../dialogs/Dialog';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import { AssignForm } from './AssignForm';
+import { HomeLine } from './HomeLine';
+import { PersonRatings } from './PersonRatings';
 import { ReportChart } from './ReportChart';
 import { RunnerActions } from './RunnerActions';
 import './RunnerDialog.css';
@@ -31,7 +33,7 @@ export function RunnerDialog({ id, onOpen, onClose }: Props) {
   return (
     <Dialog onClose={onClose}>
       <h2>{r.name}{isBoss && ', your lieutenant'}</h2>
-      <div className="runner-facts"><Rating label="Skill" value={r.skill} /><Rating label="Smarts" value={r.smarts} /><Dots label="Reputation" value={r.rep} /></div>
+      <div className="runner-facts"><PersonRatings role="runner" ability={r.skill} person={r} /><Dots label="Reputation" value={r.rep} info={RATING_INFO.runner.reputation!} /><HomeLine person={r} at={post?.place} /></div>
       <p>{isBoss ? `Runs the street for ${percent(lieutenantShare(r))} of what the crew brings in.` : `Keeps ${percent(r.share)} of what they sell.`} {days ? `With you for ${days} day${days > 1 ? 's' : ''}.` : 'Started today.'}</p>
       {isBoss && r.reports.length > 0 && <p>Last time they took {money(r.reports[0])}.</p>}
       {post && (

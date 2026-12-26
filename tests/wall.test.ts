@@ -11,6 +11,7 @@ import { newsDay } from '../src/game/wall/news';
 import { stockPrice } from '../src/game/wall/stocks';
 import { buyCost, maxShares, saleValue } from '../src/game/wall/trading';
 import type { GameState, Property, Runner, WallStreet } from '../src/game/types';
+import { talent } from './people';
 
 const base = newGame(0, 5);
 const game = (wall: Partial<WallStreet> = {}, more: Partial<GameState> = {}): GameState => structuredClone({ ...base, stage: 'wall', day: 120, cash: 1e6, bank: 2e7, debt: 0, wall: { ...base.wall, ...wall }, ...more });
@@ -28,7 +29,7 @@ test('every company has a rival who agrees', () => {
 });
 
 test('Wall Street opens once you have cleaned enough, and the charts are already full', () => {
-  const boss: Runner = { id: 1, name: 'Izzy', skill: 60, smarts: 100, share: 0.1, rep: 3, loyalty: 90, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: null };
+  const boss: Runner = { ...talent, id: 1, name: 'Izzy', skill: 60, smarts: 100, share: 0.1, rep: 3, loyalty: 90, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: null };
   const open = (cleaned: number) => {
     const s = game({}, { stage: 'estate', crew: [boss], lieutenant: 1, record: { ...base.record, cleaned } });
     checkStage(s, STAGES);

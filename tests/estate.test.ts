@@ -6,8 +6,9 @@ import { newGame } from '../src/game/newGame';
 import { worth } from '../src/game/selectors';
 import { checkStage } from '../src/game/stages';
 import type { GameState, Property, Runner } from '../src/game/types';
+import { talent } from './people';
 
-const boss: Runner = { id: 1, name: 'Izzy', skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 };
+const boss: Runner = { ...talent, id: 1, name: 'Izzy', skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 };
 const game = (more: Partial<GameState> = {}): GameState => ({
   ...newGame(0, 5), stage: 'estate', day: 40, cash: 1e6, bank: 0, debt: 0, crew: [boss], lieutenant: 1, cashFloor: 0, ...more,
 });
