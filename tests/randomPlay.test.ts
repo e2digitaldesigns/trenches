@@ -5,6 +5,7 @@ import { CAUSES } from '../src/game/config/causes';
 import { GOODS } from '../src/game/config/goods';
 import { PLACES } from '../src/game/config/places';
 import { net } from '../src/game/ledger';
+import { everyone } from '../src/game/crew/connections';
 import type { Move } from '../src/game/moves';
 import { between, chance, pick } from '../src/game/rng';
 import { crewStock } from '../src/game/selectors';
@@ -50,6 +51,7 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
     { type: 'turf', choice: pick(dice, ['pay', 'split', 'refuse', 'leave']) }, { type: pick(dice, ['hitCrew', 'hitCrew', 'makePeace', 'bringIn', 'bringIn']), place },
     { type: 'streetMoney', place, about: pick(dice, ['crew', 'crew', 'loss'] as const), amount: between(dice, 500, 250000) }, { type: 'askSource', place, from: pick(dice, ['rusk', 'consigliere', 'hood'] as const) }, { type: 'trustReport', place, id: pick(dice, [null, 1, 2, 3, 4]) },
     { type: 'findRunner', place, guard: pick(dice, s.muscle)?.id ?? 0 }, { type: pick(dice, ['payRunner', 'payRunner', 'roughUpRunner', 'dropRunner'] as const), place }, { type: 'protectRunner', place, guard: pick(dice, s.muscle)?.id ?? 0 },
+    ...(chance(dice, 0.2) ? [{ type: 'callTie' as const, place: pick(dice, everyone(s).flatMap(p => p.knows?.place ?? [])) ?? place, person: pick(dice, everyone(s).filter(p => p.knows))?.id ?? 0 }] : []), ...(chance(dice, 0.1) ? [{ type: 'cutTie' as const, person: pick(dice, everyone(s))?.id ?? 0 }] : []),
     { type: 'crewPrice', place, price: pick(dice, ['low', 'fair', 'high']) },
     { type: 'rusk', choice: pick(dice, ['pay', 'info', 'dumb', 'payDouble', 'payUsual', 'refuse', 'giveUp', 'fakeName', 'hold', 'wear', 'skip', 'rivalStash', 'ownRunner', 'decline', 'own', 'release']) }, { type: 'ruskPay', paying: chance(dice, 0.5) }, { type: 'ruskPay', paying: true, late: true }, { type: 'ruskPay', paying: true, makeUp: true },
     { type: 'visit', spot: pick(dice, ['gym', 'pawn', 'barber', 'diner']), action: pick(dice, ['train', 'buyGun', 'sellGun', 'vest', 'gossip', 'meet']) },
@@ -74,6 +76,8 @@ test('random endless runs stay sane and replay exactly', () => {
     if (seed % 2) Object.assign(run.state, { crew: [{ ...talent, id: 900, name: 'Izzy', skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 }], lieutenant: 900 });
     // Others have someone who has earned the job.
     else run.state.crew = [{ ...talent, id: 901, name: 'Dee', skill: 60, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], goodDays: 10, skimmed: 0 }];
+    // A careless one with a full bag on the hottest corner won't last long.
+    if (seed % 4 === 2) Object.assign(run.state.crew[0], { smarts: 1, post: { place: 'midtown', good: 'weed', stock: 300, paid: 700 } });
     // Some have cleaned enough for Wall Street.
     if (seed % 4 === 3) Object.assign(run.state, { stage: 'wall', record: { ...run.state.record, cleaned: 2e7 }, bank: 3e7, wall: { ...run.state.wall, sec: { heat: 100, met: false, nextVisit: 0 } } });
     // And some have a few buildings that the IRS already has its eye on.
@@ -108,6 +112,10 @@ test('random endless runs stay sane and replay exactly', () => {
       expect(COMPANIES.every(c => s.wall.stocks[c.id].fair > 0 && s.wall.stocks[c.id].shares >= 0)).toBe(true);
       // A guard on an informant is only there while there's somebody to protect, and is the only one.
       for (const m of s.muscle) if (m.watching) expect([!!s.turf[m.watching]?.informant, s.muscle.filter(o => o.watching === m.watching).length, m.guards]).toEqual([true, 1, null]);
+      // Nobody in another crew shares a name with somebody else you know there.
+      const friends = everyone(s).flatMap(p => p.knows?.name ?? []);
+      expect(new Set(friends).size).toBe(friends.length);
+      expect(everyone(s).every(p => p.connections >= 0 && p.connections <= 100 && p.knows !== undefined)).toBe(true);
       expect(s.rival.lots.some(lot => s.properties.some(p => p.lot === lot))).toBe(false);
       expect(new Set(s.crew.filter(r => r.post).map(r => r.post?.place)).size).toBe(s.crew.filter(r => r.post).length);
     }
@@ -115,5 +123,5 @@ test('random endless runs stay sane and replay exactly', () => {
     expect(again.state).toEqual(run.state);
     if (seed === 1) expect(replay(0, seed, run.moves)).not.toEqual(run.state); // the extra cash isn't in the seed
   }
-  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser', 'hireConsigliere', 'fireConsigliere', 'sendConsigliere', 'sitDown', 'takeTip', 'streetMoney', 'trustReport', 'findRunner', 'payRunner', 'protectRunner', 'roughUpRunner', 'dropRunner', 'court', 'hireDriver', 'fireDriver', 'coverPlace', 'handOff', 'caught', 'rivalOffer', 'audit', 'fireDamage', 'strike', 'setRent', 'repair', 'buyFromRival', 'leanOnRival', 'buyStock', 'sellStock', 'buyPaper', 'runStory', 'printCorrection', 'printTip', 'toggleManagers', 'sec']) expect(used).toContain(type);
+  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser', 'hireConsigliere', 'fireConsigliere', 'sendConsigliere', 'sitDown', 'takeTip', 'streetMoney', 'trustReport', 'findRunner', 'payRunner', 'protectRunner', 'roughUpRunner', 'dropRunner', 'callTie', 'cutTie', 'court', 'hireDriver', 'fireDriver', 'coverPlace', 'handOff', 'caught', 'rivalOffer', 'audit', 'fireDamage', 'strike', 'setRent', 'repair', 'buyFromRival', 'leanOnRival', 'buyStock', 'sellStock', 'buyPaper', 'runStory', 'printCorrection', 'printTip', 'toggleManagers', 'sec']) expect(used).toContain(type);
 }, 180000);

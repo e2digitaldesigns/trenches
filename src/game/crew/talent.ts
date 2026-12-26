@@ -2,7 +2,7 @@ import { BEEF } from '../config/home';
 import { PLACES } from '../config/places';
 import { RATINGS } from '../config/ratings';
 import { between, chance, pick } from '../rng';
-import type { PlaceId, Prospects, Talent } from '../types';
+import type { Connected, PlaceId, Prospects, Talent } from '../types';
 import { rollRating } from './ratings';
 
 type Dice = { rng: number };
@@ -18,8 +18,8 @@ export function rollProspects(dice: Dice, ability: number): Prospects {
   return { potential, scouted: Math.max(ability, Math.min(RATINGS.max, potential + off)) };
 }
 
-/** Everything about a new face besides what they do for a living. */
-export function rollTalent(dice: Dice, ability: number, homes: readonly PlaceId[] = EVERYWHERE): Talent {
+/** Everything about a new face besides what they do for a living and who they know. */
+export function rollTalent(dice: Dice, ability: number, homes: readonly PlaceId[] = EVERYWHERE): Omit<Talent, keyof Connected> {
   return { smarts: rollRating(dice), nerve: rollRating(dice), ...rollProspects(dice, ability), ...rollRoots(dice, homes) };
 }
 

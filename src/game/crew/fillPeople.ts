@@ -1,6 +1,7 @@
 import { LEGAL } from '../config/legal';
 import { between } from '../rng';
 import type { GameState, Lawyer, PlaceId, Runner, Talent } from '../types';
+import { fillConnections } from './connections';
 import { rollRating } from './ratings';
 import { DRIVER_HOMES, rollProspects, rollTalent } from './talent';
 
@@ -23,13 +24,13 @@ function fillLawyer(l: Lawyer): Lawyer {
   return { ...l, type: 'criminal', connections: rollRating(dice), ethics: between(dice, LEGAL.dirtyUpTo + 1, LEGAL.cleanFrom - 1), ...rollProspects(dice, l.skill) };
 }
 
-/** Gives people hired before Smarts, Nerve, Potential and home boroughs their own. */
+/** Gives people hired before Smarts, Nerve, Potential, home boroughs and Connections their own. */
 export function fillPeople(s: GameState): GameState {
-  return {
+  return fillConnections({
     ...s,
     crew: s.crew.map(r => goodDays(s, fill(r, r.skill))), candidates: s.candidates.map(c => fill(c, c.skill)),
     muscle: s.muscle.map(m => fill(m, m.strength)), muscleCandidates: s.muscleCandidates.map(m => fill(m, m.strength)),
     drivers: s.drivers.map(d => fill(d, d.skill, DRIVER_HOMES)), driverCandidates: s.driverCandidates.map(d => fill(d, d.skill, DRIVER_HOMES)),
     lawyers: s.lawyers.map(fillLawyer), lawyerCandidate: s.lawyerCandidate && fillLawyer(s.lawyerCandidate),
-  };
+  });
 }

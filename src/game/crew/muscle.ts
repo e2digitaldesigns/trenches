@@ -7,6 +7,7 @@ import { book } from '../ledger';
 import { say } from '../log';
 import { between, chance, pick } from '../rng';
 import type { GameState, Guard, GuardPost, MuscleCandidate, PlaceId } from '../types';
+import { rollConnections } from './connections';
 import { findDriver } from './drivers';
 import { grown, worthTelling } from './growth';
 import { findRunner } from './members';
@@ -22,6 +23,7 @@ function newFace(s: GameState): MuscleCandidate {
     name: pick(s, MUSCLE_NAMES.filter(name => !taken.has(name))),
     strength,
     ...talent,
+    ...rollConnections(s, talent.home),
     wage: Math.round(points(strength) * MUSCLE.wagePerStrength * (MUSCLE.wageHothead + MUSCLE.wageCalm * talent.smarts / RATINGS.max)) + between(s, 0, MUSCLE.wageSpread),
   };
 }

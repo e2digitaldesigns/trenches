@@ -1,8 +1,10 @@
+import { CONNECTIONS } from '../config/connections';
 import { CREW, SELLS } from '../config/crew';
 import { placeById } from '../config/places';
 import { RULES } from '../config/rules';
 import { supplierOf } from '../config/suppliers';
 import { CREW_PRICES, CREW_ROLL, TURF, rivalAt } from '../config/turf';
+import { whoKnows } from '../crew/connections';
 import { changeLoyalty } from '../crew/members';
 import { beefRisk } from '../crew/beef';
 import { exposure, guardsOf, guardsStop } from '../crew/muscle';
@@ -129,7 +131,8 @@ function callHelp(s: GameState, place: PlaceId, turf: Turf) {
 
 /** At war they don't stay in their own borough. They come for you anywhere. */
 function comeForYou(s: GameState, place: PlaceId, turf: Turf) {
-  if (chance(s, reachOdds(place, turf) * (lying(s) ? RUSK.lies : 1))) strike(s, place);
+  const heard = whoKnows(s, place).some(p => p.knows.leaks) ? CONNECTIONS.leaks : 1;
+  if (chance(s, reachOdds(place, turf) * heard * (lying(s) ? RUSK.lies : 1))) strike(s, place);
 }
 
 /** They found out you roughed up one of their runners. They come for you once, even if you aren't at war. */
@@ -150,12 +153,25 @@ function strike(s: GameState, place: PlaceId) {
     say(s, `Detective Rusk warned you that ${crew} were coming for you. Everybody stayed inside that night.`, 'good');
     return;
   }
+  somebodyTalked(s, place);
   const elsewhere = s.crew.filter(r => r.post && r.post.place !== place && r.post.stock > 0);
   const stocked = (Object.keys(s.stash) as GoodId[]).filter(good => s.stash[good] > 0);
   const targets: (() => void)[] = [() => attackYou(s, crew)];
   if (elsewhere.length) targets.push(() => jump(s, crew, pick(s, elsewhere)));
   if (stocked.length) targets.push(() => robStash(s, crew, pick(s, stocked)));
   pick(s, targets)();
+}
+
+/** They knew where to look, because somebody on your crew knows one of them. You don't hear who. */
+function somebodyTalked(s: GameState, place: PlaceId) {
+  const talkers = whoKnows(s, place).filter(p => p.knows.leaks);
+  if (!talkers.length) return;
+  const { crew } = rivalAt(place)!;
+  const line = `Somebody on your crew knows one of ${crew}, and they've been hearing about you. They knew right where to look.`;
+  say(s, line, 'bad');
+  if (talkers.every(p => p.knows.told)) return;
+  for (const p of talkers) p.knows.told = true;
+  s.notices.push({ type: 'informant', title: 'Somebody has been talking', line: `${line} See who knows them in their profile, under Rivals.` });
 }
 
 function attackYou(s: GameState, crew: string) {

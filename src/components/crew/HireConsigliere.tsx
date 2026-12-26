@@ -6,6 +6,7 @@ import { Rating } from '../common/Rating';
 import { CompareConsiglieres } from '../consigliere/CompareConsiglieres';
 import { CandidateCard } from './CandidateCard';
 import { HireTab } from './HireTab';
+import { TieLine } from './TieLine';
 
 export function HireConsigliere() {
   const { state: { consigliere, consigliereCandidate: candidate }, play } = useGame();
@@ -20,6 +21,8 @@ export function HireConsigliere() {
       {candidate && !consigliere && (
         <CandidateCard name={candidate.name} wage={`${percent(cutShare(candidate))} of what you bring in`} full={false} onHire={hire}>
           <Rating label="Skill" value={candidate.skill} info={RATING_INFO.consigliere.ability!} />
+          <Rating label="Connections" value={candidate.connections} info={RATING_INFO.consigliere.connections!} />
+          <TieLine knows={candidate.knows} />
         </CandidateCard>
       )}
     </HireTab>

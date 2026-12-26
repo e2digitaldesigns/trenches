@@ -1,5 +1,6 @@
 import { CONSIGLIERE as C, CONSIGLIERE_NAMES } from '../config/consigliere';
 import { RATINGS } from '../config/ratings';
+import { rollConnections } from '../crew/connections';
 import { points, rollRating } from '../crew/ratings';
 import { money } from '../format';
 import { book, earned } from '../ledger';
@@ -17,6 +18,7 @@ export function rollConsigliere(s: GameState) {
     id: s.nextRunnerId++,
     name: pick(s, CONSIGLIERE_NAMES.filter(name => name !== s.consigliere?.name)),
     skill: rollRating(s),
+    ...rollConnections(s),
   };
 }
 

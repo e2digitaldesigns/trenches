@@ -3,4 +3,5 @@
 .compare thead th{font-size:18px;line-height:1.3}
 .compare thead small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
 .compare tbody tr{border-top:1px solid var(--line)}
+.compare tbody small{display:block;margin-top:4px;font-size:14px;color:var(--soft)}
 .compare tbody th{font-size:14px;font-weight:400;color:var(--soft)}

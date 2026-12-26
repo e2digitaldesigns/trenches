@@ -1,8 +1,10 @@
+import { RATINGS } from '../../game/config/ratings';
 import { rightOdds } from '../../game/consigliere/advise';
 import { cutShare } from '../../game/consigliere/hire';
 import { shortMoney } from '../../game/format';
 import { addUp, LEDGER_LINES, net } from '../../game/ledger';
 import { useGame } from '../../state/useGame';
+import { TieLine } from '../crew/TieLine';
 import { Dialog } from '../dialogs/Dialog';
 import './BooksDialog.css';
 import { BooksTable } from './BooksTable';
@@ -33,8 +35,9 @@ export function BooksDialog({ onClose }: Props) {
         )
         : <p>Nothing to show yet. Come back after a day or two.</p>}
       <p className="hint">
-        {consigliere.name} takes {Math.round(cutShare(consigliere) * 100)}% of what you bring in, and is right about {Math.round(rightOdds(consigliere) * 100)}% of the time. The books are always right. The advice isn't.
+        {consigliere.name} takes {Math.round(cutShare(consigliere) * 100)}% of what you bring in, and is right about {Math.round(rightOdds(consigliere) * 100)}% of the time. The books are always right. The advice isn't. Connections {consigliere.connections} of {RATINGS.max}.
       </p>
+      <TieLine knows={consigliere.knows} />
       <div className="dialog-buttons">
         <button onClick={() => { play({ type: 'fireConsigliere' }); onClose(); }}>Let them go</button>
         <button className="hot" onClick={onClose}>Done</button>

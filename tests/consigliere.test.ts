@@ -8,7 +8,7 @@ import { emptyBag, newGame } from '../src/game/newGame';
 import type { Consigliere, GameState, Runner } from '../src/game/types';
 import { talent } from './people';
 
-const adviser = (skill = 100): Consigliere => ({ id: 90, name: 'Mr. Feldman', skill });
+const adviser = (skill = 100): Consigliere => ({ id: 90, name: 'Mr. Feldman', connections: 0, skill });
 const runner = (id: number, more: Partial<Runner> = {}): Runner => ({ ...talent, id, name: `R${id}`, skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 5), stage: 'crew', day: 20, cash: 100000, debt: 0, prices: { coke: 16000, acid: 4300 }, ...more });
 const play = (s: GameState, move: Move) => {

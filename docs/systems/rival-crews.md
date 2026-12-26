@@ -24,12 +24,11 @@ Every new game rolls all five crews again, the same way for each, so any of them
 - If their supplier's people are there, you have to get through them first, so that's who you get a look at.
 - **Pay around** and people tell you what they've heard. See [Money on the street](#money-on-the-street).
 - **Ask somebody you know:** Rusk, your consigliere, or people in their borough. See [Asking somebody you know](#asking-somebody-you-know).
-- **Talk to one of their runners.** See [Talking to one of their runners](#talking-to-one-of-their-runners).
+- **Talk to one of their runners,** or somebody one of your own people knows. See [Talking to one of their runners](#talking-to-one-of-their-runners) and [Somebody who knows somebody](#somebody-who-knows-somebody).
 - **Losing tells you nothing** by itself. Your people barely got out. You can pay to find out why.
 - **If a boss turns you down for being weaker,** you know he's stronger than you were that day, and nothing else.
 - If Rusk weakens a crew, everything you've heard about their strength drops by the same amount.
 - **It gets old.** The top goes up 1 point every 2 days once you've been to war with them, because they could be hiring. Once a range is more than 35 wide, about 3 weeks after a fight, it's no use, and you're back to not enough information.
-- What's still to come is in [planning/crew-dossier.md](../planning/crew-dossier.md).
 
 You do see the real number for a crew that works for you.
 
@@ -48,6 +47,8 @@ In a crew's profile, you can put money on the street and see who talks. It works
 | A tenth of a serious offer | About 30 wide | About 29% either way | 53% of the time |
 | A serious offer | 24 wide | 20% either way | 75% |
 | Double or more | 14 wide | 10% either way | 90% |
+
+**Connections make it go further.** Your best-connected person counts, and nobody else: at 100 Connections your money goes 50% further, at 60 it's 30%. So with somebody at 100, a serious offer gets answers that are right 83% of the time instead of 75%, and the best there is costs a third less. The least anybody talks for stays the same.
 
 You see the odds before you pay. After that, nothing tells you which answers were wrong.
 
@@ -121,7 +122,26 @@ Every day after they first talk to you, there's a chance their boss works it out
 
 **How you can tell:** compare. Fake numbers don't match what other people say. Your only way out is to stop talking to them and find somebody new.
 
-**Your consigliere can help, if he knows somebody in that crew himself.** The chance of that is 12% to 60% for each crew, by his skill, and his box in the profile says whether he does. If so, asking him about the crew also gets you his word on whether to believe your runner. He's right as often as with his other advice, 59% to 95%.
+**Your consigliere can help, if he knows somebody in that crew himself.** The chance of that is 12% to 60% for each crew, by his Connections, and it's certain in a crew where he has a brother, cousin or friend. His box in the profile says whether he does. Somebody he put you on to himself doesn't count. If so, asking him about the crew also gets you his word on whether to believe your runner. He's right as often as with his other advice, 59% to 95%.
+
+## Somebody who knows somebody
+
+Anyone on your crew might know a person in a rival crew: runners, drivers, muscle, lawyers and your consigliere. You see it when you hire them, in their own window, and in that crew's profile under **Talk to one of their runners**. The better their Connections, the likelier it is, up to 3 in 10 at 100. About half the time it's the crew from where they grew up.
+
+**It's a way in.** Have your person call them, and they're willing to talk right away. It takes no day and no guard. From there it's the same as any other runner in a crew: pay them, protect them or rough them up, and their boss can find out. You still can't have more than one in each crew. The closer they are, the more you get, and the likelier they ask about you:
+
+| How they know them | Right if you pay | Right if you protect | Range on strength | Starts asking about you |
+| --- | --- | --- | --- | --- |
+| Brother | 90% | 95% | 14 wide | 2% a day |
+| Cousin | 87% | 92% | 16 wide | 1.5% a day |
+| Old friend | 85% | 90% | 18 wide | 1% a day |
+| Friend from school | 83% | 88% | 20 wide | 0.5% a day |
+
+**It works both ways.** Whether you use them or not, they can start asking your person about you. Nothing tells you when that happens. If you go to war with that crew, they come for you, your runners in other boroughs or your stash **half again as often**. The first time they do, you're told somebody on your crew knows one of them, but not who. Their profile lists everyone who does. If a boss finds out who's talking to you and starts feeding you fake numbers, he has them ask about you too.
+
+**To stop it,** tell your person to stay away from them. That ends it both ways for good, and you lose them as a runner to talk to. Letting your person go does the same.
+
+**It's personal.** A runner loses 10 loyalty if you tell them to stay away from somebody, and 20 if that person gets hurt or you rough them up. Nobody else has loyalty, so nobody else minds. Somebody who gets hurt or roughed up never talks to your person again.
 
 ## Who to believe
 
@@ -150,7 +170,7 @@ The profile keeps the last 15 reports on each crew, with who said it and what da
 
 **On their corners:** you sell 40% less there, and your runner can be hit any day (about 18%, depending on temper). A hit costs product, loyalty and respect, and sometimes a star.
 
-**Everywhere else:** once a day at most, they can come for you even if you have nobody in their borough. The chance is 6%, plus 0.2% for each point of strength they have, changed by temper. A crew at 22 with a normal temper is about 10% a day, and 18% with 40 more from their supplier. They pick one:
+**Everywhere else:** once a day at most, they can come for you even if you have nobody in their borough. The chance is 6%, plus 0.2% for each point of strength they have, changed by temper. A crew at 22 with a normal temper is about 10% a day, and 18% with 40 more from their supplier. If one of your people knows somebody in that crew who's been asking about you, it's half again as often. They pick one:
 
 - **You:** 10 to 25 health. It can kill you.
 - **A runner in another borough:** the same as being hit on their corners.

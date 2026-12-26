@@ -17,7 +17,7 @@ import { turfDay } from '../src/game/turf/turfDay';
 import type { Consigliere, GameState, Runner, SitDownWho, Supply, SupplyDeal, Turf } from '../src/game/types';
 import { talent } from './people';
 
-const adviser = (skill = 100): Consigliere => ({ id: 90, name: 'Mr. Feldman', skill, since: 20 });
+const adviser = (skill = 100): Consigliere => ({ id: 90, name: 'Mr. Feldman', connections: 0, skill, since: 20 });
 const runner = (): Runner => ({ ...talent, id: 1, name: 'R1', skill: 60, smarts: 100, share: 0.15, loyalty: 90, hiredOn: 1, rep: 3, post: { place: 'harlem', good: 'heroin', stock: 400, paid: 4000 }, reports: [], goals: [], skimmed: 0 });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 3), stage: 'crew', day: 20, cash: 5e7, debt: 0, consigliere: adviser(), ...more });
 const withTurf = (turf: Partial<Turf>, more: Partial<GameState> = {}): GameState => {

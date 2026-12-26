@@ -131,8 +131,8 @@ export const RUNNERS = {
   fed: 0.5, killed: 0.3,
   /** What he claims, as a share of the truth. Always lower, so you pick a fight you can't win. */
   fake: { strength: [0.45, 0.65], income: [0.5, 0.7], backup: [0.4, 0.7] },
-  /** Chance your consigliere knows somebody in a crew himself, per point of skill: 12% to 60%. Without that, he can't check on your informant. */
-  ownSource: 0.12,
+  /** Chance your consigliere knows somebody in a crew himself, at 100 Connections. Without that, he can't check on your informant. */
+  ownSource: 0.6,
 } as const;
 
 /** What you charge a crew that works for you, as a share of the street price, and how it moves their loyalty each day. */

@@ -194,7 +194,7 @@ describe('the fine', () => {
 
   test('only a good consigliere warns you about somebody shaky', () => {
     const shaky = { mayor: { ...fresh, used: true } };
-    const adviser = (skill: number) => ({ id: 9, name: 'Mr. Osei', skill });
+    const adviser = (skill: number) => ({ id: 9, name: 'Mr. Osei', connections: 0, skill });
     expect([warned(owing({ consigliere: adviser(80) }, shaky), mayor), warned(owing({ consigliere: adviser(40) }, shaky), mayor), warned(owing({ consigliere: adviser(80) }), mayor)]).toEqual([true, false, false]);
   });
 });

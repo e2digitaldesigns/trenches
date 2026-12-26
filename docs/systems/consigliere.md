@@ -25,7 +25,8 @@ Your top adviser. You can hire one once the crew stage opens (endless games only
 
 - In-between skills round the number of tips up.
 - His cut is a share of the day's profit from your sales, the crew, dealers, rent, stocks and your old route. He takes nothing on a day you lost money. It comes from cash first, then the bank.
-- Skill is his only rating. He has no loyalty, smarts, nerve or potential.
+- **Connections** is his other rating. It decides how many crews he has a source of his own in, and makes money on the street go further if he's your best-connected person. It doesn't change his advice or his cut, and it never grows.
+- He has no loyalty, smarts, nerve or potential.
 
 ## Hiring and firing
 

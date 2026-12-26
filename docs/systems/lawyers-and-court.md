@@ -7,7 +7,7 @@ You can keep 3. One looks for clients at a time, with a new one every 5 days. Th
 | Rating | What it does |
 | --- | --- |
 | Skill | Odds of winning. They keep 2% to 10% of the money they get back |
-| Connections | Up to 10% off bail and 20% off a fine, and hides dirty work |
+| Connections | Up to 10% off bail and 20% off a fine, and hides dirty work. It's the same rating everybody has, so it also makes [money on the street](rival-crews.md#money-on-the-street) go further. Only lawyers' Connections help in court |
 | Ethics | 40 or less will pay off a judge. 80 or more is trusted by judges, for 8% better odds |
 | Potential | 2 more skill for every win |
 

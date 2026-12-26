@@ -1,3 +1,5 @@
+import { TIES } from '../../game/config/connections';
+import { rivalAt } from '../../game/config/turf';
 import { adviceADay, rightOdds } from '../../game/consigliere/advise';
 import { cutShare } from '../../game/consigliere/hire';
 import { percent } from '../../game/format';
@@ -25,6 +27,7 @@ export function CompareConsiglieres({ current, candidate, onHire }: Props) {
       </thead>
       <tbody>
         <tr><th scope="row">Skill</th>{both.map(c => <td key={c.id}><RatingBar value={c.skill} /></td>)}</tr>
+        <tr><th scope="row">Connections</th>{both.map(c => <td key={c.id}><RatingBar value={c.connections} />{c.knows && <small>{c.knows.name}, {TIES[c.knows.how].label}, in {rivalAt(c.knows.place)!.crew}</small>}</td>)}</tr>
         <tr><th scope="row">Advice a day</th>{both.map(c => <td key={c.id}>Up to {adviceADay(c)}</td>)}</tr>
         <tr><th scope="row">Advice is right</th>{both.map(c => <td key={c.id}>{percent(rightOdds(c))}</td>)}</tr>
         <tr><th scope="row">Cut of earnings</th>{both.map(c => <td key={c.id}>{percent(cutShare(c))}</td>)}</tr>

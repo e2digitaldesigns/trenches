@@ -19,6 +19,7 @@ export function PersonRatings({ role, ability, person }: Props) {
       <Rating label={role === 'muscle' ? 'Strength' : 'Skill'} value={ability} info={info.ability!} />
       <Rating label="Smarts" value={person.smarts} info={info.smarts!} />
       <Rating label="Nerve" value={person.nerve} info={info.nerve!} />
+      <Rating label="Connections" value={person.connections} info={info.connections!} />
       <InfoRow label="Potential" info={info.potential!}><span>{scoutRead(ability, person)}</span></InfoRow>
     </>
   );

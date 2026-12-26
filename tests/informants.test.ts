@@ -173,14 +173,14 @@ describe('fake numbers', () => {
 });
 
 describe('a second opinion from your consigliere', () => {
-  const boss = (skill: number, id = 90) => ({ id, name: 'Mr. Feldman', skill, since: 20 });
+  const boss = (connections: number, id = 90) => ({ id, name: 'Mr. Feldman', skill: 60, connections, knows: null, since: 20 });
   const knowing = seeds(400).findIndex((_, id) => hasOwnSource(boss(60, id), 'harlem'));
   const stranger = seeds(400).findIndex((_, id) => !hasOwnSource(boss(100, id), 'harlem'));
   const ask: Move = { type: 'askSource', place: 'harlem', from: 'consigliere' };
   const opinions = (informant: Partial<Informant>, id: number) => seeds(800).map(rng => latest(nextDay(play(found({ talked: 20, ...informant }, { rng, consigliere: boss(60, id) }), ask))).opinion);
 
-  test('better ones know somebody in more crews, and never lose one', () => {
-    const knows = (skill: number) => share(seeds(2000), id => hasOwnSource(boss(skill, id), 'harlem'));
+  test('better connections mean somebody in more crews, and never lose one', () => {
+    const knows = (connections: number) => share(seeds(2000), id => hasOwnSource(boss(connections, id), 'harlem'));
     near(knows(20), 0.12);
     near(knows(100), 0.6);
     for (let id = 0; id < 200; id++) if (hasOwnSource(boss(40, id), 'park')) expect(hasOwnSource(boss(100, id), 'park')).toBe(true);

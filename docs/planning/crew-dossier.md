@@ -1,32 +1,6 @@
 # Plan: a dossier on every crew
 
-**Status:** iCon's idea, December 26, 2026. Steps 1, 2 and 3 are built: hidden strength, money on the street, asking Rusk, the consigliere or the neighborhood, and talking to a crew's runners. See [systems/rival-crews.md](../systems/rival-crews.md). iCon hasn't played steps 2 or 3 yet. Step 4 is below, with iCon's answers from December 26.
-
-**Why:** you have to be able to lose a war. You go to war on what you think you know.
-
-## Build order
-
-4. Connections, and people who know somebody on the other side.
-
-## How finding out works
-
-- If you don't know enough, the game says so and shows no number. A range should be tight enough to use: iCon said 50 to 70 apart is too wide.
-- The more you find out, the closer the guess gets.
-- Information gets old. What you heard a month ago is worth less than what you heard today, and crews keep growing the whole time.
-- Some of what you're told is wrong, because nobody outside knows how a crew really works.
-
-## What's in it
-
-- How strong they really are.
-- How much they sell, in their own borough and everywhere else.
-- Whether they have a supplier, and how much muscle that supplier can send.
-- Who said each thing, and when, so you can decide who to believe.
-
-## Where it comes from
-
-| Who | How |
-| --- | --- |
-| Your own people | Someone who knows somebody on the inside |
+**Status:** iCon's idea, December 26, 2026. All four steps are built, and [systems/rival-crews.md](../systems/rival-crews.md) says how it works. iCon hasn't played steps 2, 3 or 4 yet, so this file stays until the numbers below are settled. Then it can go.
 
 ## Numbers Claude picked for step 3
 
@@ -41,15 +15,17 @@ iCon started from half a serious offer, 80%, 85%, 50%, 1 in 4, and 4% or 1% a da
 | Of the runners who get hurt, how many die | 3 in 10 |
 | Fake numbers, as a share of the truth | Strength 45% to 65%, income 50% to 70%, supplier 40% to 70% |
 | When a crew finds out you roughed somebody up | They come for you once the next day. It doesn't start a war |
-| Chance your consigliere knows somebody in a crew | 12% to 60%, by his skill |
 
-## Connections
+## Numbers Claude picked for step 4
 
-A new rating for your people: who they know. Better connections make it easier to get information.
+| What | Number |
+| --- | --- |
+| How much further money on the street goes | 50% with somebody at 100 Connections. Only the best-connected person counts |
+| Chance somebody knows a person in a rival crew | 3 in 10 at 100 Connections, 1 in 5 or so on average. Half of those are from where they grew up, if a crew runs it |
+| How much better their answers are | 10 points for a brother, 7 for a cousin, 5 for an old friend, 3 for a friend from school |
+| How often they start asking about you | 2%, 1.5%, 1% and 0.5% a day, in the same order |
+| What that does | That crew comes for you half again as often in a war |
+| A runner's loyalty | 10 less if you tell them to stay away from somebody, 20 if that person gets hurt |
+| Chance your consigliere has a source of his own in a crew | 12% to 60%, now by his Connections instead of his skill |
 
-- **They make money on the street go further.**
-- **Lawyers** have them, and so can your consigliere, runners and the rest of the crew.
-- **Somebody who knows somebody.** Your runner might know a person in the Lenox Kings. Then you have a way in, and you can offer that person money or protection to talk.
-- **It's any relationship, not just family.** Brothers, cousins, old friends, or kids from the same middle school where one stood up for the other against a bully.
-- **How close they are matters.** The better the relationship, the more you get out of it.
-- **It works both ways.** The person on the other side could be asking about you.
+People already on a crew when a save is updated get Connections, and some of them know somebody. Lawyers keep the rating they had.

@@ -5,6 +5,7 @@ Guards protect you, a runner or a driver, up to 3 each. Three new faces every 5 
 - **Strength:** each guard stops 51% to 95% of robberies. More guards stop most of what's left.
 - **Smarts:** hotheads make a scene, and the cops notice.
 - **Nerve:** holds up better when a whole crew comes, and more likely to make it back from a failed hit.
+- **Connections:** makes money on the street go further, if they're your best-connected person. See [rival-crews.md](rival-crews.md#money-on-the-street).
 - **Potential:** 5 more strength each time they stop or catch a robber.
 - **Home borough:** 10 more strength there.
 

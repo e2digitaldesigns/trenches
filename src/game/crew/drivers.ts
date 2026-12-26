@@ -3,17 +3,20 @@ import { money } from '../format';
 import { say } from '../log';
 import { between, pick } from '../rng';
 import type { Driver, GameState, PlaceId } from '../types';
+import { rollConnections } from './connections';
 import { points, rollRating } from './ratings';
 import { DRIVER_HOMES, rollTalent } from './talent';
 
 function newDriver(s: GameState): Driver {
   const taken = new Set([...s.drivers, ...s.driverCandidates].map(d => d.name));
   const skill = rollRating(s);
+  const talent = rollTalent(s, skill, DRIVER_HOMES);
   return {
     id: s.nextRunnerId++,
     name: pick(s, DRIVER_NAMES.filter(name => !taken.has(name))),
     skill,
-    ...rollTalent(s, skill, DRIVER_HOMES),
+    ...talent,
+    ...rollConnections(s, talent.home),
     wage: Math.round(points(skill) * DRIVERS.wagePerSkill) + between(s, 0, DRIVERS.wageSpread),
   };
 }

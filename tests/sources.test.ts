@@ -9,7 +9,7 @@ import { sourcePrice } from '../src/game/turf/sources';
 import type { CrewReport, GameState, PlaceId, Range, RuskState, Source, Turf } from '../src/game/types';
 
 const game = (rusk: Partial<RuskState> = {}, more: Partial<GameState> = {}, turf: Partial<Turf> = {}): GameState => {
-  const s: GameState = { ...newGame(0, 3), stage: 'crew', day: 20, cash: 3e6, debt: 0, consigliere: { id: 90, name: 'Mr. Feldman', skill: 60, since: 20 }, ...more };
+  const s: GameState = { ...newGame(0, 3), stage: 'crew', day: 20, cash: 3e6, debt: 0, consigliere: { id: 90, name: 'Mr. Feldman', connections: 0, skill: 60, since: 20 }, ...more };
   const harlem: Turf = { ...s.turf.harlem!, strength: 60, start: 60, backup: 45, weekly: 120000, ...turf };
   return { ...s, rusk: { ...s.rusk, met: true, nextMeet: 999, ...rusk }, turf: { ...s.turf, harlem } };
 };

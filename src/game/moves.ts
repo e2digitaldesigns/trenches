@@ -40,7 +40,7 @@ import { order } from './suppliers/order';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
-import { dropRunner, findRunner, payRunner, protectRunner, roughUpRunner } from './turf/informants';
+import { callTie, cutTie, dropRunner, findRunner, payRunner, protectRunner, roughUpRunner } from './turf/informants';
 import { askSource } from './turf/sources';
 import { putMoneyOut, type AskAbout } from './turf/streetMoney';
 import { answerTurf, believe, bringIn, hitCrew, makePeace, setCrewPrice, type TurfChoice } from './turf/turfMoves';
@@ -89,6 +89,9 @@ export type CrewMove =
   | { type: 'askSource'; place: PlaceId; from: Source }
   /** Send a guard to find one of their runners, or put one on the runner you found. */
   | { type: 'findRunner' | 'protectRunner'; place: PlaceId; guard: number }
+  /** Have somebody on your crew call the person they know there, or tell them to have nothing to do with them. */
+  | { type: 'callTie'; place: PlaceId; person: number }
+  | { type: 'cutTie'; person: number }
   | { type: 'payRunner' | 'roughUpRunner' | 'dropRunner'; place: PlaceId }
   /** Which report on a crew to go by. Null for the newest. */
   | { type: 'trustReport'; place: PlaceId; id: number | null }
@@ -212,6 +215,8 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'askSource': return askSource(s, move.place, move.from);
     case 'findRunner': return findRunner(s, move.place, move.guard);
     case 'protectRunner': return protectRunner(s, move.place, move.guard);
+    case 'callTie': return callTie(s, move.place, move.person);
+    case 'cutTie': return cutTie(s, move.person);
     case 'payRunner': return payRunner(s, move.place);
     case 'roughUpRunner': return roughUpRunner(s, move.place);
     case 'dropRunner': return dropRunner(s, move.place);

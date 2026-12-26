@@ -1,5 +1,6 @@
 import { TALKERS, WITNESSES } from '../config/talkers';
 import { STREET_MONEY, rivalAt } from '../config/turf';
+import { streetReach } from '../crew/connections';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
@@ -26,6 +27,12 @@ export function seriousOffer(s: GameState, about: AskAbout): number {
 /** Less than this and nobody talks. */
 export const leastOffer = (s: GameState, about: AskAbout) => Math.round(seriousOffer(s, about) * STREET_MONEY.least);
 
+/** How an offer compares with a serious one. Somebody who knows people makes it go further. */
+export const offerSize = (s: GameState, about: AskAbout, amount: number) => amount / seriousOffer(s, about) * streetReach(s);
+
+/** The least that gets you the best answers there are, to the next $500. */
+export const bestOffer = (s: GameState, about: AskAbout) => Math.ceil(seriousOffer(s, about) * STREET_MONEY.most / streetReach(s) / 500) * 500;
+
 /** What an offer of this size gets you. */
 export function quality(size: number): Quality {
   const { little, serious, top, most } = STREET_MONEY;
@@ -50,7 +57,7 @@ export function putMoneyOut(s: GameState, place: PlaceId, about: AskAbout, amoun
   const turf = turfAt(s, place);
   const cost = Math.round(amount);
   if (!turf || !(about === 'crew' ? canAskAround : canAskWhy)(s, turf) || !(cost >= leastOffer(s, about))) return false;
-  const offer: StreetOffer = { size: cost / seriousOffer(s, about), due: s.day + STREET_MONEY.days };
+  const offer: StreetOffer = { size: offerSize(s, about, cost), due: s.day + STREET_MONEY.days };
   if (!spend(s, cost)) return false;
   book(s, 'turf', -cost);
   const { crew } = rivalAt(place)!;

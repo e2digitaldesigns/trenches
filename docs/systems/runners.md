@@ -11,6 +11,7 @@ All ratings run from 1 to 100. New faces start between 20 and 100.
 | Skill | How much they sell. Skill 100 sells about twice what skill 20 does. Also sets their percentage (10% to 20%) and bail |
 | Smarts | Fewer arrests |
 | Nerve | Gives up less when robbed, and talks less when arrested |
+| Connections | Your best-connected person makes [money on the street](rival-crews.md#money-on-the-street) go further. Anybody can [know somebody in a rival crew](rival-crews.md#somebody-who-knows-somebody) |
 | Potential | How good they can get. You only see a scout's guess, which is wrong about a quarter of the time |
 | Reputation | 0 to 5, starts at 3. More sales and fewer robberies |
 | Loyalty | **Hidden.** You only hear when they seem unhappy (under 40) |
@@ -39,7 +40,7 @@ The other boroughs belong to rival crews. See [rival-crews.md](rival-crews.md).
 ## Loyalty
 
 - **Up:** a raise (2 points more percentage, +15), bail (+10), a lawyer getting them off (+10), getting back what was stolen from them (+10), forgiving a thief (+20).
-- **Down:** checking the books of someone honest (-10), letting a robbery go (-8), giving Rusk one of your runners (-10 for the rest), signing with the militia (-15), being hit in a war (-10).
+- **Down:** checking the books of someone honest (-10), letting a robbery go (-8), giving Rusk one of your runners (-10 for the rest), signing with the militia (-15), being hit in a war (-10), being told to stay away from somebody they know in a rival crew (-10), that person getting hurt over you (-20).
 - **Under 60** they may start stealing, more often the lower it gets.
 - **Under 15** there's a 10% chance a day they leave with whatever they're holding.
 

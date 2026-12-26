@@ -4,6 +4,7 @@ import { money } from '../format';
 import { say } from '../log';
 import { between, pick } from '../rng';
 import type { GameState, Lawyer } from '../types';
+import { rollConnections } from './connections';
 import { improve } from './growth';
 import { points, rollRating } from './ratings';
 import { rollProspects } from './talent';
@@ -17,7 +18,7 @@ export function rollLawyer(s: GameState) {
     name: pick(s, LAWYER_NAMES.filter(name => !taken.has(name))),
     type: 'criminal',
     skill,
-    connections: rollRating(s),
+    ...rollConnections(s),
     ethics: between(s, 1, RATINGS.max),
     ...rollProspects(s, skill),
     wage: Math.round(points(skill) * LEGAL.feePerSkill) + between(s, 0, LEGAL.feeSpread),

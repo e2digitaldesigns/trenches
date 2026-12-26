@@ -1,6 +1,7 @@
 import { CREW, NAMES } from '../config/crew';
 import { between, pick } from '../rng';
 import type { Candidate, GameState } from '../types';
+import { rollConnections } from './connections';
 import { points, rollRating } from './ratings';
 import { rollTalent } from './talent';
 
@@ -10,11 +11,13 @@ export const shareFor = (skill: number) => Math.round((CREW.shareBase + points(s
 function newCandidate(s: GameState): Candidate {
   const taken = new Set([...s.crew, ...s.candidates].map(r => r.name));
   const skill = rollRating(s);
+  const talent = rollTalent(s, skill);
   return {
     id: s.nextRunnerId++,
     name: pick(s, NAMES.filter(name => !taken.has(name))),
     skill,
-    ...rollTalent(s, skill),
+    ...talent,
+    ...rollConnections(s, talent.home),
     share: shareFor(skill),
     loyalty: between(s, CREW.loyalty.low, CREW.loyalty.high),
   };

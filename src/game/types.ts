@@ -69,8 +69,30 @@ export interface Prospects {
   scouted: number;
 }
 
+/** How somebody on your crew knows somebody in another one, closest first. */
+export type TieKind = 'brother' | 'cousin' | 'friend' | 'school';
+
+/** Somebody one of your people knows in a rival crew. */
+export interface Tie {
+  place: PlaceId;
+  name: string;
+  how: TieKind;
+  /** It works both ways: they've been asking your person about you, and passing it on. Players never see this. */
+  leaks?: boolean;
+  /** You've been told that somebody is talking. */
+  told?: boolean;
+}
+
+/** Everyone who works for you knows people. */
+export interface Connected {
+  /** Who they know, from 1 to 100. */
+  connections: number;
+  /** Somebody in a rival crew, or null. */
+  knows?: Tie | null;
+}
+
 /** What runners, drivers and muscle have in common. Ratings run from 1 to 100. */
-export interface Talent extends Prospects {
+export interface Talent extends Prospects, Connected {
   /** Smart people spot undercovers, dodge the cops and know when not to swing. */
   smarts: number;
   /** Keeps cool when things go wrong. */
@@ -151,14 +173,12 @@ export interface Arrest {
 
 export type LawyerType = 'criminal';
 
-export interface Lawyer extends Prospects {
+export interface Lawyer extends Prospects, Connected {
   id: number;
   name: string;
   type: LawyerType;
   /** How often they win. */
   skill: number;
-  /** Judges, the DA and politicians. */
-  connections: number;
   /** High won't do anything shady, and low will do whatever you pay for. */
   ethics: number;
   wage: number;
@@ -418,6 +438,9 @@ export interface Looking {
 /** A runner in a rival crew who talks to you. */
 export interface Informant {
   name: string;
+  /** The person on your crew they know, and how. They answer to them, so it ends if that person leaves. */
+  through?: number;
+  how?: TieKind;
   /** The last day they told you something. Until then, nobody has a reason to suspect them. */
   talked?: number;
   /** You paid them, and they'll talk on this day. */
@@ -784,7 +807,7 @@ export interface WallStreet {
 }
 
 /** Your top adviser. */
-export interface Consigliere {
+export interface Consigliere extends Connected {
   id: number;
   name: string;
   skill: number;
