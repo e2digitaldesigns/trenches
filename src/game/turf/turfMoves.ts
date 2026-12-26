@@ -12,6 +12,7 @@ import { between, chance, pick, spread } from '../rng';
 import { breakTalks } from '../sitDowns/sitDown';
 import type { GameState, PlaceId, Rent, TurfMeeting } from '../types';
 import { crewRange, lookAfterWin, turnedDown } from './guess';
+import { endInformant } from './informants';
 import { might } from './might';
 import { trustReport } from './reports';
 import { canAskToJoin, hitOdds, joinPrice, peacePrice, turfAt, wouldJoin } from './turf';
@@ -101,7 +102,9 @@ export function hitCrew(s: GameState, place: PlaceId, ids?: readonly number[]): 
 
 function takeOver(s: GameState, place: PlaceId) {
   const rival = rivalAt(place)!;
-  turfAt(s, place)!.status = 'gone';
+  const turf = turfAt(s, place)!;
+  turf.status = 'gone';
+  if (turf.informant) endInformant(s, place, turf);
   s.record.crewsTaken++;
   changeRespect(s, 2, place);
   scareThieves(s);
@@ -138,6 +141,7 @@ export function bringIn(s: GameState, place: PlaceId): boolean {
   s.cash -= price;
   book(s, 'turf', -price);
   Object.assign(turf, { status: 'joined', loyalty: turf.warred ? TURF.loyalty.afterWar : TURF.loyalty.start });
+  if (turf.informant) endInformant(s, place, turf);
   const rival = rivalAt(place)!;
   say(s, `${rival.boss} took ${money(price)} and works for you now. ${rival.crew} will buy their product from your stash.`, 'good');
   return true;

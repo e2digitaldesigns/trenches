@@ -5,6 +5,7 @@ import { SOURCES } from '../../game/config/turf';
 import { rightOdds } from '../../game/consigliere/advise';
 import { wholePercent } from '../../game/format';
 import { localRespect } from '../../game/respect';
+import { canCheck } from '../../game/turf/secondOpinion';
 import { hoodStep } from '../../game/turf/sources';
 import type { GameState, PlaceId, Source } from '../../game/types';
 
@@ -19,6 +20,14 @@ function hoodText(s: GameState, place: PlaceId): string {
   return `${respect}, so people tell you ${know}. Each answer is right about ${wholePercent(step.truth)} of the time.${next ? ` You hear more at ${next.from}.` : ''}`;
 }
 
+/** Whether he can check on the runner who talks to you. */
+function checkText(s: GameState, place: PlaceId): string {
+  const turf = s.turf[place]!;
+  if (turf.informant?.talked === undefined) return '';
+  const { name } = turf.informant;
+  return canCheck(s, place, turf) ? ` Knows somebody in this crew, so you'll also hear whether to believe ${name}.` : ` Doesn't know anybody in this crew, so can't tell you whether to believe ${name}.`;
+}
+
 /** Who you'd be asking, what they know, and what the button says. */
 export function sourceText(s: GameState, place: PlaceId, from: Source): { name: string; about: string; ask: string } {
   switch (from) {
@@ -29,7 +38,7 @@ export function sourceText(s: GameState, place: PlaceId, from: Source): { name: 
     };
     case 'consigliere': return {
       name: s.consigliere!.name, ask: 'Ask your consigliere',
-      about: `Hears how strong they are and what they make. Each answer is right about ${wholePercent(rightOdds(s.consigliere!))} of the time, the same as any other advice.`,
+      about: `Hears how strong they are and what they make. Each answer is right about ${wholePercent(rightOdds(s.consigliere!))} of the time, the same as any other advice.${checkText(s, place)}`,
     };
     case 'hood': return { name: `People in ${placeById(place).name.replace('The ', 'the ')}`, ask: 'Ask around the neighborhood', about: hoodText(s, place) };
   }

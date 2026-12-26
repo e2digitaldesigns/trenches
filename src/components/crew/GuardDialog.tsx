@@ -1,5 +1,6 @@
 import { MUSCLE } from '../../game/config/muscle';
-import { assignedTo, canGuard, exposure, guardPlace, guardsOf, isAway } from '../../game/crew/muscle';
+import { guardJob } from '../../game/crew/guardJob';
+import { assignedTo, canGuard, exposure, guardPlace, guardsOf } from '../../game/crew/muscle';
 import { points } from '../../game/crew/ratings';
 import { runners } from '../../game/crew/members';
 import { money } from '../../game/format';
@@ -25,11 +26,12 @@ export function GuardDialog({ id, onClose }: Props) {
     ...runners(s).map(r => ({ who: r.id, name: r.name, note: runnerStatus(s, r) })),
     ...s.drivers.map(d => ({ who: d.id, name: d.name, note: 'Driver' })),
   ];
+  const job = guardJob(s, guard);
   return (
     <Dialog onClose={onClose}>
       <h2>{guard.name}, muscle</h2>
       <div className="runner-facts"><PersonRatings role="muscle" ability={guard.strength} person={guard} /><HomeLine person={guard} at={guardPlace(s, guard)} /></div>
-      <p>{money(guard.wage)} a day, plus {Math.round(points(guard.strength) * MUSCLE.cutPerStrength * 100)}% of any money they save or get back. {isAway(s, guard) ? `Out fighting, and back day ${guard.awayUntil}. Not guarding anyone until then.` : guard.guards !== null && `${guardsOf(s, guard.guards).length > 1 ? 'Together, their guards stop' : 'Stops'} about ${Math.round((1 - exposure(s, guard.guards)) * 100)}% of robberies.`}</p>
+      <p>{money(guard.wage)} a day, plus {Math.round(points(guard.strength) * MUSCLE.cutPerStrength * 100)}% of any money they save or get back. {job ? `${job}. ${guard.watching ? 'Pick somebody else below and that runner is on their own.' : 'Not guarding anyone until then.'}` : guard.guards !== null && `${guardsOf(s, guard.guards).length > 1 ? 'Together, their guards stop' : 'Stops'} about ${Math.round((1 - exposure(s, guard.guards)) * 100)}% of robberies.`}</p>
       <p className="hint">{guard.strength < guard.potential ? 'Every robber they stop or catch makes them stronger. The daily wage stays the same.' : 'As strong as they get.'}</p>
       <h3>Who should they guard?</h3>
       <div className="guard-choices">

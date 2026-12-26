@@ -1,6 +1,6 @@
 import { rangeText, shortMoney } from '../../game/format';
 import { strengthFrom, type ReportState } from '../../game/turf/reports';
-import { WHY } from '../../game/turf/reportText';
+import { WHY, opinionText, speaker } from '../../game/turf/reportText';
 import type { CrewReport, PlaceId, Turf } from '../../game/types';
 import { useGame } from '../../state/useGame';
 
@@ -24,7 +24,7 @@ const noUse = (state: ReportState, above?: number): string | null => {
 /** What one person said, and when. */
 export function ReportRow({ place, turf, report, inUse }: Props) {
   const { state: s, play } = useGame();
-  const { id, from, who, day, about, income, backup, left, why } = report;
+  const { id, from, day, about, income, backup, left, why, opinion } = report;
   const { state, range } = strengthFrom(s, turf, report);
   const over = noUse(state, turf.above);
   const facts = [
@@ -35,9 +35,10 @@ export function ReportRow({ place, turf, report, inUse }: Props) {
   ].filter(fact => !!fact);
   return (
     <div className={`report${inUse ? ' in-use' : ''}${over ? ' over' : ''}`}>
-      <p className="report-who"><b>{who}</b><span>Day {day}{about === day ? '' : `, about day ${about}`}</span></p>
+      <p className="report-who"><b>{speaker(report)}</b><span>Day {day}{about === day ? '' : `, about day ${about}`}</span></p>
       {why && <p>{WHY[why]}</p>}
       <dl className="crew-facts">{facts.map(({ name, value }) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+      {opinion && <p>{opinionText(opinion)}</p>}
       {over && <small>{over}</small>}
       {inUse && <small className="report-using">You're going by this one</small>}
       {state === 'good' && !inUse && <button onClick={() => play({ type: 'trustReport', place, id })}>Go with this one</button>}

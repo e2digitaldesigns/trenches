@@ -40,6 +40,7 @@ import { order } from './suppliers/order';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
+import { dropRunner, findRunner, payRunner, protectRunner, roughUpRunner } from './turf/informants';
 import { askSource } from './turf/sources';
 import { putMoneyOut, type AskAbout } from './turf/streetMoney';
 import { answerTurf, believe, bringIn, hitCrew, makePeace, setCrewPrice, type TurfChoice } from './turf/turfMoves';
@@ -86,6 +87,9 @@ export type CrewMove =
   | { type: 'streetMoney'; place: PlaceId; about: AskAbout; amount: number }
   /** Ask Rusk, your consigliere or the neighborhood about a crew. */
   | { type: 'askSource'; place: PlaceId; from: Source }
+  /** Send a guard to find one of their runners, or put one on the runner you found. */
+  | { type: 'findRunner' | 'protectRunner'; place: PlaceId; guard: number }
+  | { type: 'payRunner' | 'roughUpRunner' | 'dropRunner'; place: PlaceId }
   /** Which report on a crew to go by. Null for the newest. */
   | { type: 'trustReport'; place: PlaceId; id: number | null }
   /** Without a list, everyone who's around goes. */
@@ -206,6 +210,11 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'bringIn': return bringIn(s, move.place);
     case 'streetMoney': return putMoneyOut(s, move.place, move.about, move.amount);
     case 'askSource': return askSource(s, move.place, move.from);
+    case 'findRunner': return findRunner(s, move.place, move.guard);
+    case 'protectRunner': return protectRunner(s, move.place, move.guard);
+    case 'payRunner': return payRunner(s, move.place);
+    case 'roughUpRunner': return roughUpRunner(s, move.place);
+    case 'dropRunner': return dropRunner(s, move.place);
     case 'trustReport': return believe(s, move.place, move.id);
     case 'crewPrice': return setCrewPrice(s, move.place, move.price);
     default: return manageEstate(s, move);

@@ -10,7 +10,7 @@ Your top adviser. You can hire one once the crew stage opens (endless games only
 4. **Keeps the IRS calmer.** Agent Doyle's suspicion builds 4% slower per 20 skill, so up to 20% slower at skill 100. He does this just by working for you.
 5. **Warns you about politicians.** At 60 skill or more, he says "Don't count on that one" when a politician you call about a fine is at least 40% likely to let you down. This warning is never wrong.
 6. **Sits down with people for you.** You can send him to a rival boss or a supplier for peace or a better deal. He's gone for 2 days, with no advice. See [sit-downs.md](sit-downs.md).
-7. **Looks into a rival crew.** You ask him from the crew's profile, and it doesn't use up his advice. See [rival-crews.md](rival-crews.md#asking-somebody-you-know).
+7. **Looks into a rival crew.** You ask him from the crew's profile, and it doesn't use up his advice. If he knows somebody in that crew, he also tells you whether to believe the runner who talks to you. See [rival-crews.md](rival-crews.md#asking-somebody-you-know).
 8. **Gets better with time.** Every 30 days on the job he gains 20 skill, up to 100. His cut goes up with it.
 
 ## What he costs

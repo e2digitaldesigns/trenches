@@ -1,4 +1,5 @@
-import { crewName, isAway } from '../../game/crew/muscle';
+import { guardJob } from '../../game/crew/guardJob';
+import { crewName } from '../../game/crew/muscle';
 import type { Guard } from '../../game/types';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
@@ -13,10 +14,11 @@ export function GuardRow({ guard, onOpen }: Props) {
   const { state: s } = useGame();
   const { guards } = guard;
   const who = guards === 'you' ? 'you' : guards === null ? '' : crewName(s, guards);
+  const job = guardJob(s, guard);
   return (
     <button className="runner-row" onClick={() => onOpen({ type: 'guard', id: guard.id })}>
       <b>{guard.name}</b>
-      <small className={who || isAway(s, guard) ? undefined : 'idle'}>{isAway(s, guard) ? `Out fighting, back day ${guard.awayUntil}` : who ? `Guarding ${who}, strength ${guard.strength}` : 'Needs someone to guard'}</small>
+      <small className={who || job ? undefined : 'idle'}>{job ?? (who ? `Guarding ${who}, strength ${guard.strength}` : 'Needs someone to guard')}</small>
     </button>
   );
 }

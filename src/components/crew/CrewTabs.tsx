@@ -22,7 +22,7 @@ export function CrewTabs({ onOpen, tab, onTab }: Props) {
   const boss = lieutenant(s);
   const team = boss ? [boss, ...runners(s)] : s.crew;
   const runnersNeed = runners(s).some(r => !r.post || reviewRunner(s, r).some(f => f.flag));
-  const muscleNeeds = s.muscle.some(m => m.guards === null);
+  const muscleNeeds = s.muscle.some(m => m.guards === null && !m.watching);
   const none = (who: string) => <p className="nobody">No {who} yet. Find them under Hire.</p>;
   const label = (name: string, count: number, needs = false) => `${name} ${count}${needs ? ' •' : ''}`;
 

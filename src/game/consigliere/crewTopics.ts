@@ -91,7 +91,7 @@ export function aboutStock(s: GameState): Answers | null {
 
 /** Where a guard with nothing to do would help the most. */
 export function aboutGuards(s: GameState): Answers | null {
-  const guard = s.muscle.find(m => m.guards === null);
+  const guard = s.muscle.find(m => m.guards === null && !m.watching);
   if (!guard) return null;
   const risk = (r: Runner) => (r.post ? r.post.stock * usualPrice(r.post.good) * CREW.robbed : 0);
   const load = Math.max(0, ...runners(s).map(r => (r.post ? bagSize(s, r, r.post) * usualPrice(r.post.good) : 0)));

@@ -130,8 +130,10 @@ export interface MuscleCandidate extends Talent {
 
 export interface Guard extends MuscleCandidate {
   guards: GuardPost;
-  /** Out fighting a crew until this day, so they aren't guarding anyone. */
+  /** Out fighting a crew, or finding somebody to talk to, until this day. They aren't guarding anyone. */
   awayUntil?: number;
+  /** Protecting a runner who talks to you, in the crew that runs this borough. They can't do anything else. */
+  watching?: PlaceId;
 }
 
 /** A runner got picked up. */
@@ -345,6 +347,12 @@ export interface Turf {
   /** The last fight you lost to them, and money you put up to find out why. */
   lost?: LostFight;
   askingWhy?: StreetOffer;
+  /** The guard who's out finding one of their runners, the runner who talks to you, and the first day you can find another. */
+  looking?: Looking;
+  informant?: Informant;
+  runnerAgain?: number;
+  /** They found out you roughed up one of theirs, and they come for you on this day. */
+  angryOn?: number;
   /** He turned you down when you were this strong, so he's stronger than that. */
   above?: number;
   /** A war from before strength was hidden. You see the real numbers until it's over. */
@@ -398,12 +406,38 @@ export interface Asked {
   backup?: boolean;
   /** He's angry with you, so when he's wrong it's on purpose. */
   lying?: boolean;
+  opinion?: SecondOpinion;
+}
+
+/** A guard you sent to talk to one of a crew's runners. */
+export interface Looking {
+  guard: number;
+  due: number;
+}
+
+/** A runner in a rival crew who talks to you. */
+export interface Informant {
+  name: string;
+  /** The last day they told you something. Until then, nobody has a reason to suspect them. */
+  talked?: number;
+  /** You paid them, and they'll talk on this day. */
+  paid?: number;
+  /** With a guard on them, the next day they'll talk. */
+  next?: number;
+  /** Their boss found out and tells them what to say. What he claims, as a share of the truth, so it always agrees with itself. Players never see this. */
+  fed?: { strength: number; income: number; backup: number };
+}
+
+/** What your consigliere's own source thinks of your informant. It can be wrong. */
+export interface SecondOpinion {
+  name: string;
+  trust: boolean;
 }
 
 export interface CrewReport {
   id: number;
-  /** Your own people after a win, somebody you paid, somebody who saw you lose, or somebody you asked. */
-  from: 'fight' | 'street' | 'loss' | Source;
+  /** Your own people after a win, somebody you paid, somebody who saw you lose, somebody you asked, or one of their runners, talking freely or not. */
+  from: 'fight' | 'street' | 'loss' | 'runner' | 'rough' | Source;
   who: string;
   /** The day you heard it, and the day it's about. */
   day: number;
@@ -416,6 +450,7 @@ export interface CrewReport {
   /** What was left of their supplier's people after you beat some of them. */
   left?: Range;
   why?: LossReason;
+  opinion?: SecondOpinion;
   /** You've beaten them since, so their strength isn't this anymore. */
   beaten?: boolean;
 }
@@ -620,6 +655,9 @@ export type Notice =
   | { type: 'rivalBought'; lot: string }
   | { type: 'stockTip'; stock: StockId }
   | { type: 'turfHit' | 'turfHelp' | 'crewArrest' | 'joinRefused' | 'crewTalk' | 'pulledOver'; line: string }
+  /** Something happened with a runner who talks to you, or one you protect told you something. */
+  | { type: 'informant'; title: string; line: string }
+  | { type: 'informantTalk'; line: string }
   | { type: 'copStop' }
   | { type: 'raid'; line: string }
   | { type: 'wrongPerson'; line: string };

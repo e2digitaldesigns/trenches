@@ -24,6 +24,7 @@ Every new game rolls all five crews again, the same way for each, so any of them
 - If their supplier's people are there, you have to get through them first, so that's who you get a look at.
 - **Pay around** and people tell you what they've heard. See [Money on the street](#money-on-the-street).
 - **Ask somebody you know:** Rusk, your consigliere, or people in their borough. See [Asking somebody you know](#asking-somebody-you-know).
+- **Talk to one of their runners.** See [Talking to one of their runners](#talking-to-one-of-their-runners).
 - **Losing tells you nothing** by itself. Your people barely got out. You can pay to find out why.
 - **If a boss turns you down for being weaker,** you know he's stronger than you were that day, and nothing else.
 - If Rusk weakens a crew, everything you've heard about their strength drops by the same amount.
@@ -91,6 +92,37 @@ This is in a crew's profile too, under money on the street. They get back to you
 - **It counts from the day you ask:** how Rusk feels, how good your consigliere is, and your respect.
 - **If Rusk dies or you let your consigliere go** before you hear back, you don't.
 
+## Talking to one of their runners
+
+This is in a crew's profile too. You send a guard, who's gone for a day, and the next day you have a name. You can have one runner in each crew. You can do this at war or not, but not with a crew that works for you or is finished.
+
+Then you decide what to do about them:
+
+| | Pay them | Protect them | Rough them up |
+| --- | --- | --- | --- |
+| **Cost** | Half a serious offer each time, $5,000 to $50,000 | One of your guards, for as long as you like | Free |
+| **You hear** | The next day | The next day, then every 4 days | Right away |
+| **Again** | After 3 days | By itself, while the guard is there | Never. They're done with you |
+| **Each answer is right** | 80% of the time | 85% | 50% |
+| **Range on strength** | 20 wide | 20 wide | 30 wide |
+
+They tell you how strong the crew is, what they make and what their supplier can send, and it goes on the same list as everything else.
+
+- **The guard protecting them** can't guard anyone, fight or do any other job. Put that guard on somebody else and the runner is on their own, but still yours to pay.
+- **Roughing them up needs a guard who isn't busy.** About 1 time in 4 the crew finds out, and the next day they come for you once: you, a runner in another borough, or your stash, the same as in a war. It doesn't start a war. Guards or a warning from Rusk can stop it, and it waits if your consigliere is sitting down with them.
+- **After you rough one up, let one go or lose one,** it's 5 days before you can find another in that crew.
+
+### When their boss finds out
+
+Every day after they first talk to you, there's a chance their boss works it out: **4%** with nobody on them. A guard stops the same share of that as of robberies, so it's about **1%** with an average guard, 2% with a weak one and almost nothing with a great one. Then it's one or the other:
+
+- **Half the time they get hurt.** You hear about it, and you lose them. About 3 in 10 of those die. If a guard was on them, you get the guard back.
+- **Half the time the boss leaves them in place and feeds you fake numbers.** Nothing tells you. From then on they always say the crew is weaker than it is: 45% to 65% of their real strength, 50% to 70% of what they make, and 40% to 70% of what their supplier can send. The numbers always agree with each other.
+
+**How you can tell:** compare. Fake numbers don't match what other people say. Your only way out is to stop talking to them and find somebody new.
+
+**Your consigliere can help, if he knows somebody in that crew himself.** The chance of that is 12% to 60% for each crew, by his skill, and his box in the profile says whether he does. If so, asking him about the crew also gets you his word on whether to believe your runner. He's right as often as with his other advice, 59% to 95%.
+
 ## Who to believe
 
 The profile keeps the last 15 reports on each crew, with who said it and what day. What your own people saw in a fight you won is on the list too.
@@ -124,7 +156,7 @@ The profile keeps the last 15 reports on each crew, with who said it and what da
 - **A runner in another borough:** the same as being hit on their corners.
 - **Your stash:** 20% to 40% of one product.
 
-Guards or a warning from Rusk can stop any of this. Whoever guards you watches the stash too. Nobody comes for you while your consigliere is sitting down with them.
+Guards or a warning from Rusk can stop any of this. They can also come for you once without a war, if they find out you roughed up one of their runners. Whoever guards you watches the stash too. Nobody comes for you while your consigliere is sitting down with them.
 
 **They call for help.** Every crew has a supplier you never meet, who doesn't want to lose a customer. Once a crew is down to half the strength they started with, they call, and the supplier's people show up the next day. You have to get through those people before you can hurt the crew. It happens once a war.
 

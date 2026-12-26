@@ -6,7 +6,7 @@ import { say } from '../log';
 import { isEndless, worth } from '../selectors';
 import { spend } from '../town/payments';
 import type { GameState, LossReason, LostFight, PlaceId, Quality, Range, StreetOffer, Turf } from '../types';
-import { deliver, hear, hearIncome, someone } from './answers';
+import { deliver, hear, hearAll, someone } from './answers';
 import { isKnown } from './guess';
 import { thousands } from './thousands';
 import { turfAt } from './turf';
@@ -79,12 +79,7 @@ export function streetTalkDay(s: GameState, place: PlaceId, turf: Turf) {
   if (asking && s.day >= asking.due) {
     delete turf.asking;
     if (canAsk(s, turf)) {
-      const got = quality(asking.size);
-      const { strength, backup } = STREET_MONEY.wrong;
-      deliver(s, place, turf, {
-        from: 'street', who: someone(s, turf, TALKERS), day: s.day, about: s.day,
-        strength: hear(s, turf.strength, got, strength), income: hearIncome(s, turf, got), backup: hear(s, turf.backup, got, backup),
-      });
+      deliver(s, place, turf, { from: 'street', who: someone(s, turf, TALKERS), day: s.day, about: s.day, ...hearAll(s, turf, quality(asking.size)) });
     }
   }
   if (askingWhy && s.day >= askingWhy.due) {

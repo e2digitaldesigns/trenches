@@ -115,6 +115,26 @@ export const SOURCES = {
   },
 } as const;
 
+/** Talking to one of their runners. Truth is how often each answer is right, and half is how far a range goes either side. */
+export const RUNNERS = {
+  /** Days the guard you send is gone, and days before you can find somebody new after you lose one, rough one up or let one go. */
+  days: 1, wait: 5,
+  /** A share of a serious offer each time. They tell you the next day, and need this many days before they'll do it again. */
+  pay: { price: 0.5, wait: 3, half: 10, incomeHalf: 0.2, truth: 0.8 },
+  /** Costs no money, but the guard can't do anything else. They talk this often. */
+  protect: { every: 4, half: 10, incomeHalf: 0.2, truth: 0.85 },
+  /** Free and right away, but people say anything to make it stop. The chance the crew finds out who did it, and comes for you the next day. */
+  rough: { half: 15, incomeHalf: 0.3, truth: 0.5, foundOut: 0.25 },
+  /** Chance a day their boss finds out who's talking. A guard stops the same share of that as of robberies, so an average one leaves about 1%. */
+  caught: 0.04,
+  /** How often he keeps quiet about it and feeds you fake numbers. The rest of the time they get hurt, and this share of those don't live. */
+  fed: 0.5, killed: 0.3,
+  /** What he claims, as a share of the truth. Always lower, so you pick a fight you can't win. */
+  fake: { strength: [0.45, 0.65], income: [0.5, 0.7], backup: [0.4, 0.7] },
+  /** Chance your consigliere knows somebody in a crew himself, per point of skill: 12% to 60%. Without that, he can't check on your informant. */
+  ownSource: 0.12,
+} as const;
+
 /** What you charge a crew that works for you, as a share of the street price, and how it moves their loyalty each day. */
 export const CREW_PRICES: Record<Rent, { label: string; share: number; loyalty: number }> = {
   low: { label: 'Cheap', share: 0.55, loyalty: 2 },

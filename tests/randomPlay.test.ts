@@ -21,6 +21,8 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
   // Now and then, buy something for a runner and take it to them.
   const runner = pick(dice, s.crew);
   if (runner && chance(dice, 0.03)) return { type: 'promote', id: runner.id };
+  // Catching a thief takes checking the right books, which almost never happens by luck.
+  if (runner?.skimmed && chance(dice, 0.1)) return { type: 'checkBooks', id: runner.id };
   if (runner?.post && chance(dice, 0.15)) {
     if (s.at === runner.post.place && s.bag[runner.post.good]) return { type: 'handOff', id: runner.id, qty: 20 };
     return s.bag[runner.post.good] ? { type: 'travel', to: runner.post.place } : { type: 'buy', good: runner.post.good, qty: 10 };
@@ -47,6 +49,7 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
     ] as Move[] : []),
     { type: 'turf', choice: pick(dice, ['pay', 'split', 'refuse', 'leave']) }, { type: pick(dice, ['hitCrew', 'hitCrew', 'makePeace', 'bringIn', 'bringIn']), place },
     { type: 'streetMoney', place, about: pick(dice, ['crew', 'crew', 'loss'] as const), amount: between(dice, 500, 250000) }, { type: 'askSource', place, from: pick(dice, ['rusk', 'consigliere', 'hood'] as const) }, { type: 'trustReport', place, id: pick(dice, [null, 1, 2, 3, 4]) },
+    { type: 'findRunner', place, guard: pick(dice, s.muscle)?.id ?? 0 }, { type: pick(dice, ['payRunner', 'payRunner', 'roughUpRunner', 'dropRunner'] as const), place }, { type: 'protectRunner', place, guard: pick(dice, s.muscle)?.id ?? 0 },
     { type: 'crewPrice', place, price: pick(dice, ['low', 'fair', 'high']) },
     { type: 'rusk', choice: pick(dice, ['pay', 'info', 'dumb', 'payDouble', 'payUsual', 'refuse', 'giveUp', 'fakeName', 'hold', 'wear', 'skip', 'rivalStash', 'ownRunner', 'decline', 'own', 'release']) }, { type: 'ruskPay', paying: chance(dice, 0.5) }, { type: 'ruskPay', paying: true, late: true }, { type: 'ruskPay', paying: true, makeUp: true },
     { type: 'visit', spot: pick(dice, ['gym', 'pawn', 'barber', 'diner']), action: pick(dice, ['train', 'buyGun', 'sellGun', 'vest', 'gossip', 'meet']) },
@@ -62,7 +65,7 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
 
 test('random endless runs stay sane and replay exactly', () => {
   const used = new Set<string>();
-  for (let seed = 1; seed <= 140; seed++) {
+  for (let seed = 1; seed <= 200; seed++) {
     const dice = { rng: seed };
     let run = startRun(0, seed);
     // Rich from the start, so the crew stage opens right away.
@@ -103,6 +106,8 @@ test('random endless runs stay sane and replay exactly', () => {
       expect(Number.isInteger(s.cash) && Number.isInteger(s.bank)).toBe(true);
       expect([s.irs.heat, s.wall.sec.heat].every(heat => heat >= 0 && heat <= 100)).toBe(true);
       expect(COMPANIES.every(c => s.wall.stocks[c.id].fair > 0 && s.wall.stocks[c.id].shares >= 0)).toBe(true);
+      // A guard on an informant is only there while there's somebody to protect, and is the only one.
+      for (const m of s.muscle) if (m.watching) expect([!!s.turf[m.watching]?.informant, s.muscle.filter(o => o.watching === m.watching).length, m.guards]).toEqual([true, 1, null]);
       expect(s.rival.lots.some(lot => s.properties.some(p => p.lot === lot))).toBe(false);
       expect(new Set(s.crew.filter(r => r.post).map(r => r.post?.place)).size).toBe(s.crew.filter(r => r.post).length);
     }
@@ -110,5 +115,5 @@ test('random endless runs stay sane and replay exactly', () => {
     expect(again.state).toEqual(run.state);
     if (seed === 1) expect(replay(0, seed, run.moves)).not.toEqual(run.state); // the extra cash isn't in the seed
   }
-  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser', 'hireConsigliere', 'fireConsigliere', 'sendConsigliere', 'sitDown', 'takeTip', 'streetMoney', 'trustReport', 'court', 'hireDriver', 'fireDriver', 'coverPlace', 'handOff', 'caught', 'rivalOffer', 'audit', 'fireDamage', 'strike', 'setRent', 'repair', 'buyFromRival', 'leanOnRival', 'buyStock', 'sellStock', 'buyPaper', 'runStory', 'printCorrection', 'printTip', 'toggleManagers', 'sec']) expect(used).toContain(type);
-}, 120000);
+  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser', 'hireConsigliere', 'fireConsigliere', 'sendConsigliere', 'sitDown', 'takeTip', 'streetMoney', 'trustReport', 'findRunner', 'payRunner', 'protectRunner', 'roughUpRunner', 'dropRunner', 'court', 'hireDriver', 'fireDriver', 'coverPlace', 'handOff', 'caught', 'rivalOffer', 'audit', 'fireDamage', 'strike', 'setRent', 'repair', 'buyFromRival', 'leanOnRival', 'buyStock', 'sellStock', 'buyPaper', 'runStory', 'printCorrection', 'printTip', 'toggleManagers', 'sec']) expect(used).toContain(type);
+}, 180000);

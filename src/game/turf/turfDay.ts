@@ -19,6 +19,7 @@ import { countSales } from '../suppliers/sales';
 import { marketPrice } from '../supplyDemand';
 import type { GameState, GoodId, PlaceId, Runner, Turf } from '../types';
 import { backupRange } from './guess';
+import { informantDay } from './informantDay';
 import { addReport } from './reports';
 import { sourcesDay } from './sources';
 import { streetTalkDay } from './streetMoney';
@@ -36,14 +37,17 @@ export function turfDay(s: GameState) {
     closeBooks(s, turf);
     streetTalkDay(s, place, turf);
     sourcesDay(s, place, turf);
+    informantDay(s, place, turf);
     const runners = s.crew.filter(r => r.post?.place === place && r.post.stock > 0);
     if (turf.status === 'quiet' && runners.length && !s.pending.some(p => p.type === 'turf')) s.pending.push({ type: 'turf', place });
     // Nobody shoots while your consigliere is at the table.
+    const cameAlready = getEven(s, place, turf);
+    if (s.over) return;
     if (turf.status === 'war') {
       callHelp(s, place, turf);
       if (!isMeeting(s, place)) {
         for (const r of runners) warHit(s, place, r);
-        comeForYou(s, place, turf);
+        if (!cameAlready) comeForYou(s, place, turf);
         if (s.over) return;
       }
     }
@@ -123,10 +127,25 @@ function callHelp(s: GameState, place: PlaceId, turf: Turf) {
   }
 }
 
-/** At war they don't stay in their own borough. They go for a runner somewhere else, your stash or you. */
+/** At war they don't stay in their own borough. They come for you anywhere. */
 function comeForYou(s: GameState, place: PlaceId, turf: Turf) {
+  if (chance(s, reachOdds(place, turf) * (lying(s) ? RUSK.lies : 1))) strike(s, place);
+}
+
+/** They found out you roughed up one of their runners. They come for you once, even if you aren't at war. */
+function getEven(s: GameState, place: PlaceId, turf: Turf): boolean {
+  if (turf.angryOn === undefined || s.day < turf.angryOn || isMeeting(s, place)) return false;
+  delete turf.angryOn;
+  if (turf.status === 'gone' || turf.status === 'joined') return false;
   const { crew } = rivalAt(place)!;
-  if (!chance(s, reachOdds(place, turf) * (lying(s) ? RUSK.lies : 1))) return;
+  say(s, `${crew.charAt(0).toUpperCase()}${crew.slice(1)} found out who roughed up their runner.`, 'bad');
+  strike(s, place);
+  return true;
+}
+
+/** They go for a runner somewhere else, your stash or you. */
+function strike(s: GameState, place: PlaceId) {
+  const { crew } = rivalAt(place)!;
   if (chance(s, warnChance(s))) {
     say(s, `Detective Rusk warned you that ${crew} were coming for you. Everybody stayed inside that night.`, 'good');
     return;

@@ -10,6 +10,12 @@ export const WITNESSES = [
   'A man at the bus stop', 'A delivery guy', 'A lady at her window', 'A guy at the pay phone', 'A night watchman', 'A kid on a bike',
 ] as const;
 
+/** Runners in other crews. None of these are names your own people can have. */
+export const THEIR_RUNNERS = [
+  'Peanut', 'Slim', 'Junior', 'Pepper', 'Tito', 'Smalls', 'Frankie', 'Nico', 'Skeeter', 'Rabbit', 'Chico', 'Mouse', 'Spider', 'Cookie', 'Ziggy', 'Dutch',
+  'Marlo', 'Trini', 'Buttons', 'Sonny', 'Roach', 'Flaco', 'Jinx', 'Lucky',
+] as const;
+
 /** People who live on a crew's blocks. They talk to somebody they respect. */
 export const NEIGHBORS = [
   'A grandmother on her stoop', 'A deacon', 'A crossing guard', 'A kid on the corner', 'A shopkeeper', 'A mother at the playground', 'An old man playing dominoes', 'A guy on the basketball court',

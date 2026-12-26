@@ -33,10 +33,10 @@ export function rollMuscle(s: GameState) {
 
 /** Room to guard yourself, every runner and every driver. */
 export const muscleRoom = (s: GameState) => (s.crewRoom + s.drivers.length + 1) * MUSCLE.perPerson;
-/** Out fighting another crew, so they can't do anything else. */
-export const isAway = (s: GameState, { awayUntil = 0 }: Guard) => awayUntil > s.day;
+/** Out fighting another crew, finding somebody to talk to or watching an informant, so they can't do anything else. */
+export const isAway = (s: GameState, { awayUntil = 0, watching }: Guard) => !!watching || awayUntil > s.day;
 export const guardsAround = (s: GameState) => s.muscle.filter(m => !isAway(s, m));
-/** Everyone who guards someone, even if they're out fighting right now. */
+/** Everyone who guards someone, even if they're out right now. */
 export const assignedTo = (s: GameState, who: GuardPost) => (who === null ? [] : s.muscle.filter(m => m.guards === who));
 /** Who's actually there to stop trouble. */
 export const guardsOf = (s: GameState, who: GuardPost) => assignedTo(s, who).filter(m => !isAway(s, m));
@@ -53,6 +53,9 @@ export function guardPlace(s: GameState, guard: Guard): PlaceId | null {
 /** People know them where they grew up, and that counts in a fight. */
 export const strengthAt = ({ strength, home }: MuscleCandidate, place: PlaceId | null) => (home === place ? Math.min(RATINGS.max, strength + HOME.strength) : strength);
 
+/** The share of trouble one guard stops in a place. */
+export const stopShare = (g: Guard, place: PlaceId | null) => MUSCLE.stopBase + points(strengthAt(g, place)) * MUSCLE.stopPerStrength;
+
 interface Trouble {
   /** Where it's happening, if that isn't where the guards usually are. */
   place?: PlaceId | null;
@@ -63,7 +66,7 @@ interface Trouble {
 /** How much of the usual trouble still gets through. */
 export function exposure(s: GameState, who: GuardPost, { place, outnumbered = false }: Trouble = {}): number {
   return guardsOf(s, who).reduce((left, g) => {
-    const stops = MUSCLE.stopBase + points(strengthAt(g, place ?? guardPlace(s, g))) * MUSCLE.stopPerStrength;
+    const stops = stopShare(g, place ?? guardPlace(s, g));
     return left * (1 - Math.min(MUSCLE.mostStopped, outnumbered ? stops / steady(g.nerve) : stops));
   }, 1);
 }
@@ -128,10 +131,11 @@ export function fireMuscle(s: GameState, id: number): boolean {
   return true;
 }
 
-/** Puts a guard on someone, or on nobody. */
+/** Puts a guard on someone, or on nobody. If they were watching an informant, they aren't anymore. */
 export function setGuard(s: GameState, id: number, who: GuardPost): boolean {
   const guard = s.muscle.find(m => m.id === id);
-  if (!guard || guard.guards === who || !canGuard(s, who) || (typeof who === 'number' && !crewName(s, who))) return false;
+  if (!guard || (guard.guards === who && !guard.watching) || !canGuard(s, who) || (typeof who === 'number' && !crewName(s, who))) return false;
   guard.guards = who;
+  delete guard.watching;
   return true;
 }

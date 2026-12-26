@@ -12,6 +12,7 @@ import { moveRusk } from '../rusk/rusk';
 import { spend } from '../town/payments';
 import type { Asked, GameState, PlaceId, Source, Turf } from '../types';
 import { deliver, hear, hearIncome, someone } from './answers';
+import { secondOpinion } from './secondOpinion';
 import { canAsk, seriousOffer } from './streetMoney';
 import { turfAt } from './turf';
 
@@ -52,7 +53,8 @@ function answerFrom(s: GameState, place: PlaceId, turf: Turf, from: Source): Omi
   if (from === 'rusk') return ruskAnswer(s);
   if (from === 'consigliere') {
     const { half, incomeHalf } = SOURCES.consigliere;
-    return { who: s.consigliere!.name, got: { half, incomeHalf, truth: rightOdds(s.consigliere!) }, income: true };
+    const opinion = secondOpinion(s, place, turf);
+    return { who: s.consigliere!.name, got: { half, incomeHalf, truth: rightOdds(s.consigliere!) }, income: true, ...(opinion ? { opinion } : {}) };
   }
   const { half, incomeHalf, truth, income, backup } = hoodStep(s, place)!;
   const where = placeById(place).name.replace('The ', 'the ');
@@ -88,13 +90,14 @@ export function sourcesDay(s: GameState, place: PlaceId, turf: Turf) {
     if (!asked || s.day < asked.due) continue;
     delete turf.asked![from];
     if (!canAsk(s, turf) || gone(s, from, asked.who)) continue;
-    const { who, got, income, backup, lying } = asked;
+    const { who, got, income, backup, lying, opinion } = asked;
     const miss = lying ? SOURCES.rusk.lie : STREET_MONEY.wrong;
     deliver(s, place, turf, {
       from, who, day: s.day, about: s.day,
       strength: hear(s, turf.strength, got, miss.strength, lying),
       ...(income ? { income: hearIncome(s, turf, got) } : {}),
       ...(backup ? { backup: hear(s, turf.backup, got, miss.backup, lying) } : {}),
+      ...(opinion ? { opinion } : {}),
     });
   }
 }

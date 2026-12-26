@@ -1,12 +1,11 @@
 # Plan: a dossier on every crew
 
-**Status:** iCon's idea, December 26, 2026. Step 1 is built: hidden strength, the guess, and prices that don't give it away. So is step 2: money on the street, finding out why you lost, the list of reports, and asking Rusk, the consigliere or the neighborhood. The numbers for those three were Claude's picks, and iCon hasn't played them yet. See [systems/rival-crews.md](../systems/rival-crews.md). The rest is below, with iCon's answers from December 26. Lines marked *(suggested)* haven't been agreed to yet.
+**Status:** iCon's idea, December 26, 2026. Steps 1, 2 and 3 are built: hidden strength, money on the street, asking Rusk, the consigliere or the neighborhood, and talking to a crew's runners. See [systems/rival-crews.md](../systems/rival-crews.md). iCon hasn't played steps 2 or 3 yet. Step 4 is below, with iCon's answers from December 26.
 
 **Why:** you have to be able to lose a war. You go to war on what you think you know.
 
 ## Build order
 
-3. Talking to their runners, informants getting caught, and being fed fake numbers.
 4. Connections, and people who know somebody on the other side.
 
 ## How finding out works
@@ -27,25 +26,22 @@
 
 | Who | How |
 | --- | --- |
-| Their runners | You send muscle to talk to one |
 | Your own people | Someone who knows somebody on the inside |
 
-## Talking to one of their runners
+## Numbers Claude picked for step 3
 
-- **Pay them.** They tell you what they know.
-- **Protect them.** You put one of your guards on them, and they talk. That guard can't protect anyone else meanwhile.
-- **Rough them up.** Free and fast, but people say anything to make it stop, and the crew may find out and come for you.
+iCon started from half a serious offer, 80%, 85%, 50%, 1 in 4, and 4% or 1% a day, and all of those are in the game as asked. Claude picked the rest:
 
-## When your informant gets caught
-
-Their boss can find out who's talking to you. Then one of two things happens:
-
-- Your informant gets hurt, or worse.
-- The boss leaves them in place and feeds you fake numbers on purpose. The dossier looks solid, and it's a trap.
-
-Guards you put on them make getting caught less likely.
-
-**How you can tell.** Nothing warns you outright. You compare: the fake numbers won't match what your other sources say, and every report shows who said it and when. Your consigliere can help, but only if he has a source of his own, and he can be wrong about it.
+| What | Number |
+| --- | --- |
+| Days between talks | 3 if you pay, 4 with a guard |
+| Days before you can find another runner in the same crew | 5 |
+| Range on strength | 20 wide, or 30 if you rough them up |
+| How a guard's strength changes getting caught | The same share as robberies: 2% a day with a weak one, 1% average, under 0.5% with the best |
+| Of the runners who get hurt, how many die | 3 in 10 |
+| Fake numbers, as a share of the truth | Strength 45% to 65%, income 50% to 70%, supplier 40% to 70% |
+| When a crew finds out you roughed somebody up | They come for you once the next day. It doesn't start a war |
+| Chance your consigliere knows somebody in a crew | 12% to 60%, by his skill |
 
 ## Connections
 
