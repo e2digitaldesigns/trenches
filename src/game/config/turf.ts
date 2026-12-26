@@ -27,9 +27,9 @@ export const TURF = {
   hitStars: 1, hitDamage: [20, 40], lostGuard: 0.4, bestOdds: 0.9,
   /** Days before you can hit the same crew again, and days the guards you send are gone. */
   hitGap: 2,
-  /** What a crew is worth, in weeks of what they make. That's what it costs to bring them in. */
-  worthWeeks: 5,
-  /** Peace costs this share of what they're worth. */
+  /** What a boss wants to work for you, in weeks of what his crew makes. Each one has his own number, rolled once and never shown, or the price would tell you exactly what they make. */
+  worthWeeks: [3.5, 6.5],
+  /** Peace costs this share of that. */
   peaceShare: 0.4,
   /** Each time you hurt them, they lose this share of what they make, up to the most. It comes back by this much a day. */
   slump: { hit: [0.1, 0.25], most: 0.6, back: 0.01 },
@@ -119,10 +119,10 @@ export const SOURCES = {
 export const RUNNERS = {
   /** Days the guard you send is gone, and days before you can find somebody new after you lose one, rough one up or let one go. */
   days: 1, wait: 5,
-  /** A share of a serious offer each time. They tell you the next day, and need this many days before they'll do it again. */
-  pay: { price: 0.5, wait: 3, half: 10, incomeHalf: 0.2, truth: 0.8 },
-  /** Costs no money, but the guard can't do anything else. They talk this often. */
-  protect: { every: 4, half: 10, incomeHalf: 0.2, truth: 0.85 },
+  /** A share of a serious offer each time. They tell you the next day, and you can pay them again this many days after that. The fast way. */
+  pay: { price: 0.5, wait: 1, half: 10, incomeHalf: 0.2, truth: 0.8 },
+  /** Costs no money, but the guard can't do anything else. They talk this often. The slow way. */
+  protect: { every: 7, half: 10, incomeHalf: 0.2, truth: 0.85 },
   /** Free and right away, but people say anything to make it stop. The chance the crew finds out who did it, and comes for you the next day. */
   rough: { half: 15, incomeHalf: 0.3, truth: 0.5, foundOut: 0.25 },
   /** Chance a day their boss finds out who's talking. A guard stops the same share of that as of robberies, so an average one leaves about 1%. */

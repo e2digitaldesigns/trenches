@@ -67,7 +67,8 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
 
 test('random endless runs stay sane and replay exactly', () => {
   const used = new Set<string>();
-  for (let seed = 1; seed <= 200; seed++) {
+  // Enough games that even the rarest thing, a runner's arrest, comes up more than once.
+  for (let seed = 1; seed <= 250; seed++) {
     const dice = { rng: seed };
     let run = startRun(0, seed);
     // Rich from the start, so the crew stage opens right away.

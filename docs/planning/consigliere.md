@@ -71,5 +71,5 @@ You can say yes, say no, or send your consigliere to get better terms *(suggeste
 ## Still to decide
 
 1. **Why pay, when hitting them is easy?** One won fight takes 20 to 40 strength, costs a star, and works up to 90% of the time. A crew at 22 is usually finished by one win, and the borough is yours. The chance they come back is very low, so that alone won't make the buyout worth it. One way *(suggested)*: make the difference what you get. A crew that comes to work for you leaves you a boss who buys from you every day. A crew you crush leaves you nobody, and costs you a star.
-2. **What the buyout costs.** At first, the same as bringing a crew in: five weeks of what they make. (It used to be $6,000 per point of their strength, but that gave the hidden number away.) But iCon had about $7.9 million on day 124, so part of it should depend on how rich you are *(suggested)*.
+2. **What the buyout costs.** At first, the same as bringing a crew in: 3.5 to 6.5 weeks of what they make, depending on the boss. (It used to be $6,000 per point of their strength, but that gave the hidden number away.) But iCon had about $7.9 million on day 124, so part of it should depend on how rich you are *(suggested)*.
 3. **How often bosses ask to sit down**, and whether you need a consigliere for it.

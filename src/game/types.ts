@@ -350,6 +350,8 @@ export interface Turf {
   start: number;
   /** What they make in a week, on a normal week. */
   weekly: number;
+  /** How many weeks of that their boss wants to come work for you. Rolled once, and players never see it. */
+  weeks: number;
   /** Share of that they're losing right now, because you keep hitting them. */
   slump: number;
   /** Strength their supplier can send in a war. Players never meet these suppliers. */

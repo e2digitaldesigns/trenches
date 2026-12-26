@@ -34,7 +34,7 @@ One file per plan. Nothing in here is in the game yet.
 | File | What it covers |
 | --- | --- |
 | [consigliere.md](planning/consigliere.md) | Five new things he could do, taking a borough by talking, and rival bosses asking to sit down with you |
-| [crew-dossier.md](planning/crew-dossier.md) | What's left: every boss naming his own price, how often runners talk, two screen fixes, and the connections numbers to settle after playing |
+| [crew-dossier.md](planning/crew-dossier.md) | All built. The connections numbers to settle after playing, and two more things to watch for |
 | [crews-branching-out.md](planning/crews-branching-out.md) | Rival crews moving into other boroughs, and who gets to stay |
 | [bigger-ideas.md](planning/bigger-ideas.md) | Politics, the endings, more media companies and lawyers |
 | [known-problems.md](planning/known-problems.md) | Problems found and not fixed yet |
@@ -45,4 +45,4 @@ One file per plan. Nothing in here is in the game yet.
 2. When it's built, describe it in its file in `systems/` and take it out of `planning/`.
 3. If a systems file and the game disagree, the game is right and the file needs fixing.
 
-Systems written December 25, 2026, from rules version 29. Sit-downs came with version 30, harder wars with version 31, hidden strength with version 32, money on the street with version 33, asking Rusk, the consigliere or the neighborhood with version 34, talking to a crew's runners with version 35, and connections with version 36.
+Systems written December 25, 2026, from rules version 29. Sit-downs came with version 30, harder wars with version 31, hidden strength with version 32, money on the street with version 33, asking Rusk, the consigliere or the neighborhood with version 34, talking to a crew's runners with version 35, connections with version 36, and bosses with their own prices and faster paid runners with version 37.

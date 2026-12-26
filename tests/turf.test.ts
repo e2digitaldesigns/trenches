@@ -89,9 +89,9 @@ describe('war', () => {
   });
 
   test('peace costs money and puts you back to paying his cut', () => {
-    const s = play(withTurf(game(), { status: 'war', weekly: 100000 }), { type: 'makePeace', place: 'harlem' });
+    const s = play(withTurf(game(), { status: 'war', weekly: 100000, weeks: 5 }), { type: 'makePeace', place: 'harlem' });
     expect(s.turf.harlem!.status).toBe('paying');
-    expect(s.cash).toBe(3e6 - 100000 * TURF.worthWeeks * TURF.peaceShare);
+    expect(s.cash).toBe(3e6 - 100000 * 5 * TURF.peaceShare);
   });
 });
 

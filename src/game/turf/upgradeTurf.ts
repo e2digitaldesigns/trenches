@@ -1,14 +1,18 @@
 import type { GameState, PlaceId, Range, Turf } from '../types';
 import { addReport } from './reports';
+import { weeksFor } from './turf';
 
 /** Before strength was hidden, every game had the same crews: strength at the start, and what their supplier sent. */
 const BEFORE: Partial<Record<PlaceId, readonly [start: number, backup: number]>> = { harlem: [45, 40], park: [30, 20], midtown: [65, 60], brooklyn: [50, 45], coney: [35, 25] };
-/** What they made a week per point of strength, so peace costs what it did the day you load the save. */
+/** What they made a week per point of strength. */
 const WEEKLY_BEFORE = 2000;
 
-/** Saves from before keep every crew as strong as it was. You stop seeing the numbers, except in a war that's already going. */
-export function upgradeTurf(turfs: GameState['turf']): GameState['turf'] {
-  return Object.fromEntries(Object.entries(turfs).map(([place, turf]) => [place, toReports(turf.start === undefined ? fill(turf, place as PlaceId) : turf)]));
+/** Saves from before keep every crew as strong as it was. You stop seeing the numbers, except in a war that's already going. Bosses who all wanted the same number of weeks get a number of their own. */
+export function upgradeTurf(turfs: GameState['turf'], seed: number): GameState['turf'] {
+  return Object.fromEntries((Object.entries(turfs) as [PlaceId, Turf][]).map(([place, turf]) => {
+    const filled = turf.start === undefined ? fill(turf, place) : turf;
+    return [place, toReports({ ...filled, weeks: filled.weeks ?? weeksFor(seed, place) })];
+  }));
 }
 
 function fill(turf: Turf, place: PlaceId): Turf {

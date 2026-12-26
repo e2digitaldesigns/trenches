@@ -5,7 +5,7 @@ import { newGame } from '../src/game/newGame';
 import { restoreRun } from '../src/game/restoreRun';
 import { startRun } from '../src/game/run';
 import { backupRange, crewRange, isKnown, look, oddsRange, reachRange, strengthRange, turnedDown } from '../src/game/turf/guess';
-import { joinPrice, newTurf, peacePrice } from '../src/game/turf/turf';
+import { joinPrice, newTurf, peacePrice, weeksFor } from '../src/game/turf/turf';
 import type { CrewReport, GameState, Guard, Turf } from '../src/game/types';
 import { talent } from './people';
 
@@ -33,6 +33,18 @@ describe('a new game', () => {
   test('the price does not give their strength away', () => {
     const close = crews.filter(t => t.strength >= 48 && t.strength <= 52).map(peacePrice);
     expect(Math.max(...close) / Math.min(...close)).toBeGreaterThan(2.5);
+  });
+
+  test('or what they make: every boss wants his own number of weeks', () => {
+    const weeks = crews.map(t => joinPrice(t) / t.weekly);
+    const [least, most] = TURF.worthWeeks;
+    expect(Math.min(...weeks)).toBeGreaterThanOrEqual(least);
+    expect(Math.min(...weeks)).toBeLessThan(least + 0.1);
+    expect(Math.max(...crews.map(t => t.weeks))).toBeLessThanOrEqual(most);
+    expect(Math.max(...crews.map(t => t.weeks))).toBeGreaterThan(most - 0.1);
+    expect(Math.abs(crews.reduce((sum, t) => sum + t.weeks, 0) / crews.length - 5)).toBeLessThan(0.05);
+    expect(new Set(Object.values(newTurf(5)).map(t => t.weeks)).size).toBe(5);
+    for (const t of crews.slice(0, 200)) expect(Math.abs(peacePrice(t) / joinPrice(t) - TURF.peaceShare)).toBeLessThan(0.05);
   });
 });
 
@@ -119,7 +131,16 @@ describe('a save from before', () => {
     const { turf } = old('paying');
     expect(Object.values(turf).map(t => [t.strength, t.start, t.backup])).toEqual([[22, 45, 40], [49, 30, 20], [84, 65, 60], [69, 50, 45], [54, 35, 25]]);
     expect(Object.values(turf).some(isKnown)).toBe(false);
-    expect([joinPrice(turf.harlem!), peacePrice(turf.harlem!)]).toEqual([220000, 88000]);
+    const { weekly, weeks } = turf.harlem!;
+    expect([weekly, weeks]).toEqual([44000, weeksFor(5, 'harlem')]);
+  });
+
+  test('from before bosses had their own price gets one, the same every time you load it', () => {
+    const run = structuredClone(startRun(0, 5));
+    for (const t of Object.values(run.state.turf)) delete (t as Partial<Turf>).weeks;
+    const load = () => Object.values(restoreRun({ ...run, rules: 36 })!.state.turf).map(t => t.weeks);
+    expect(load()).toEqual(load());
+    expect(load()).toEqual(Object.values(newTurf(5)).map(t => t.weeks));
   });
 
   test('a war already going keeps its real numbers until it is over', () => {

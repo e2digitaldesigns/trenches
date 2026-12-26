@@ -102,13 +102,15 @@ Then you decide what to do about them:
 | | Pay them | Protect them | Rough them up |
 | --- | --- | --- | --- |
 | **Cost** | Half a serious offer each time, $5,000 to $50,000 | One of your guards, for as long as you like | Free |
-| **You hear** | The next day | The next day, then every 4 days | Right away |
-| **Again** | After 3 days | By itself, while the guard is there | Never. They're done with you |
+| **You hear** | The next day | The next day, then every 7 days | Right away |
+| **Again** | Pay them again once they've talked, so every 2 days at most | By itself, while the guard is there | Never. They're done with you |
 | **Each answer is right** | 80% of the time | 85% | 50% |
 | **Range on strength** | 20 wide | 20 wide | 30 wide |
 
 They tell you how strong the crew is, what they make and what their supplier can send, and it goes on the same list as everything else.
 
+- **Paying is the fast way, and a guard is the cheap, safe one.** Paying helps most in a war, when every fight you win makes what you knew useless. Taking a guard off and putting one back doesn't make them talk sooner.
+- **You can do both.** Pay them, then put a guard on them the same day. You hear the next day, and then the guard's 7 days start. You can't pay while a guard is on them.
 - **The guard protecting them** can't guard anyone, fight or do any other job. Put that guard on somebody else and the runner is on their own, but still yours to pay.
 - **Roughing them up needs a guard who isn't busy.** About 1 time in 4 the crew finds out, and the next day they come for you once: you, a runner in another borough, or your stash, the same as in a war. It doesn't start a war. Guards or a warning from Rusk can stop it, and it waits if your consigliere is sitting down with them.
 - **After you rough one up, let one go or lose one,** it's 5 days before you can find another in that crew.
@@ -120,7 +122,7 @@ Every day after they first talk to you, there's a chance their boss works it out
 - **Half the time they get hurt.** You hear about it, and you lose them. About 3 in 10 of those die. If a guard was on them, you get the guard back.
 - **Half the time the boss leaves them in place and feeds you fake numbers.** Nothing tells you. From then on they always say the crew is weaker than it is: 45% to 65% of their real strength, 50% to 70% of what they make, and 40% to 70% of what their supplier can send. The numbers always agree with each other.
 
-**How you can tell:** compare. Fake numbers don't match what other people say. Your only way out is to stop talking to them and find somebody new.
+**How you can tell:** compare. Fake numbers don't match what other people say. What the boss asks for helps too: about 58% of the time, his price alone is too high for the fake number to be true. The rest of the time, you need somebody else's word. Your only way out is to stop talking to them and find somebody new.
 
 **Your consigliere can help, if he knows somebody in that crew himself.** The chance of that is 12% to 60% for each crew, by his Connections, and it's certain in a crew where he has a brother, cousin or friend. His box in the profile says whether he does. Somebody he put you on to himself doesn't count. If so, asking him about the crew also gets you his word on whether to believe your runner. He's right as often as with his other advice, 59% to 95%.
 
@@ -180,7 +182,7 @@ Guards or a warning from Rusk can stop any of this. They can also come for you o
 
 **They call for help.** Every crew has a supplier you never meet, who doesn't want to lose a customer. Once a crew is down to half the strength they started with, they call, and the supplier's people show up the next day. You have to get through those people before you can hurt the crew. It happens once a war.
 
-**Peace** costs two weeks of what they make, and you go back to paying their cut. Every time you hurt them, they lose 10% to 25% of what they make, up to 60%, so peace gets cheaper. It comes back 1% a day. Your consigliere can get it for less.
+**Peace** costs around two weeks of what they make, anywhere from 1.4 to 2.6 depending on the boss, and you go back to paying their cut. Every time you hurt them, they lose 10% to 25% of what they make, up to 60%, so peace gets cheaper. It comes back 1% a day. Your consigliere can get it for less.
 
 **Sending your consigliere** can end a war, shrink a boss's cut, get you a better split or a better price to bring a crew in. See [sit-downs.md](sit-downs.md).
 
@@ -193,7 +195,11 @@ You pick which guards go. Your strength is those guards, your guns, a lieutenant
 
 ## Bringing them in
 
-If you're paying or splitting, you can ask a boss to work for you. It costs what his crew is worth: five weeks of what they make. A price tells you a little about how big they are, but a small crew with good business can cost more than a big one.
+If you're paying or splitting, you can ask a boss to work for you. It costs what he thinks his crew is worth.
+
+**Every boss has his own idea of that:** 3.5 to 6.5 weeks of what they make, and five on average. It's rolled once for each crew, never changes, and you never see it. Peace goes by it too, so a boss who's expensive to bring in is just as expensive to make peace with. A price is only a hint at what they make, and it says even less about how big they are, because a small crew with good business can cost more than a big one.
+
+In a game from before this, every boss got his own price when the save was updated, so some went up and some went down.
 
 He only says yes if you're at least as strong as he is, and you don't know that until you ask. If he says no, you keep your money, and he won't talk about it for 7 days.
 

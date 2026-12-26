@@ -1,4 +1,11 @@
 .market-row{display:grid;grid-template-columns:minmax(150px,.75fr) minmax(0,1.6fr) auto;gap:4px 18px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+/* When this column gets narrow, on any screen, the buttons go under the price instead of on top of it. */
+.market{container-type:inline-size}
+@container(max-width:430px){
+  .market-row{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .market-row .actions{grid-column:1/-1}
+  .market-row .actions button{flex:1}
+}
 .market-row b{font-size:18px}
 .market-row small{display:block;font-size:14px;color:var(--soft)}
 .market-row .actions{display:flex;gap:8px}

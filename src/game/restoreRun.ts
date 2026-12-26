@@ -29,7 +29,7 @@ export function restoreRun(saved: unknown): Run | null {
   const state = fillPeople(upgradeRatings(upgradeCrew({ ...old, crew: old.crew ?? [], candidates: old.candidates ?? [], nextRunnerId: old.nextRunnerId ?? 1, notices: [] })));
   // Stash space used to be free, so an older save gets enough to hold what's already in there.
   const stashSpace = state.stashSpace ?? Math.ceil(stashed({ ...base, ...state }) / RULES.stashBonus) * RULES.stashBonus;
-  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, salesLog: state.salesLog ?? { since: state.day, days: [] }, turf: state.turf ? upgradeTurf(state.turf) : base.turf, rusk: state.rusk ?? base.rusk, town: oldSetUp(state.town ?? base.town, state), stu: state.stu ?? base.stu, ...oldRespect(state), properties: (state.properties ?? []).map(fillProperty),  pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
+  return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, salesLog: state.salesLog ?? { since: state.day, days: [] }, turf: state.turf ? upgradeTurf(state.turf, seed) : base.turf, rusk: state.rusk ?? base.rusk, town: oldSetUp(state.town ?? base.town, state), stu: state.stu ?? base.stu, ...oldRespect(state), properties: (state.properties ?? []).map(fillProperty),  pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };
 }
 
 /** A bodega setup from before they were tracked: find it in the log so you can still go after whoever did it. */

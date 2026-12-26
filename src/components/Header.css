@@ -5,6 +5,8 @@ header{position:relative;height:180px;overflow:hidden}
 .header-buttons{position:absolute;right:var(--gutter);top:16px;display:flex;gap:8px}
 .header-buttons button{background:#2a1019cc}
 @media(max-width:820px){header{height:150px}.title h1{font-size:34px}}
+/* Three buttons don't fit next to the title, so it goes under them. */
+@media(max-width:640px){.title{top:66px}}
 @media(max-width:520px){
   .title h1{font-size:24px}
   .title p{font-size:14px;white-space:nowrap}

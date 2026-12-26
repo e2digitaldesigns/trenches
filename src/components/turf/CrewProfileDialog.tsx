@@ -74,7 +74,7 @@ export function CrewProfileDialog({ place, onClose }: Props) {
             <li>Your runners in {where} sell {percent(1 - TURF.warSales)} less, and can be hit any day.</li>
             <li>A star every time you hit them.</li>
             {(status !== 'war' || turf.helpOn === undefined) && <li>At half the strength they started with, they call their supplier. {backup ? `That could be ${rangeText(backup)} more to get through.` : "You don't know how many people that is."}</li>}
-            <li>{status === 'war' ? `${shortMoney(peacePrice(turf))} to make peace.` : `About ${TURF.worthWeeks * TURF.peaceShare} weeks of what they make, to get peace.`}</li>
+            <li>{status === 'war' ? `${shortMoney(peacePrice(turf))} to make peace.` : 'Around two weeks of what they make, to get peace.'} Every boss has his own idea of what he's worth, so a price is only a hint at what they make.</li>
           </ul>
         </>
       )}

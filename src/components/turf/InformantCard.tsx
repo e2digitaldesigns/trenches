@@ -35,7 +35,7 @@ export function InformantCard({ place, turf, informant }: Props) {
       {!guard && paid === undefined && (
         <div className="source">
           <p><b>Pay them</b></p>
-          <p>They tell you what they know tomorrow. Each answer is right about {paidOdds} of the time.</p>
+          <p>They tell you what they know tomorrow, and you can pay them again after that. Each answer is right about {paidOdds} of the time.</p>
           {canPayRunner(s, place, turf)
             ? <button disabled={s.cash + s.bank < cost} onClick={() => play({ type: 'payRunner', place })}>Pay {name}, {money(cost)}</button>
             : <small>They'll take your money again on day {payAgainOn(turf)}.</small>}

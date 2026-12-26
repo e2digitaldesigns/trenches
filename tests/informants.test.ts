@@ -65,7 +65,18 @@ describe('paying them', () => {
     const heard = nextDay(paid);
     expect(latest(heard)).toMatchObject({ who: 'Peanut', from: 'runner', day: 21, strength: expect.anything(), income: expect.anything(), backup: expect.anything() });
     const again: GameState = { ...heard, pending: [], turf: { ...heard.turf, harlem: { ...heard.turf.harlem!, informant: { name: 'Peanut', talked: 21 } } } };
-    expect([applyMove({ ...again, day: 23 }, move('payRunner')), applyMove({ ...again, day: 24 }, move('payRunner')) !== null]).toEqual([null, true]);
+    expect([applyMove({ ...again, day: 21 }, move('payRunner')), applyMove({ ...again, day: 22 }, move('payRunner')) !== null]).toEqual([null, true]);
+  });
+
+  test('if you keep paying, you hear every 2 days', () => {
+    // Nobody gets caught with these dice.
+    let s = found({}, { rng: 7 });
+    const days: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      s = nextDay({ ...(applyMove({ ...s, pending: [] }, move('payRunner')) ?? s), health: 100 });
+      if (latest(s)?.day === s.day) days.push(s.day);
+    }
+    expect(days).toEqual([21, 23, 25]);
   });
 });
 
@@ -78,17 +89,17 @@ describe('protecting them', () => {
     expect([off.muscle[0].watching, off.turf.harlem!.informant?.name]).toEqual([undefined, 'Peanut']);
   });
 
-  test('they talk the next day and every 4 days after, but no sooner by switching guards', () => {
+  test('they talk the next day and every 7 days after, but no sooner by switching guards', () => {
     // Nobody gets caught with these dice.
     let s = play(found({}, { rng: 7 }), send(1, 'protectRunner'));
     const days: number[] = [];
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 15; i++) {
       s = nextDay({ ...s, health: 100 });
       if (latest(s)?.day === s.day) days.push(s.day);
     }
-    expect(days).toEqual([21, 25, 29]);
+    expect(days).toEqual([21, 28, 35]);
     const swapped = play(play({ ...s, pending: [] }, { type: 'guard', id: 1, who: null }), send(2, 'protectRunner'));
-    expect(swapped.turf.harlem!.informant!.next).toBe(33);
+    expect(swapped.turf.harlem!.informant!.next).toBe(42);
   });
 });
 

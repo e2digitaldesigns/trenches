@@ -1,3 +1,4 @@
+import { PLACES } from '../config/places';
 import { CREW_ROLL, TURF, rivalAt } from '../config/turf';
 import { guardsAround } from '../crew/muscle';
 import { between, spread } from '../rng';
@@ -7,14 +8,19 @@ import { might } from './might';
 /** Every crew is different each game. It uses dice of its own, so the rest of a game plays out the same. */
 export function newTurf(seed: number): GameState['turf'] {
   const dice = { rng: seed ^ 0x2f6e2b1 };
-  return { harlem: fresh(dice), park: fresh(dice), midtown: fresh(dice), brooklyn: fresh(dice), coney: fresh(dice) };
+  const crew = (place: PlaceId) => fresh(dice, weeksFor(seed, place));
+  return { harlem: crew('harlem'), park: crew('park'), midtown: crew('midtown'), brooklyn: crew('brooklyn'), coney: crew('coney') };
 }
 
-function fresh(dice: { rng: number }): Turf {
+/** What a boss thinks he's worth, in weeks of what his crew makes. Always the same for the same game, so a save from before gets it too. */
+export const weeksFor = (seed: number, place: PlaceId) =>
+  spread({ rng: (seed ^ 0x51c3a97) + PLACES.findIndex(p => p.id === place) * 104729 }, TURF.worthWeeks);
+
+function fresh(dice: { rng: number }, weeks: number): Turf {
   const strength = between(dice, ...CREW_ROLL.strength);
   const backup = between(dice, ...CREW_ROLL.backup);
   return {
-    status: 'quiet', strength, start: strength, weekly: Math.round(strength * spread(dice, CREW_ROLL.weekly)), slump: 0, backup,
+    status: 'quiet', strength, start: strength, weekly: Math.round(strength * spread(dice, CREW_ROLL.weekly)), weeks, slump: 0, backup,
     loyalty: TURF.loyalty.start, price: 'fair', warred: false, jailedUntil: 0, nextHit: 0,
   };
 }
@@ -54,8 +60,8 @@ export const tollOn = (s: GameState, place: PlaceId, sales: number) => {
   return turf?.status === 'paying' ? Math.round(sales * cutOf(place, turf)) : 0;
 };
 
-/** What a crew is worth: weeks of what they're making now. Never their strength, or the price would give it away. */
-const crewWorth = ({ weekly, slump }: Turf) => weekly * (1 - slump) * TURF.worthWeeks;
+/** What a boss wants: his own number of weeks of what they're making now. Never their strength, or the price would give it away. */
+const crewWorth = ({ weekly, weeks, slump }: Turf) => weekly * (1 - slump) * weeks;
 const roundUp = (n: number) => Math.ceil(n / 1000) * 1000;
 
 export const peacePrice = (turf: Turf) => roundUp(crewWorth(turf) * TURF.peaceShare);
