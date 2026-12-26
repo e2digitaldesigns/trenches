@@ -10,7 +10,7 @@ import { between, chance } from '../rng';
 import { isEndless, worth } from '../selectors';
 import type { GameState, PlaceId } from '../types';
 import { changeTrust } from './bodegaDeals';
-import { moveRusk } from '../rusk/rusk';
+import { buryRusk, moveRusk } from '../rusk/rusk';
 import { giftScale } from '../gifts';
 import { bodegaAt, saveBodega } from './bodegas';
 import { addStars, spend } from './payments';
@@ -153,13 +153,12 @@ export function settleSetUp(s: GameState, move: RatMove): boolean {
       return true;
     }
     book(s, 'law', -cost);
-    s.record.kills = (s.record.kills ?? 0) + 1;
     // An accident nobody believes is worse than a plain hit.
     const unbelieved = !!style.unbelieved && chance(s, style.unbelieved);
     const traced = unbelieved || chance(s, hitter.traced * style.traced);
     if (setUp.suspect === 'rusk') {
-      s.rusk.dead = true;
-      s.rusk.pay = 0;
+      s.record.kills = (s.record.kills ?? 0) + 1;
+      buryRusk(s);
       if (traced) addStars(s, RAT.copKillStars);
     } else {
       killOwner(s, setUp.place);
@@ -184,7 +183,6 @@ export function settleSetUp(s: GameState, move: RatMove): boolean {
   let back = 0;
   if (move.how === 'kill') {
     killOwner(s, setUp.place);
-    s.record.kills = (s.record.kills ?? 0) + 1;
   } else {
     back = right ? payBack(s, hurt.payback) : 0;
     const b = structuredClone(bodegaAt(s, setUp.place));

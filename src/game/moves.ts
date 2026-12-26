@@ -17,6 +17,7 @@ import { answerRivalOffer, buyFromRival, leanOnRival } from './estate/rival';
 import { answerStrike, setRent, type StrikeChoice } from './estate/tenants';
 import { buyLot, isBoss, sellLot, setFloor, setPush } from './estate/properties';
 import { finish } from './finish';
+import { answerFoundBag } from './foundBag';
 import { answerFundraiser } from './fundraisers';
 import { payGoons, runFromGoons, shootGoons } from './goons';
 import { buyStashSpace, moveMoney, moveStash, type MoneyMove } from './homeBase';
@@ -33,7 +34,8 @@ import { makeRight, type MakeRight } from './town/wronged';
 import { ruskDeal, type RuskDealMove } from './rusk/ruskDeal';
 import { giveTo } from './town/causes';
 import { visit } from './town/town';
-import { buyOut, order, signDeal, toggleDealers } from './suppliers/deal';
+import { buyOut, signDeal, toggleDealers } from './suppliers/deal';
+import { order } from './suppliers/order';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
@@ -98,6 +100,7 @@ export type WallMove =
 /** Answers to whatever is waiting on the player. */
 export type Answer =
   | { type: 'offer'; yes: boolean }
+  | { type: 'foundBag'; take: boolean }
   | { type: 'cops'; choice: 'run' | 'shoot' | 'bribe' | 'surrender' | 'lawyer' | 'talk'; lawyer?: number }
   | { type: 'goons'; choice: 'pay' | 'run' | 'shoot' }
   | { type: 'mugging'; choice: MuggingChoice }
@@ -140,6 +143,7 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
     case 'rivalOffer': return move.type === 'rivalOffer' && answerRivalOffer(s, waiting, move.yes);
     case 'fundraiser': return move.type === 'fundraiser' && answerFundraiser(s, waiting, move.yes, move.amount);
     case 'supplyDue': return move.type === 'supplyDue' && answerDue(s, waiting, move.choice);
+    case 'foundBag': return move.type === 'foundBag' && answerFoundBag(s, waiting, move.take);
     case 'turf': return move.type === 'turf' && answerTurf(s, waiting, move.choice);
     case 'rusk': return move.type === 'rusk' && answerRusk(s, waiting, move.choice);
     case 'doyle':

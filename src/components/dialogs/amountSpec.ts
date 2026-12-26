@@ -11,6 +11,7 @@ import { inTrouble, moneyMax, stashMax } from '../../game/homeBase';
 import type { Move } from '../../game/moves';
 import { isEndless, maxBuy, room, sellPrice, stashRoom } from '../../game/selectors';
 import { orderMax, stillDue, unitPrice } from '../../game/suppliers/deal';
+import { orderTakesDay } from '../../game/suppliers/order';
 import { stockPrice } from '../../game/wall/stocks';
 import { buyCost, maxSell, maxShares, saleValue } from '../../game/wall/trading';
 import type { GameState } from '../../game/types';
@@ -97,7 +98,7 @@ function orderSpec(s: GameState, { good }: OrderRequest): AmountSpec {
   const due = deal ? stillDue(deal) : 0;
   return {
     title: `Order ${supplierOf(good).unit}`, verb: 'Order', max: deal ? orderMax(s, deal) : 0,
-    line: `${money(price)} each, delivered to your stash, which has room for ${stashRoom(s)}. ${due ? `You still have to buy ${due} this month.` : "You've bought enough for this month."}`,
+    line: `${money(price)} each, delivered to your stash, which has room for ${stashRoom(s)}. ${due ? `You still have to buy ${due} this month.` : "You've bought enough for this month."} ${orderTakesDay(s, good) ? 'Delivery takes a day.' : 'Your first order comes today.'}`,
     total: n => `Total ${money(n * price)}`,
     move: qty => ({ type: 'order', good, qty }),
   };

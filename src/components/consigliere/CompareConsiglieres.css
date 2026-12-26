@@ -1,0 +1,6 @@
+.compare{width:100%;margin-top:8px;border-collapse:collapse;table-layout:fixed}
+.compare th,.compare td{padding:10px 12px 10px 0;text-align:left;vertical-align:top}
+.compare thead th{font-size:18px;line-height:1.3}
+.compare thead small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.compare tbody tr{border-top:1px solid var(--line)}
+.compare tbody th{font-size:14px;font-weight:400;color:var(--soft)}

@@ -42,6 +42,13 @@ export interface GoonEncounter {
   fired: boolean;
 }
 
+/** A bag somebody ditched. Take it or leave it. */
+export interface FoundBag {
+  type: 'foundBag';
+  good: GoodId;
+  count: number;
+}
+
 export interface Offer {
   type: 'coat' | 'gun' | 'doctor';
   price: number;
@@ -407,7 +414,7 @@ export interface RuskState {
   owed?: number;
 }
 
-export type Pending = RuskMeeting | TurfMeeting | DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | LawyerCaught | Verdict | Theft | StageNews | SupplyDue;
+export type Pending = FoundBag | RuskMeeting | TurfMeeting | DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | LawyerCaught | Verdict | Theft | StageNews | SupplyDue;
 
 /** What you agreed to buy straight from the source. */
 export interface SupplyDeal {
@@ -431,6 +438,8 @@ export interface Supply {
   war: { fee: number } | null;
   /** They won't deal with you before this day. */
   awayUntil: number;
+  /** You've ordered from them before, so orders take a day now. */
+  ordered?: boolean;
 }
 
 export interface Property {

@@ -109,8 +109,8 @@ export const arrestJudgePrice = ({ bail }: Arrest) => judgePrice(bail, DIRTY.jud
 export const fixPrice = (s: GameState, { bail, seized }: Arrest) =>
   Math.ceil(((bail * LEGAL.fixBail + seized * LEGAL.fixSeized) * (1 + s.record.dirtyFavors * LEGAL.fixPerFavor) * (s.rusk.owned ? 0.5 : covers(s, 'fixes') ? 1 - RUSK_DEAL.fixOff : 1)) / 50) * 50;
 
-/** In an endless game you can only call Rusk once you've met him. */
-export const canCallRusk = (s: GameState) => !isEndless(s) || s.rusk.met;
+/** In an endless game you can only call Rusk once you've met him, and while he's alive. */
+export const canCallRusk = (s: GameState) => !isEndless(s) || (s.rusk.met && !s.rusk.dead);
 
 function callDirtyCop(s: GameState, arrest: Arrest, r: Runner) {
   const price = fixPrice(s, arrest);

@@ -9,12 +9,16 @@ import { say } from '../log';
 import { between, chance, pick } from '../rng';
 import { isEndless, worth } from '../selectors';
 import type { GameState, PlaceId } from '../types';
-import { moveRusk, onPayroll } from './rusk';
+import { buryRusk, moveRusk, onPayroll } from './rusk';
 
 /** What Rusk does each day. */
 export function ruskDay(s: GameState) {
   if (!isEndless(s) || s.over) return;
   const { rusk } = s;
+  if (rusk.dead) {
+    buryRusk(s); // older saves left some of his business open
+    return;
+  }
   if (!rusk.heard) {
     if (s.record.copStops > 0 && worth(s) >= RUSK.noticesAt) {
       rusk.heard = true;
@@ -81,7 +85,7 @@ const activeRivals = (s: GameState) => RIVALS.filter(r => !['gone', 'joined'].in
 /** Ask Rusk for a meeting at the diner. */
 export function meetRusk(s: GameState): boolean {
   const { rusk } = s;
-  if (!rusk.met || rusk.owned || s.pending.some(p => p.type === 'rusk')) return false;
+  if (!rusk.met || rusk.owned || rusk.dead || s.pending.some(p => p.type === 'rusk')) return false;
   meet(s);
   return s.pending.some(p => p.type === 'rusk');
 }

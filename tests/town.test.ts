@@ -182,6 +182,7 @@ test('killing the owner turns the neighborhood, and his family will sell you the
   const killed = applyMove(s0, { type: 'rat', action: 'hurt', how: 'kill' })!;
   expect(localRespect(killed)).toBeLessThan(localRespect(s0));
   expect(killed.record.deadOwners).toEqual(['harlem']);
+  expect(killed.record.kills).toBe(1);
   expect(applyMove(killed, { type: 'bodegaDeal', action: 'open', room: 75 })).toBeNull();
   const mine = applyMove(killed, { type: 'bodegaDeal', action: 'takeOver' })!;
   const b = mine.town.bodegas!.harlem!;
@@ -195,6 +196,10 @@ test('a hitter from out of town can take care of Rusk', () => {
   const done = applyMove(s0, { type: 'rat', action: 'hitter', who: 'philly', how: 'robbery' })!;
   expect(done.rusk.dead).toBe(true);
   expect(done.record.kills).toBe(1);
+  const s1 = setUpGame('owner');
+  const owner = applyMove({ ...s1, town: { ...s1.town, setUp: { place: 'harlem', day: 10, loss: 400000, culprit: 'owner', suspect: 'owner' } } }, { type: 'rat', action: 'hitter', who: 'philly', how: 'robbery' })!;
+  expect(owner.record.deadOwners).toEqual(['harlem']);
+  expect(owner.record.kills).toBe(1);
 });
 
 test('a bigger bounty brings back the right name more often', () => {

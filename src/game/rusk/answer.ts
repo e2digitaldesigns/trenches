@@ -9,7 +9,7 @@ import { say } from '../log';
 import { chance, pick } from '../rng';
 import { worth } from '../selectors';
 import type { GameState, RuskMeeting } from '../types';
-import { moveRusk, onPayroll, ruskPay } from './rusk';
+import { clearsToday, moveRusk, onPayroll, ruskPay } from './rusk';
 
 /** Odds he doesn't find the wire. */
 export function wireOdds(s: GameState): number {
@@ -52,6 +52,13 @@ function favorDone(s: GameState): string {
   const star = s.stars > 0;
   if (star) s.stars--;
   return `${onPayroll(s) ? ' He\'ll let next payday slide' : ''}${star ? `${onPayroll(s) ? ', and' : ' He'} took a star off your file` : ''}${onPayroll(s) || star ? '.' : ''}`;
+}
+
+/** Cops already waiting for you today turn around once he's on your side. */
+function callOffCops(s: GameState) {
+  const waiting = s.pending.length;
+  s.pending = s.pending.filter(p => p.type !== 'cops');
+  s.record.copStops -= waiting - s.pending.length;
 }
 
 export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): boolean {
@@ -117,6 +124,7 @@ export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): 
     case 'flip:release': moveRusk(s, { leverage: -80, mood: 30 }); line = 'You let Rusk off the hook. He owes you, and he knows it.'; break;
     default: return false;
   }
+  if (clearsToday(s)) callOffCops(s);
   s.pending.shift();
   say(s, line, 'good');
   if (!onPayroll(s) && meeting.scene === 'intro' && choice !== 'pay') rusk.nextMeet = s.day + RUSK.meetGap[0];
@@ -126,7 +134,7 @@ export function answerRusk(s: GameState, meeting: RuskMeeting, choice: string): 
 /** Stop paying him, or start again. */
 export function setRuskPay(s: GameState, paying: boolean): boolean {
   const { rusk } = s;
-  if (!rusk.met || rusk.owned || paying === onPayroll(s)) return false;
+  if (!rusk.met || rusk.owned || rusk.dead || paying === onPayroll(s)) return false;
   if (paying) {
     rusk.pay = ruskPay(worth(s));
     moveRusk(s, { mood: 10 });
@@ -143,7 +151,7 @@ export function setRuskPay(s: GameState, paying: boolean): boolean {
 export function payRuskLate(s: GameState): boolean {
   const { rusk } = s;
   const owed = rusk.owed ?? 0;
-  if (!owed || s.cash + s.bank < owed) return false;
+  if (!owed || rusk.dead || s.cash + s.bank < owed) return false;
   const fromCash = Math.min(s.cash, owed);
   s.cash -= fromCash;
   s.bank -= owed - fromCash;
@@ -162,7 +170,7 @@ export const makeUpCost = (s: GameState) => Math.max(RUSK.payMin, s.rusk.pay || 
 export function makeUpWithRusk(s: GameState): boolean {
   const { rusk } = s;
   const cost = makeUpCost(s);
-  if (!rusk.met || rusk.owned || rusk.mood >= RUSK.starMood || s.cash + s.bank < cost) return false;
+  if (!rusk.met || rusk.owned || rusk.dead || rusk.mood >= RUSK.starMood || s.cash + s.bank < cost) return false;
   const fromCash = Math.min(s.cash, cost);
   s.cash -= fromCash;
   s.bank -= cost - fromCash;

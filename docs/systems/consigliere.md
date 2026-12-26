@@ -1,0 +1,83 @@
+# The consigliere
+
+Your top adviser. You can hire one once the crew stage opens (endless games only). There's one at a time.
+
+## What he does
+
+1. **Gives you advice every day**, up to five pieces, on 20 subjects (all listed below).
+2. **Keeps the books.** Without him you can't see the money report at all. With him you see money in, money out and where it came from, for the last day and the last 7 days. The books are never wrong.
+3. **Tells you who's ready to be lieutenant.** You only see good days worked. He checks the rest.
+4. **Keeps the IRS calmer.** Agent Doyle's suspicion builds 4% slower per 20 skill, so up to 20% slower at skill 100. He does this just by working for you.
+5. **Warns you about politicians.** At 60 skill or more, he says "Don't count on that one" when a politician you call about a fine is at least 40% likely to let you down. This warning is never wrong.
+6. **Gets better with time.** Every 30 days on the job he gains 20 skill, up to 100. His cut goes up with it.
+
+## What he costs
+
+| Skill | Advice a day | Advice is right | His cut |
+| --- | --- | --- | --- |
+| 20 | 1 | 59% | 4% |
+| 40 | 2 | 68% | 8% |
+| 60 | 3 | 77% | 12% |
+| 80 | 4 | 86% | 16% |
+| 100 | 5 | 95% | 20% |
+
+- In-between skills round the number of tips up.
+- His cut is a share of the day's profit from your sales, the crew, dealers, rent, stocks and your old route. He takes nothing on a day you lost money. It comes from cash first, then the bank.
+- Skill is his only rating. He has no loyalty, smarts, nerve or potential.
+
+## Hiring and firing
+
+- One candidate at a time, with a new face every 5 days. Skill is random, from 20 to 100.
+- If you already have one, you see the two side by side. Hiring the new one lets the old one go.
+- You can let him go from the books window. It costs nothing and he does nothing about it.
+
+## How the advice works
+
+- Each morning he goes down the list below, in order, and stops when he runs out of advice for the day. A weak one only gets to the most urgent things.
+- For each subject he has a good answer and a bad one. His skill decides which you hear. **Nothing on screen tells you which it is.**
+- Most advice has a button that does it for you on the spot. Some of it costs money or a day, same as doing it yourself.
+- He gives new advice every day, and right after you hire him.
+- On office days he skips the three marked "street only".
+
+## Everything he gives advice on, most urgent first
+
+| # | Subject | When he brings it up | Good advice | Bad advice |
+| --- | --- | --- | --- | --- |
+| 1 | The case against you | There's a case and you have no lawyer, or a clearly better one isn't on it | Get a lawyer or settle; put your best lawyer on it | Forget about it; put your worst lawyer on it, or leave it alone |
+| 2 | Who set you up | Somebody tipped off narcotics at a bodega | Pay to find out who first. If it was the owner, break his arm. If it was Rusk, use the tape, or get something on him | Let it go; kill the owner; bring in a hitter for Rusk |
+| 3 | Someone you hurt by mistake | You went after the wrong bodega owner and can afford his bills | Pay for the damage | Leave it, he's too scared to act |
+| 4 | An angry Rusk | Rusk's mood is under 25 | Give him an envelope | He'll cool off by himself |
+| 5 | Your debt to Stu | You have enough cash to clear it all | Pay it off | Let him wait |
+| 6 | Respect (street only) | Respect where you are is under 5, and a local cause can take a gift you can afford | Donate to it | It comes back by itself |
+| 7 | Stealing | Somebody is skimming, or nobody is and he has a few days of numbers | Check the thief's books, or say everyone is clean | Check an honest person's books (they'll resent it), or say everyone is clean when they aren't |
+| 8 | Lieutenant | You have none, and somebody has 10 good days | Promote the one who's ready, or don't promote this one yet, and why | Promote the wrong one, or say the right one isn't ready |
+| 9 | Taxes | IRS suspicion is 40 or more, and you're pushing a building | Ease off at the one you push hardest | Don't worry about her |
+| 10 | The SEC | SEC suspicion is 35 or more | Stay away from companies your paper writes about | Don't let them slow you down |
+| 11 | Stocks | You're on Wall Street and something is underpriced | Buy the most underpriced stock, with about a tenth of what you could afford | Buy the most overpriced one |
+| 12 | Selling (street only) | You're carrying product that sells here | Sell your most valuable product if the price is at or above normal, or hold it if it's below | The opposite |
+| 13 | Crew running out | The crew has less than 4 days of something | Restock, with a button to order if you have a supplier | There's plenty |
+| 14 | Where runners work | A move would earn at least 15% more | The best corner and product for that runner | Their worst one |
+| 15 | Buildings | You can afford two or more, and they aren't about equal | The one that pays for itself fastest | The slowest |
+| 16 | Buying (street only) | Something here is under its usual price | The best buy | The worst buy |
+| 17 | How hard to push a business | Dirty cash is piling up, or running low | Push harder if it's piling up, ease off if it's low | The opposite |
+| 18 | Guards | A guard has nobody to protect | Whoever has the most to lose and no guard | Whoever has the least |
+| 19 | Supplier deals | A supplier has called and you haven't signed | The biggest deal you can comfortably afford | One you can't afford |
+| 20 | The bank | Crew stage only: you're carrying $100,000 or more, and more than you have banked | Bank some of it | Keep it on you |
+
+He never suggests signing with the Blackridge Militia.
+
+**Ready to be lieutenant** means all of these: 10 good days, nothing missing from their books right now, no arrest in the last 10 days, loyalty 60 or more, and nerve 50 or more. He tells you the first one that's wrong.
+
+## What he doesn't do
+
+- He never acts by himself. Everything waits for you to press the button.
+- He can't be sent anywhere or asked a question.
+- He can't betray you, quit, steal, get arrested or get killed.
+- He doesn't warn you that a runner is unhappy and close to quitting.
+- He doesn't give a second opinion on people you're about to hire.
+- He doesn't doubt the name you get when you pay to find out who set you up, even though it can be wrong.
+- He says nothing about rival crews, wars or peace, drivers, bodega terms, tenants, Voss, or running for politics.
+
+## Ideas for him
+
+These aren't built. They're listed in [planning/consigliere.md](../planning/consigliere.md).

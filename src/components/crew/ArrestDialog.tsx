@@ -36,7 +36,7 @@ export function ArrestDialog({ arrest }: Props) {
           <button key={l.id} className="full" disabled={funds(s) < judge} onClick={() => play({ type: 'arrest', choice: 'judge', lawyer: l.id })}>Have {l.name} pay off the judge, {money(judge)}</button>
         ))}
         <button disabled={s.cash < bail} onClick={choose('bail')}>Pay bail, {money(bail)}</button>
-        <button disabled={s.cash < price || !canCallRusk(s)} onClick={choose('dirtyCop')}>{canCallRusk(s) ? `Call ${DIRTY_COP}, ${money(price)}` : `You don't know ${DIRTY_COP} yet`}</button>
+        <button disabled={s.cash < price || !canCallRusk(s)} onClick={choose('dirtyCop')}>{canCallRusk(s) ? `Call ${DIRTY_COP}, ${money(price)}` : s.rusk.dead ? `${DIRTY_COP} is dead` : `You don't know ${DIRTY_COP} yet`}</button>
         <button className="full" onClick={choose('leave')}>Leave them there</button>
       </div>
       <p className="hint">

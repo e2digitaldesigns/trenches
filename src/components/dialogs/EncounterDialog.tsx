@@ -15,6 +15,7 @@ import { TurfDialog } from '../turf/TurfDialog';
 import { CaughtDialog } from './CaughtDialog';
 import { CopsDialog } from './CopsDialog';
 import { DirtyCopDialog } from './DirtyCopDialog';
+import { FoundBagDialog } from './FoundBagDialog';
 import { FundraiserDialog } from './FundraiserDialog';
 import { GoonsDialog } from './GoonsDialog';
 import { MuggingDialog } from './MuggingDialog';
@@ -44,6 +45,7 @@ export function EncounterDialog({ encounter }: Props) {
     case 'strike': return <StrikeDialog strike={encounter} />;
     case 'rivalOffer': return <RivalOfferDialog offer={encounter} />;
     case 'fundraiser': return <FundraiserDialog ask={encounter} />;
+    case 'foundBag': return <FoundBagDialog bag={encounter} />;
     case 'supplyDue': return <DueDialog due={encounter} />;
     case 'rusk': return <RuskDialog meeting={encounter} />;
     case 'turf': return <TurfDialog meeting={encounter} />;

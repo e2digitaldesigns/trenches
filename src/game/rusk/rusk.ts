@@ -10,11 +10,19 @@ export function moveRusk(s: GameState, { mood = 0, leverage = 0 }: { mood?: numb
   s.rusk.leverage = clamp(s.rusk.leverage + leverage, -100, 100);
 }
 
+/** He's gone, and so is everything between you: no pay, no debts, no cover, no hold on him. */
+export function buryRusk(s: GameState) {
+  Object.assign(s.rusk, { dead: true, owned: false, pay: 0, owed: 0, freeWeeks: 0, coverUntil: 0, talk: undefined });
+}
+
 export const onPayroll = (s: GameState) => s.rusk.pay > 0 && !s.rusk.dead;
 /** On the payroll for this. Older saves, which never chose, pay for everything. */
 export const covers = (s: GameState, service: RuskService) => onPayroll(s) && (!s.rusk.services || s.rusk.services.includes(service));
 /** What his payroll costs every payday, based on how big you are. */
 export const ruskPay = (worth: number) => Math.round(Math.min(RUSK.payMax, Math.max(RUSK.payMin, worth * RUSK.payShare)) / 500) * 500;
+
+/** You're meeting him today and he's on your side, so the regular cops leave you alone. */
+export const clearsToday = (s: GameState) => (onPayroll(s) || s.rusk.owned) && s.pending.some(p => p.type === 'rusk');
 
 /** How much he cuts the chance of your runners getting picked up. */
 export function ruskCover(s: GameState): number {

@@ -54,6 +54,15 @@ describe('the deal', () => {
     expect(applyMove(s, { type: 'order', good: 'coke', qty: 1 })).toBeNull();
   });
 
+  test('the first order from each supplier comes the same day, and every one after that takes a day', () => {
+    const buy = (good: GoodId): Move => ({ type: 'order', good, qty: 10 });
+    const first = play(game({ supplies: { ...known('coke', {}).supplies, ...known('weed', {}).supplies } }), buy('coke'));
+    expect([first.day, first.stash.coke]).toEqual([40, 10]);
+    const second = play(first, buy('coke'));
+    expect([second.day, second.stash.coke, second.supplies.coke?.deal?.bought]).toEqual([41, 20, 20]);
+    expect(play({ ...second, pending: [] }, buy('weed')).day).toBe(41);
+  });
+
   test('a bigger deal is only open once the month is filled', () => {
     expect(applyMove(game(known('coke', { bought: 99 })), { type: 'signDeal', good: 'coke', size: 1 })).toBeNull();
     expect(play(game(known('coke', { bought: 100 })), { type: 'signDeal', good: 'coke', size: 1 }).supplies.coke?.deal?.size).toBe(1);

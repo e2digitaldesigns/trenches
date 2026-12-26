@@ -58,8 +58,8 @@ export function SpotRow({ spot, onOpen }: Props) {
       case 'barber': return <button disabled={s.cash < TOWN.haircut} onClick={() => visit('gossip')}>Get a haircut, {money(TOWN.haircut)}</button>;
       case 'charity': return <button disabled={!s.stars} onClick={() => onOpen({ type: 'gift', charity: true })}>{s.stars ? `Donate, they ask ${money(donationCost(s))}` : "You're not wanted"}</button>;
       case 'diner': {
-        const able = s.rusk.met && !s.rusk.owned;
-        return <button disabled={!able} onClick={() => visit('meet')}>{s.rusk.owned ? 'Rusk works for you' : s.rusk.met ? 'Ask Rusk to sit down' : "Rusk doesn't know you yet"}</button>;
+        const able = s.rusk.met && !s.rusk.owned && !s.rusk.dead;
+        return <button disabled={!able} onClick={() => visit('meet')}>{s.rusk.dead ? 'Rusk is dead' : s.rusk.owned ? 'Rusk works for you' : s.rusk.met ? 'Ask Rusk to sit down' : "Rusk doesn't know you yet"}</button>;
       }
       case 'bodega': {
         if (ownerDead(s)) return <button disabled={s.cash + s.bank < takeOverCost(s)} onClick={() => play({ type: 'bodegaDeal', action: 'takeOver' })}>Buy the store from his family, {money(takeOverCost(s))}</button>;

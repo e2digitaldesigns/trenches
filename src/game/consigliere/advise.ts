@@ -6,6 +6,9 @@ import { TOPICS } from './topics';
 
 export const rightOdds = ({ skill }: Consigliere) => C.rightBase + points(skill) * C.rightPerSkill;
 
+/** The most advice they give in a day. */
+export const adviceADay = ({ skill }: Consigliere) => Math.ceil(points(skill));
+
 /**
  * Fills in the day's advice, one piece per point of skill, most pressing first.
  * They always have a good answer in mind, but every so often they give you a bad one, and nothing gives it away.
@@ -14,7 +17,7 @@ export function advise(s: GameState, inOffice = false) {
   s.tips = [];
   if (!s.consigliere || s.over) return;
   for (const topic of TOPICS) {
-    if (s.tips.length >= Math.ceil(points(s.consigliere.skill))) return;
+    if (s.tips.length >= adviceADay(s.consigliere)) return;
     if (inOffice && topic.streetOnly) continue;
     const answers = topic.think(s);
     if (answers) s.tips.push(chance(s, rightOdds(s.consigliere)) ? answers.good : answers.bad);

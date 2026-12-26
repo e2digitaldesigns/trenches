@@ -1,25 +1,25 @@
-import { GOODS } from './config/goods';
 import { RULES } from './config/rules';
 import { beefRisk } from './crew/beef';
 import { guardsOf, guardsStop } from './crew/muscle';
 import { money } from './format';
+import { findBag } from './foundBag';
 import { meetFundraiser } from './fundraisers';
 import { meetGoons } from './goons';
 import { book } from './ledger';
 import { say } from './log';
 import { meetCops } from './police';
 import { robberyRate } from './respect';
-import { between, chance, pick } from './rng';
+import { between, chance } from './rng';
 import { isEndless, room } from './selectors';
-import { addToBag } from './trade';
 import type { GameState } from './types';
 
 /** What happens on arrival. Cops and goons never show up on the same ride. */
 export function streetEvents(s: GameState) {
   if (meetCops(s) || meetGoons(s)) return;
+  let bagRoom = 0;
   if (s.cash > 500 && !newInTown(s) && chance(s, RULES.mugChance * robberyRate(s) * beefRisk(s, guardsOf(s, 'you'), s.at))) getMugged(s);
-  else if (room(s) > 0 && chance(s, RULES.findChance)) findBag(s);
-  offerGear(s);
+  else if (room(s) > 0 && chance(s, RULES.findChance)) bagRoom = findBag(s);
+  offerGear(s, bagRoom);
   meetFundraiser(s);
 }
 
@@ -39,21 +39,13 @@ function getMugged(s: GameState) {
   s.notices.push({ type: 'mugged', lost });
 }
 
-function findBag(s: GameState) {
-  const cheapGoods = GOODS.slice(2);
-  const g = pick(s, cheapGoods);
-  const n = Math.min(room(s), between(s, 2, 9));
-  addToBag(s, g.id, n, 0);
-  say(s, `Found ${n} ${g.name.toLowerCase()} in a bag somebody ditched on the train.`, 'good');
-  s.notices.push({ type: 'found', good: g.id, count: n });
-}
-
-function offerGear(s: GameState) {
+/** A gun has to fit even if you take the bag you just found. */
+function offerGear(s: GameState, bagRoom: number) {
   if (chance(s, RULES.coatChance)) {
     const price = between(s, 150, 300) + s.day * 25;
     if (s.cash >= price) s.pending.push({ type: 'coat', price });
   } else if (s.guns < RULES.maxGuns && chance(s, RULES.gunChance)) {
     const price = between(s, 300, 600);
-    if (s.cash >= price && room(s) >= RULES.gunSpace) s.pending.push({ type: 'gun', price });
+    if (s.cash >= price && room(s) - bagRoom >= RULES.gunSpace) s.pending.push({ type: 'gun', price });
   }
 }

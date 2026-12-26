@@ -10,7 +10,7 @@ export type AlertSettings = Record<AlertType, boolean>;
 /** Every pop-up the player can turn off, in the order they're listed. */
 export const ALERTS: readonly { type: AlertType; label: string }[] = [
   { type: 'mugged', label: 'You get mugged in a 30 or 90-day game' },
-  { type: 'found', label: 'You find drugs' },
+  { type: 'found', label: 'You find drugs in a 30 or 90-day game' },
   { type: 'protected', label: 'Your muscle stops a robbery' },
   { type: 'payback', label: 'How a fight or payback turned out' },
   { type: 'freed', label: 'A runner gets out of jail' },

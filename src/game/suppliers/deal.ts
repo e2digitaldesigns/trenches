@@ -1,10 +1,8 @@
 import { DEAL_NAMES, SUPPLIERS, SUPPLY, supplierOf, termsOf } from '../config/suppliers';
 import { changeLoyalty } from '../crew/members';
 import { money } from '../format';
-import { addToStash } from '../homeBase';
 import { book } from '../ledger';
 import { say } from '../log';
-import { clampQty } from '../quantity';
 import { changeRespect } from '../respect';
 import { stashRoom } from '../selectors';
 import type { GameState, GoodId, Supply, SupplyDeal } from '../types';
@@ -49,20 +47,6 @@ function shame(s: GameState) {
 
 export function orderMax(s: GameState, deal: SupplyDeal): number {
   return Math.max(0, Math.min(stashRoom(s), Math.floor(s.cash / unitPrice(deal)), quota(deal) * SUPPLY.orderLimit - deal.bought));
-}
-
-/** Orders go straight to your stash. */
-export function order(s: GameState, good: GoodId, qty: number): boolean {
-  const deal = s.supplies[good]?.deal;
-  if (!deal) return false;
-  const n = clampQty(qty, orderMax(s, deal));
-  if (!n) return false;
-  const price = unitPrice(deal);
-  s.cash -= n * price;
-  deal.bought += n;
-  addToStash(s, good, n, price);
-  say(s, `${n} ${supplierOf(good).unit} landed in your stash for ${money(n * price)}.`, 'good');
-  return true;
 }
 
 export function toggleDealers(s: GameState, good: GoodId): boolean {

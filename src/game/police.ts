@@ -16,6 +16,7 @@ import { copHeat } from './town/town';
 import { hasPull } from './town/causes';
 import { CAUSE_TERMS } from './config/causes';
 import { localRespect } from './respect';
+import { clearsToday } from './rusk/rusk';
 import type { CopEncounter, GameState, Lawyer } from './types';
 
 /** Carrying product draws some attention. Every star adds more, even with an empty coat. */
@@ -29,7 +30,7 @@ export const copName = (p: CopEncounter) => (p.dirty ? DIRTY_COP : COP);
 const copsShoot = (s: GameState, p: CopEncounter) => takeFire(s, p.deputies + 1, copName(p));
 
 export function meetCops(s: GameState): boolean {
-  if (hasPerk(s, 'noCops') || !chance(s, copChance(s) * calmer(s, s.at, 'cops') * copHeat(s))) return false;
+  if (hasPerk(s, 'noCops') || clearsToday(s) || !chance(s, copChance(s) * calmer(s, s.at, 'cops') * copHeat(s))) return false;
   const dirty = !isEndless(s) && chance(s, R.dirtyCopShare);
   if (!dirty) s.record.copStops++;
   // In an endless game an empty coat is just a stop: he searches you, finds nothing and lets you go.

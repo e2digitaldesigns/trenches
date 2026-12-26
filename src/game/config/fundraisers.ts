@@ -50,9 +50,9 @@ export const FUNDRAISER_LIST: readonly Fundraiser[] = [
   },
   {
     id: 'noCops', places: ['midtown', 'bronx', 'brooklyn'], title: 'The Police Athletic League', share: 0.08, days: 3,
-    ask: 'Police Chief Brannigan is raising money so kids can box, play ball and stay off your corners. He knows exactly who you are.',
+    ask: 'Sergeant Brannigan is raising money so kids can box, play ball and stay off your corners. He knows exactly who you are.',
     perk: 'Cops leave you alone', promise: 'the cops leave you and your crew alone', now: 'All your stars go away.',
-    thanks: 'Chief Brannigan shook your hand and lost your file.', over: "Chief Brannigan's favor ran out. The cops are watching again.",
+    thanks: 'Sergeant Brannigan shook your hand and lost your file.', over: "Sergeant Brannigan's favor ran out. The cops are watching again.",
   },
   {
     id: 'noRobberies', places: ['bronx', 'harlem', 'brooklyn'], title: 'A roof for the school gym', share: 0.04, days: 7,
