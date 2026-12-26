@@ -5,6 +5,7 @@ import { strongest } from '../crew/muscle';
 import { money } from '../format';
 import { makeUpCost } from '../rusk/answer';
 import { askCost, canReplaceRusk } from '../town/rat';
+import { makeRightCost } from '../town/wronged';
 import { yourBodegas } from '../town/bodegas';
 import { causesIn } from '../config/causes';
 import { localRespect } from '../respect';
@@ -47,6 +48,19 @@ export function aboutSetUp(s: GameState): Answers | null {
     ? { text: 'Bring in a hitter from out of town and be done with Rusk.', move: { type: 'rat', action: 'hitter', who: 'philly', how: 'robbery' } }
     : { text: 'Let it go. Rusk is too useful to fight.', move: { type: 'rat', action: 'drop' } };
   return { good: tape, bad: hit };
+}
+
+/** You hurt somebody who didn't do it. */
+export function aboutWronged(s: GameState): Answers | null {
+  const { wronged } = s.town;
+  if (!wronged) return null;
+  const { owner } = BODEGAS[wronged.place]!;
+  const cost = makeRightCost(s, 'bills');
+  if (s.cash + s.bank < cost) return null;
+  return {
+    good: { text: `We got the wrong person. ${money(cost)} covers what we did to ${owner}. Pay it before somebody starts talking.`, move: { type: 'makeRight', how: 'bills' } },
+    bad: { text: `We got the wrong person, but ${owner} is too scared to do anything about it. Leave it alone.` },
+  };
 }
 
 /** An angry Rusk sets you up. Smooth it over before he does it again. */

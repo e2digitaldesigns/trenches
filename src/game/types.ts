@@ -1,3 +1,4 @@
+import type { Wrong } from './config/wronged';
 import type { RuskScene } from './config/rusk';
 import type { RuskService } from './config/ruskDeal';
 import type { Move } from './moves';
@@ -101,6 +102,8 @@ export interface MuscleCandidate {
 
 export interface Guard extends MuscleCandidate {
   guards: GuardPost;
+  /** Robbers stopped or caught since their last point of strength. Missing means none. */
+  catches?: number;
 }
 
 /** A runner got picked up. */
@@ -291,6 +294,17 @@ export interface SetUp {
   leadOn?: number;
 }
 
+/** A bodega owner you hurt for something he didn't do. */
+export interface Wronged {
+  place: PlaceId;
+  /** When you were set up, and what it cost you. */
+  day: number;
+  loss: number;
+  how: Wrong;
+  /** The day he stops waiting for you to make it right. */
+  until: number;
+}
+
 export interface BodegaTalk {
   room: number;
   /** What he asked first, and what's on the table now. */
@@ -407,7 +421,8 @@ export type Notice =
   | { type: 'stockTip'; stock: StockId }
   | { type: 'turfHit' | 'crewArrest'; line: string }
   | { type: 'copStop' }
-  | { type: 'raid'; line: string };
+  | { type: 'raid'; line: string }
+  | { type: 'wrongPerson'; line: string };
 
 /** What sold of one drug in one day, by you, the crew and the dealers who buy from you. */
 export interface DaySales {
@@ -640,7 +655,7 @@ export interface GameState {
   /** How Stu feels about you, from 0 to 100, and the day you last borrowed. */
   stu: { trust: number; borrowedOn: number };
   /** How tough you are from the gym, where Brannigan is working, and when each borough takes another gift. */
-  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number; givenAgain?: Partial<Record<string, number>>; pull?: Partial<Record<PlaceId, number>>; bodegas?: Partial<Record<PlaceId, Bodega>>; vest?: boolean; wing?: 'quiet' | 'named'; backed?: Partial<Record<string, number>>; setUp?: SetUp };
+  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number; givenAgain?: Partial<Record<string, number>>; pull?: Partial<Record<PlaceId, number>>; bodegas?: Partial<Record<PlaceId, Bodega>>; vest?: boolean; wing?: 'quiet' | 'named'; backed?: Partial<Record<string, number>>; setUp?: SetUp; wronged?: Wronged };
   /** The crews that run every neighborhood but yours. */
   turf: Partial<Record<PlaceId, Turf>>;
   /** Random number generator state. Same seed and same moves always give the same run. */

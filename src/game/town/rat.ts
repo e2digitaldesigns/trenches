@@ -1,7 +1,6 @@
 import { BODEGAS } from '../config/bodegas';
 import { placeById } from '../config/places';
 import { HIT_STYLES, HITTERS, HURTS, RAT, type HitStyle, type HitterId, type Hurt } from '../config/rat';
-import { RULES } from '../config/rules';
 import { strongest } from '../crew/muscle';
 import { money } from '../format';
 import { book } from '../ledger';
@@ -14,6 +13,8 @@ import { changeTrust } from './bodegaDeals';
 import { moveRusk } from '../rusk/rusk';
 import { giftScale } from '../gifts';
 import { bodegaAt, saveBodega } from './bodegas';
+import { addStars, spend } from './payments';
+import { wrongPerson } from './wronged';
 
 export type RatMove =
   | { action: 'ask' }
@@ -42,14 +43,6 @@ export const suspectName = (s: GameState) => {
   return setUp.suspect === 'rusk' ? 'Detective Rusk' : BODEGAS[setUp.place]!.owner;
 };
 
-function spend(s: GameState, n: number): boolean {
-  if (s.cash + s.bank < n) return false;
-  const fromCash = Math.min(s.cash, n);
-  s.cash -= fromCash;
-  s.bank -= n - fromCash;
-  return true;
-}
-
 function payBack(s: GameState, share: number): number {
   const back = Math.round((s.town.setUp?.loss ?? 0) * share);
   if (back) {
@@ -57,10 +50,6 @@ function payBack(s: GameState, share: number): number {
     book(s, 'law', back);
   }
   return back;
-}
-
-function addStars(s: GameState, n: number) {
-  s.stars = Math.min(RULES.maxStars, s.stars + n);
 }
 
 /** Word spreads to every other bodega owner. */
@@ -204,6 +193,7 @@ export function settleSetUp(s: GameState, move: RatMove): boolean {
   }
   s.record.beatings++;
   s.town.setUp = undefined;
+  if (!right && move.how !== 'kill') wrongPerson(s, setUp, move.how);
   const done: Record<Hurt, string> = {
     scare: `${muscle.name} paid ${owner} a visit and scared him half to death.`,
     arm: `${muscle.name} broke ${owner}'s arm.`,

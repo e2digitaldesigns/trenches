@@ -6,7 +6,7 @@ import { giftScale } from './gifts';
 import { hasPerk } from './perks';
 import { changeRespect } from './respect';
 import { chance, pick } from './rng';
-import { isEndless } from './selectors';
+import { isEndless, productCost } from './selectors';
 import type { FundraiserAsk, GameState } from './types';
 
 /** Rounded to two digits, because nobody asks for $18,437. */
@@ -18,9 +18,12 @@ function askingPrice(s: GameState, { share, most = Infinity }: Fundraiser): numb
   return Math.round(price / step) * step;
 }
 
+/** People only ask once you look like somebody with money to give. */
+const isNoticed = (s: GameState) => s.stage !== 'street' || s.bank + productCost(s) >= FUNDRAISERS.noticedAt;
+
 /** Now and then, somebody in the neighborhood asks for your help. */
 export function meetFundraiser(s: GameState) {
-  if (!isEndless(s) || s.day < s.nextAsk) return;
+  if (!isEndless(s) || !isNoticed(s) || s.day < s.nextAsk) return;
   const asking = FUNDRAISER_LIST.filter(f => f.places.includes(s.at) && !hasPerk(s, f.id) && !(f.needsCrew && !s.crew.length) && s.cash >= askingPrice(s, f));
   if (!asking.length || !chance(s, FUNDRAISERS.chance)) return;
   const f = pick(s, asking);

@@ -4,7 +4,7 @@ import { aboutBank, aboutDebt, aboutSuppliers } from './moneyTopics';
 import { aboutBuildings, aboutPushing, aboutTaxes } from './estateTopics';
 import { aboutSec, aboutStocks } from './wallTopics';
 import { aboutBuying, aboutSelling } from './streetTopics';
-import { aboutRespect, aboutRusk, aboutSetUp } from './troubleTopics';
+import { aboutRespect, aboutRusk, aboutSetUp, aboutWronged } from './troubleTopics';
 
 /** A good answer and a bad one to the same question. They read alike on purpose. */
 export interface Answers {
@@ -23,6 +23,7 @@ export interface Topic {
 /** Most pressing first. */
 export const TOPICS: readonly Topic[] = [
   { id: 'setUp', think: aboutSetUp },
+  { id: 'wronged', think: aboutWronged },
   { id: 'rusk', think: aboutRusk },
   { id: 'debt', think: aboutDebt },
   { id: 'respect', streetOnly: true, think: aboutRespect },

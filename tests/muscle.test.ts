@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { exposure, guardsStop, muscleCut } from '../src/game/crew/muscle';
+import { buildMuscle, catchesLeft, exposure, guardsStop, muscleCut } from '../src/game/crew/muscle';
 import { applyMove } from '../src/game/moves';
 import { newGame } from '../src/game/newGame';
 import type { GameState, Guard, GuardPost } from '../src/game/types';
@@ -69,4 +69,33 @@ test('muscle takes its own cut after a robber or in a fight', () => {
   const won = (move: Parameters<typeof applyMove>[1], more: Partial<GameState>) => Array.from({ length: 30 }, (_, i) => applyMove(game({ rng: i * 7919, muscle, ...more }), move)!).find(s => s.notices.some(n => n.type === 'payback' && n.won))!;
   expect(won({ type: 'robbery', choice: 'crew' }, { pending: [{ type: 'robbery', victim: null, lost: 10000 }] }).cash).toBe(59000);
   expect(won({ type: 'mugging', choice: 'fight' }, { pending: [{ type: 'mugging', demand: 10000 }] }).cash).toBe(49000);
+});
+
+test('guards get stronger by catching robbers, up to 5, for the same wage', () => {
+  const g = { ...guard(1, 'you'), strength: 3 };
+  expect([buildMuscle([g]), g.strength, catchesLeft(g)]).toEqual(['', 3, 1]);
+  expect(buildMuscle([g])).toContain('strength 4');
+  expect([g.strength, catchesLeft(g), g.wage]).toEqual([4, 2, 1000]);
+  buildMuscle([g]);
+  buildMuscle([g]);
+  expect([buildMuscle([g]), g.strength, catchesLeft(g)]).toEqual(['', 5, 0]);
+});
+
+test('stopping, chasing and fighting robbers all build muscle, and losing does not', () => {
+  const muscle = [{ ...guard(1, 'you'), strength: 2, catches: 1 }];
+  const seeds = Array.from({ length: 40 }, (_, i) => i * 7919);
+  const stops = seeds.map(rng => {
+    const s = game({ rng, muscle: structuredClone(muscle) });
+    return { won: guardsStop(s, 'you', 10000), strength: s.muscle[0].strength };
+  });
+  const played = (move: Parameters<typeof applyMove>[1], pending: GameState['pending']) => seeds.map(rng => {
+    const s = applyMove(game({ rng, muscle, pending }), move)!;
+    return { won: s.notices.some(n => n.type === 'payback' && n.won), strength: s.muscle[0].strength };
+  });
+  const chases = played({ type: 'robbery', choice: 'crew' }, [{ type: 'robbery', victim: null, lost: 10000 }]);
+  const fights = played({ type: 'mugging', choice: 'fight' }, [{ type: 'mugging', demand: 10000 }]);
+  for (const results of [stops, chases, fights]) {
+    expect(new Set(results.map(r => r.won)).size).toBe(2);
+    for (const { won, strength } of results) expect(strength).toBe(won ? 3 : 2);
+  }
 });

@@ -8,6 +8,7 @@ import { needsAction } from '../../game/needsAction';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import { SetUpPanel } from '../town/SetUpPanel';
+import { WrongedPanel } from '../town/WrongedPanel';
 import './ActionPanel.css';
 
 /** Everything that needs a decision from you, in one place. */
@@ -25,6 +26,7 @@ export function ActionPanel({ onOpen }: Props) {
       <h2>Action</h2>
       {!needsAction(s) && <p className="hint">Nothing needs you right now.</p>}
       <SetUpPanel onOpen={onOpen} />
+      <WrongedPanel />
       {!!s.rusk.owed && (
         <div className="action-item">
           <p><b>You owe Detective Rusk {money(s.rusk.owed)}.</b> A missed payment sours him.</p>

@@ -12,7 +12,7 @@ export function HireMuscle() {
     <HireTab
       have={`You have ${s.muscle.length} of ${room} guards.`}
       empty={!s.muscleCandidates.length}
-      hint={`A guard keeps robbers off one runner, one driver, or you. Each of you can have up to ${MUSCLE.perPerson}. They're also the best people to send after somebody. They keep up to 10% of any money they save or get back, and stronger ones keep more.`}
+      hint={`A guard keeps robbers off one runner, one driver, or you. Each of you can have up to ${MUSCLE.perPerson}. They're also the best people to send after somebody. They keep up to 10% of any money they save or get back, and stronger ones keep more. They get stronger by stopping and catching robbers.`}
     >
       {s.muscleCandidates.map(m => (
         <CandidateCard key={m.id} name={m.name} wage={m.wage} full={s.muscle.length >= room} onHire={() => play({ type: 'hireMuscle', id: m.id })}>

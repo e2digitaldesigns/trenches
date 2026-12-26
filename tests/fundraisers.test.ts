@@ -32,6 +32,17 @@ describe('being asked', () => {
     expect(rides(game({ stage: 'street' }, 90)).some(s => s.pending.some(p => p.type === 'fundraiser'))).toBe(false);
   });
 
+  test('not before the crew stage, unless your bank and product add up to $250,000', () => {
+    const asked = (more: Partial<GameState>) => rides(game({ stage: 'street', debt: 400000, ...more })).some(s => s.pending.some(p => p.type === 'fundraiser'));
+    const paid = { ...emptyBag(), coke: 10000 };
+    expect(asked({})).toBe(false);
+    expect(asked({ bank: 240000 })).toBe(false);
+    expect(asked({ bank: 250000 })).toBe(true);
+    expect(asked({ stash: { ...emptyBag(), coke: 25 }, stashPaid: paid })).toBe(true);
+    expect(asked({ bank: 125000, stash: { ...emptyBag(), coke: 12 }, stashPaid: paid })).toBe(false);
+    expect(asked({ bank: 125000, stash: { ...emptyBag(), coke: 13 }, stashPaid: paid })).toBe(true);
+  });
+
   test('not right after the last time, or for a perk you already have', () => {
     expect(rides(game({ nextAsk: 30 })).some(s => s.pending.some(p => p.type === 'fundraiser'))).toBe(false);
     expect(rides(game({ perks: { freeCare: 40 } })).some(s => s.pending.some(p => p.type === 'fundraiser' && p.id === 'freeCare'))).toBe(false);

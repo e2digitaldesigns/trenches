@@ -14,6 +14,7 @@ import { endPerks } from './perks';
 import { fadeRespect } from './respect';
 import { ruskDay } from './rusk/ruskDay';
 import { ratDay } from './town/rat';
+import { wrongedDay } from './town/wronged';
 import { bodegaDay } from './town/bodegas';
 import { turfDay } from './turf/turfDay';
 import { debtRate } from './stu';
@@ -50,6 +51,7 @@ export function passDay(s: GameState, { news, idleRunner, inOffice = false }: Da
   ruskDay(s);
   bodegaDay(s);
   ratDay(s);
+  wrongedDay(s);
   supplyDay(s);
   if (s.over) return;
   managersDay(s);

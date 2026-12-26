@@ -1,5 +1,5 @@
 import { MUSCLE } from '../../game/config/muscle';
-import { canGuard, exposure, guardsOf } from '../../game/crew/muscle';
+import { canGuard, catchesLeft, exposure, guardsOf } from '../../game/crew/muscle';
 import { runners } from '../../game/crew/members';
 import { money } from '../../game/format';
 import type { GuardPost } from '../../game/types';
@@ -18,6 +18,7 @@ export function GuardDialog({ id, onClose }: Props) {
   const { state: s, play } = useGame();
   const guard = s.muscle.find(m => m.id === id);
   if (!guard) return null;
+  const left = catchesLeft(guard);
   const choices: { who: GuardPost; name: string; note: string }[] = [
     { who: 'you', name: 'You', note: 'Keeps muggers away' },
     ...runners(s).map(r => ({ who: r.id, name: r.name, note: runnerStatus(s, r) })),
@@ -28,6 +29,7 @@ export function GuardDialog({ id, onClose }: Props) {
       <h2>{guard.name}, muscle</h2>
       <div className="runner-facts"><Rating label="Strength" value={guard.strength} /></div>
       <p>{money(guard.wage)} a day, plus {Math.round(guard.strength * MUSCLE.cutPerStrength * 100)}% of any money they save or get back. {guard.guards !== null && `${guardsOf(s, guard.guards).length > 1 ? 'Together, their guards stop' : 'Stops'} about ${Math.round((1 - exposure(s, guard.guards)) * 100)}% of robberies.`}</p>
+      <p className="hint">{left ? `Stop or catch ${left} more ${left > 1 ? 'robbers' : 'robber'} to reach strength ${guard.strength + 1}. The daily wage stays the same.` : 'As strong as they get.'}</p>
       <h3>Who should they guard?</h3>
       <div className="guard-choices">
         {choices.map(({ who, name, note }) => {

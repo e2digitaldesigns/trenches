@@ -37,6 +37,21 @@ export function exposure(s: GameState, who: GuardPost): number {
 export const muscleCut = (guards: readonly MuscleCandidate[], amount: number) =>
   Math.round(amount * MUSCLE.cutPerStrength * Math.max(0, ...guards.map(g => g.strength)));
 
+/** Robbers left to stop or catch before the next point of strength, or 0 at the top. */
+export const catchesLeft = ({ strength, catches = 0 }: Guard) => (strength >= MUSCLE.maxStrength ? 0 : MUSCLE.catchesPerPoint - catches);
+
+/** Credits guards for a robber they stopped or caught. Returns a few words on anyone who got stronger. */
+export function buildMuscle(guards: readonly Guard[]): string {
+  return guards.map(g => {
+    if (g.strength >= MUSCLE.maxStrength) return '';
+    g.catches = (g.catches ?? 0) + 1;
+    if (g.catches < MUSCLE.catchesPerPoint) return '';
+    g.catches = 0;
+    g.strength++;
+    return ` ${g.name} got stronger: strength ${g.strength} of ${MUSCLE.maxStrength}.`;
+  }).join('');
+}
+
 /** Somebody tried to rob one of your people. Returns true if the guards stopped it, and pays them for it. */
 export function guardsStop(s: GameState, target: GuardPost, amount: number): boolean {
   const who = target ?? 'you';
@@ -46,7 +61,7 @@ export function guardsStop(s: GameState, target: GuardPost, amount: number): boo
   s.cash -= cut;
   book(s, 'muscle', -cut);
   const name = typeof who === 'number' ? crewName(s, who) : 'you';
-  const line = `${listNames(guards.map(g => g.name))} stopped somebody from robbing ${name} and saved ${money(amount)}. Their cut was ${money(cut)}.`;
+  const line = `${listNames(guards.map(g => g.name))} stopped somebody from robbing ${name} and saved ${money(amount)}. Their cut was ${money(cut)}.${buildMuscle(guards)}`;
   s.notices.push({ type: 'protected', line });
   say(s, line, 'good');
   return true;

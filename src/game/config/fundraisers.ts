@@ -4,6 +4,8 @@ import type { PerkId, PlaceId } from '../types';
 export const FUNDRAISERS = {
   /** Chance per ride that somebody has something to ask, and the days between requests. */
   chance: 0.15, gap: 4,
+  /** Nobody asks before the crew stage unless your bank and product add up to this much. */
+  noticedAt: 250000,
   /** Cheapest donation. Above that it's a share of your cash and bank. */
   min: 1000,
   /** The share shrinks as you get richer, the same way star prices do, so asks never take a big bite out of a fortune. */
