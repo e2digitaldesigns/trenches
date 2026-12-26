@@ -9,6 +9,12 @@ export const RATINGS = {
   readRight: 0.75, readOff: 30,
   /** Room to grow, as a scout sees it. */
   highCeiling: 25, someRoom: 8,
+  /** Smarts and nerve swing the odds this far either way. 50 changes nothing. */
+  swing: 0.3,
+  /** What good work adds to a skill, up to their potential. */
+  growth: { runner: 1, driver: 1, muscle: 5 },
+  /** You hear about it every this many points. */
+  tellEvery: 5,
 } as const;
 
 /** Every kind of person you can hire. */

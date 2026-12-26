@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buildMuscle, catchesLeft, exposure, guardsStop, muscleCut } from '../src/game/crew/muscle';
+import { buildMuscle, exposure, guardsStop, muscleCut } from '../src/game/crew/muscle';
 import { applyMove } from '../src/game/moves';
 import { newGame } from '../src/game/newGame';
 import type { GameState, Guard, GuardPost } from '../src/game/types';
@@ -72,18 +72,16 @@ test('muscle takes its own cut after a robber or in a fight', () => {
   expect(won({ type: 'mugging', choice: 'fight' }, { pending: [{ type: 'mugging', demand: 10000 }] }).cash).toBe(49000);
 });
 
-test('guards get stronger by catching robbers, up to 100, for the same wage', () => {
-  const g = { ...guard(1, 'you'), strength: 60 };
-  expect([buildMuscle([g]), g.strength, catchesLeft(g)]).toEqual(['', 60, 1]);
-  expect(buildMuscle([g])).toContain('strength 80');
-  expect([g.strength, catchesLeft(g), g.wage]).toEqual([80, 2, 1000]);
+test('guards get stronger with every robber, up to their potential, for the same wage', () => {
+  const g = { ...guard(1, 'you'), strength: 60, potential: 68 };
+  expect(buildMuscle([g])).toContain('strength 65');
+  expect([g.strength, g.wage]).toEqual([65, 1000]);
   buildMuscle([g]);
-  buildMuscle([g]);
-  expect([buildMuscle([g]), g.strength, catchesLeft(g)]).toEqual(['', 100, 0]);
+  expect([buildMuscle([g]), g.strength]).toEqual(['', 68]);
 });
 
 test('stopping, chasing and fighting robbers all build muscle, and losing does not', () => {
-  const muscle = [{ ...guard(1, 'you'), strength: 40, catches: 1 }];
+  const muscle = [{ ...guard(1, 'you'), strength: 40 }];
   const seeds = Array.from({ length: 40 }, (_, i) => i * 7919);
   const stops = seeds.map(rng => {
     const s = game({ rng, muscle: structuredClone(muscle) });
@@ -97,6 +95,6 @@ test('stopping, chasing and fighting robbers all build muscle, and losing does n
   const fights = played({ type: 'mugging', choice: 'fight' }, [{ type: 'mugging', demand: 10000 }]);
   for (const results of [stops, chases, fights]) {
     expect(new Set(results.map(r => r.won)).size).toBe(2);
-    for (const { won, strength } of results) expect(strength).toBe(won ? 60 : 40);
+    for (const { won, strength } of results) expect(strength).toBe(won ? 45 : 40);
   }
 });

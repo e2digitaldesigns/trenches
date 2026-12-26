@@ -111,8 +111,8 @@ describe('deliveries', () => {
   test('a driver can only reach so many runners', () => {
     const crew = () => [waiting('harlem', 1), waiting('park', 2), waiting('coney', 3)];
     const full = (s: GameState) => s.crew.filter(r => r.post!.stock > 0).length;
-    expect(full(stocked({ crew: crew(), drivers: [driver], scaredUntil: 99 }))).toBe(1);
-    expect(full(stocked({ crew: crew(), drivers: [{ ...driver, skill: 100 }], scaredUntil: 99 }))).toBe(3);
+    expect(full(stocked({ crew: crew(), drivers: [driver], scaredUntil: 99, perks: { noCops: 99 } }))).toBe(1);
+    expect(full(stocked({ crew: crew(), drivers: [{ ...driver, skill: 100 }], scaredUntil: 99, perks: { noCops: 99 } }))).toBe(3);
   });
 
   test('cars get robbed, and guards stop most of it', () => {

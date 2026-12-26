@@ -1,6 +1,7 @@
 import { GOODS } from './config/goods';
 import { RULES } from './config/rules';
-import { guardsStop } from './crew/muscle';
+import { beefRisk } from './crew/beef';
+import { guardsOf, guardsStop } from './crew/muscle';
 import { money } from './format';
 import { meetFundraiser } from './fundraisers';
 import { meetGoons } from './goons';
@@ -16,7 +17,7 @@ import type { GameState } from './types';
 /** What happens on arrival. Cops and goons never show up on the same ride. */
 export function streetEvents(s: GameState) {
   if (meetCops(s) || meetGoons(s)) return;
-  if (s.cash > 500 && !newInTown(s) && chance(s, RULES.mugChance * robberyRate(s))) getMugged(s);
+  if (s.cash > 500 && !newInTown(s) && chance(s, RULES.mugChance * robberyRate(s) * beefRisk(s, guardsOf(s, 'you'), s.at))) getMugged(s);
   else if (room(s) > 0 && chance(s, RULES.findChance)) findBag(s);
   offerGear(s);
   meetFundraiser(s);

@@ -69,6 +69,8 @@ export interface Talent extends Prospects {
   nerve: number;
   /** The borough they grew up in. */
   home: PlaceId;
+  /** A borough where somebody still has it in for them. */
+  beef?: PlaceId | null;
 }
 
 export interface Candidate extends Talent {
@@ -90,6 +92,8 @@ export interface Runner extends Candidate {
   reports: number[];
   /** What they should have made on each of those days. */
   goals: number[];
+  /** Days they hit their goal. Missing means none. */
+  goodDays?: number;
   /** Taken from you since you last checked. Players never see this. */
   skimmed: number;
 }
@@ -100,6 +104,8 @@ export interface Driver extends Talent {
   name: string;
   skill: number;
   wage: number;
+  /** The borough they look after before anyone else. */
+  covers?: PlaceId | null;
 }
 
 /** Who a guard is protecting: you, a runner or driver by id, or nobody yet. */
@@ -114,8 +120,6 @@ export interface MuscleCandidate extends Talent {
 
 export interface Guard extends MuscleCandidate {
   guards: GuardPost;
-  /** Robbers stopped or caught since their last point of strength. Missing means none. */
-  catches?: number;
 }
 
 /** A runner got picked up. */
@@ -430,7 +434,7 @@ export type Notice =
   | { type: 'newCrewRules' }
   | { type: 'rivalBought'; lot: string }
   | { type: 'stockTip'; stock: StockId }
-  | { type: 'turfHit' | 'crewArrest'; line: string }
+  | { type: 'turfHit' | 'crewArrest' | 'pulledOver'; line: string }
   | { type: 'copStop' }
   | { type: 'raid'; line: string }
   | { type: 'wrongPerson'; line: string };

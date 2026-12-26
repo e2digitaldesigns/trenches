@@ -2,6 +2,7 @@ import { CREW_PRICES, TURF, rivalAt } from '../config/turf';
 import { RULES } from '../config/rules';
 import { placeById } from '../config/places';
 import { recall } from '../crew/posts';
+import { steady } from '../crew/ratings';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
@@ -63,7 +64,9 @@ export function hitCrew(s: GameState, place: PlaceId): boolean {
     else takeOver(s, place);
     return true;
   }
-  const lost = s.muscle.length && chance(s, TURF.lostGuard) ? pick(s, s.muscle) : null;
+  // Someone with nerve holds their ground and walks out of there.
+  const last = s.muscle.length ? pick(s, s.muscle) : null;
+  const lost = last && chance(s, TURF.lostGuard * steady(last.nerve)) ? last : null;
   if (lost) s.muscle = s.muscle.filter(m => m !== lost);
   changeRespect(s, -1, place);
   say(s, `${rival.crew} saw you coming.${lost ? ` ${lost.name} didn't make it back.` : ' Your people got out, barely.'} ${placeById(place).name} thinks you're weak.`, 'bad');

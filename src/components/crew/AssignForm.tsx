@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { GOODS } from '../../game/config/goods';
 import { PLACES } from '../../game/config/places';
 import { supplierOf } from '../../game/config/suppliers';
+import { beefExtra } from '../../game/crew/beef';
 import { dailyGoal, dailySales, runnerAt } from '../../game/crew/posts';
 import { money, percent } from '../../game/format';
 import { whyPrice } from '../../game/supplyDemand';
@@ -40,6 +41,8 @@ export function AssignForm({ runner }: Props) {
       </label>
       <p className="hint">
         {s.stash[good]} in your stash. Should sell about {Math.round(dailySales(s, runner, job))} {supplierOf(good).unit} a day. You'd get {money(dailyGoal(s, runner, job))}, after their {percent(runner.share)}.
+        {runner.home === place && ' They grew up here, so they sell more and get into less trouble.'}
+        {runner.beef === place && ` They have an old beef here, so there's about ${Math.round(beefExtra(s, place) * 100)}% more chance somebody comes after them. The stronger you are here, the less that is.`}
         {reason && post?.good !== good && ` ${reason.direction === 'high' ? 'Prices are high' : 'Prices are low'} right now. ${reason.text}`}
         {switching && ` The ${post.stock} ${supplierOf(post.good).unit} they have now goes back to the stash.`}
       </p>

@@ -3,7 +3,7 @@ import { answerArrest, type ArrestChoice } from './crew/arrests';
 import { answerTheft, checkBooks, type TheftChoice } from './crew/books';
 import { fireLawyer, hireLawyer } from './crew/lawyer';
 import { fireMuscle, hireMuscle, setGuard } from './crew/muscle';
-import { fireDriver, hireDriver } from './crew/drivers';
+import { coverPlace, fireDriver, hireDriver } from './crew/drivers';
 import { assign, handOff, recall } from './crew/posts';
 import { promote } from './crew/promotion';
 import { buyRoom, fire, giveRaise, hire } from './crew/roster';
@@ -66,6 +66,7 @@ export type CrewMove =
   | { type: 'guard'; id: number; who: GuardPost }
   | { type: 'assign'; id: number; place: PlaceId; good: GoodId }
   | { type: 'hireDriver' | 'fireDriver'; id: number }
+  | { type: 'coverPlace'; id: number; place: PlaceId | null }
   | { type: 'handOff'; id: number; qty: number }
   | { type: 'buyRoom' | 'hireLawyer' | 'fireLawyer' | 'hireConsigliere' | 'fireConsigliere' }
   | { type: 'takeTip'; index: number }
@@ -162,6 +163,7 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'handOff': return handOff(s, move.id, move.qty);
     case 'hireDriver': return hireDriver(s, move.id);
     case 'fireDriver': return fireDriver(s, move.id);
+    case 'coverPlace': return coverPlace(s, move.id, move.place);
     case 'buyRoom': return buyRoom(s);
     case 'hireMuscle': return hireMuscle(s, move.id);
     case 'fireMuscle': return fireMuscle(s, move.id);

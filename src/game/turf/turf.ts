@@ -1,7 +1,6 @@
 import { TURF, rivalAt } from '../config/turf';
-import { lieutenant } from '../crew/members';
-import { points } from '../crew/ratings';
 import type { GameState, PlaceId, Turf } from '../types';
+import { might } from './might';
 
 export const newTurf = (): GameState['turf'] => ({
   harlem: fresh('harlem'), park: fresh('park'), midtown: fresh('midtown'), brooklyn: fresh('brooklyn'), coney: fresh('coney'),
@@ -12,12 +11,6 @@ function fresh(place: PlaceId): Turf {
 }
 
 export const turfAt = (s: GameState, place: PlaceId): Turf | undefined => s.turf[place];
-
-/** How strong you are, to compare with a crew. */
-export function might(s: GameState): number {
-  const { perStrength, perRespect, lieutenant: boss, perGun } = TURF.might;
-  return Math.round(s.muscle.reduce((sum, m) => sum + points(m.strength) * perStrength, 0)) + s.respect * perRespect + (lieutenant(s) ? boss : 0) + s.guns * perGun;
-}
 
 /** Chance of winning a fight with a crew. */
 export const hitOdds = (s: GameState, turf: Turf) => Math.min(TURF.bestOdds, might(s) / (might(s) + turf.strength));

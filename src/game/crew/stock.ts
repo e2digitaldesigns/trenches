@@ -9,6 +9,16 @@ export function addStock(post: Post, n: number, cost: number) {
   post.stock += n;
 }
 
+/** How much the stash can put in a bag that holds this much. */
+export const bagRoom = (s: GameState, post: Post, size: number) => Math.min(s.stash[post.good], size - post.stock);
+
+/** Fills a runner's bag from the stash. */
+export function fillBag(s: GameState, post: Post, size: number) {
+  const n = bagRoom(s, post, size);
+  addStock(post, n, s.stashPaid[post.good]);
+  s.stash[post.good] -= n;
+}
+
 /** Product on its way back to you. Whatever the stash can't hold gets sold off at cost. */
 export function backToStash(s: GameState, good: GoodId, n: number, cost: number) {
   const fits = Math.min(n, stashRoom(s));

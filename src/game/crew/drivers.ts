@@ -2,7 +2,7 @@ import { DRIVER_NAMES, DRIVERS } from '../config/drivers';
 import { money } from '../format';
 import { say } from '../log';
 import { between, pick } from '../rng';
-import type { Driver, GameState } from '../types';
+import type { Driver, GameState, PlaceId } from '../types';
 import { points, rollRating } from './ratings';
 import { DRIVER_HOMES, rollTalent } from './talent';
 
@@ -33,6 +33,14 @@ export function hireDriver(s: GameState, id: number): boolean {
   s.driverCandidates = s.driverCandidates.filter(d => d.id !== id);
   s.drivers.push(driver);
   say(s, `${driver.name} drives for you now, for ${money(driver.wage)} a day.`, 'good');
+  return true;
+}
+
+/** Gives a driver a borough to look after first, or none. */
+export function coverPlace(s: GameState, id: number, place: PlaceId | null): boolean {
+  const driver = findDriver(s, id);
+  if (!driver || place === 'bronx' || (driver.covers ?? null) === place) return false;
+  driver.covers = place;
   return true;
 }
 

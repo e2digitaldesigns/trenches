@@ -2,7 +2,8 @@ import { goodById } from '../../game/config/goods';
 import { placeById } from '../../game/config/places';
 import { CREW_PRICES, rivalAt } from '../../game/config/turf';
 import { shortMoney } from '../../game/format';
-import { canJoin, hitOdds, joinPrice, might, peacePrice } from '../../game/turf/turf';
+import { canJoin, hitOdds, joinPrice, peacePrice } from '../../game/turf/turf';
+import { might } from '../../game/turf/might';
 import type { PlaceId, Rent, Turf } from '../../game/types';
 import { useGame } from '../../state/useGame';
 

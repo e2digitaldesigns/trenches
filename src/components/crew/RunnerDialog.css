@@ -1,3 +1,4 @@
 .runner-facts{display:grid;margin-top:10px}
 .home-line{display:block;margin:4px 0;font-size:14px;color:var(--soft)}
 .home-line b{color:var(--good)}
+.home-line .risky{color:var(--hot)}

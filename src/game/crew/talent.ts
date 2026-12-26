@@ -1,3 +1,4 @@
+import { BEEF } from '../config/home';
 import { PLACES } from '../config/places';
 import { RATINGS } from '../config/ratings';
 import { between, chance, pick } from '../rng';
@@ -19,7 +20,13 @@ export function rollProspects(dice: Dice, ability: number): Prospects {
 
 /** Everything about a new face besides what they do for a living. */
 export function rollTalent(dice: Dice, ability: number, homes: readonly PlaceId[] = EVERYWHERE): Talent {
-  return { smarts: rollRating(dice), nerve: rollRating(dice), ...rollProspects(dice, ability), home: pick(dice, homes) };
+  return { smarts: rollRating(dice), nerve: rollRating(dice), ...rollProspects(dice, ability), ...rollRoots(dice, homes) };
+}
+
+/** Where they're from, and maybe somewhere they shouldn't go back to. */
+function rollRoots(dice: Dice, homes: readonly PlaceId[]): Pick<Talent, 'home' | 'beef'> {
+  const home = pick(dice, homes);
+  return { home, beef: chance(dice, BEEF.chance) ? pick(dice, homes.filter(id => id !== home)) : null };
 }
 
 /** What a scout says about someone's potential. The real number is never shown. */

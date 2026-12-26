@@ -1,6 +1,7 @@
 import { placeById } from '../../game/config/places';
 import { TURF, rivalAt } from '../../game/config/turf';
-import { might, turfAt } from '../../game/turf/turf';
+import { might } from '../../game/turf/might';
+import { turfAt } from '../../game/turf/turf';
 import type { TurfMeeting } from '../../game/types';
 import { useGame } from '../../state/useGame';
 import { Dialog } from '../dialogs/Dialog';

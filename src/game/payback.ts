@@ -5,8 +5,8 @@ import { RULES } from './config/rules';
 import { supplierOf } from './config/suppliers';
 import { findDriver } from './crew/drivers';
 import { changeLoyalty, changeRep, findRunner, lieutenant } from './crew/members';
-import { buildMuscle, guardsOf, muscleCut, strongest } from './crew/muscle';
-import { points } from './crew/ratings';
+import { buildMuscle, calmOf, guardsOf, muscleCut, strengthAt, strongest } from './crew/muscle';
+import { points, steady } from './crew/ratings';
 import { addStock, backToStash } from './crew/stock';
 import { listNames, money } from './format';
 import { book } from './ledger';
@@ -49,7 +49,7 @@ export const selfOdds = (s: GameState) => RESPECT.selfBase + s.guns * RESPECT.se
 
 /** Odds of beating a mugger on the spot. */
 export const fightOdds = (s: GameState) =>
-  Math.min(RESPECT.topOdds, RESPECT.fightBase + s.town.toughness * TOWN.fightPerTough + s.guns * RESPECT.fightPerGun + guardsOf(s, 'you').reduce((sum, g) => sum + points(g.strength), 0) * RESPECT.fightPerStrength);
+  Math.min(RESPECT.topOdds, RESPECT.fightBase + s.town.toughness * TOWN.fightPerTough + s.guns * RESPECT.fightPerGun + guardsOf(s, 'you').reduce((sum, g) => sum + points(strengthAt(g, s.at)), 0) * RESPECT.fightPerStrength);
 
 function drawAttention(s: GameState, odds: number): string {
   if (s.stars >= RULES.maxStars || !chance(s, odds)) return '';
@@ -130,7 +130,7 @@ export function answerMugging(s: GameState, { demand }: Mugging, choice: Mugging
 
 function fightBack(s: GameState, demand: number) {
   const won = chance(s, fightOdds(s));
-  const noticed = s.guns ? drawAttention(s, RESPECT.selfStar) : '';
+  const noticed = s.guns ? drawAttention(s, RESPECT.selfStar * steady(calmOf(guardsOf(s, 'you')))) : '';
   if (won) {
     const guards = guardsOf(s, 'you');
     const cut = muscleCut(guards, demand);
@@ -148,7 +148,7 @@ function fightBack(s: GameState, demand: number) {
 /** Sends someone after the robber. They keep a cut if it works out. A lieutenant also decides what happens to the thief. */
 export function sendCrew(s: GameState, robbery: Robbery, { name, odds, cut, runner, guard }: Enforcer, handled = false) {
   const won = chance(s, odds);
-  const noticed = drawAttention(s, RESPECT.crewStar);
+  const noticed = drawAttention(s, RESPECT.crewStar * (guard ? steady(guard.smarts) : 1));
   if (won) {
     report(s, true, `${name} found who did it and got ${giveBack(s, robbery, cut)} back${cut ? `, after a ${Math.round(cut * 100)}% cut` : ''}.${guard ? buildMuscle([guard]) : ''}${noticed}`);
     const caught: Caught = { type: 'caught', victim: robbery.victim };

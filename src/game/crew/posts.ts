@@ -1,5 +1,6 @@
 import { CORNERS, CREW, SELLS } from '../config/crew';
 import { FUNDRAISERS } from '../config/fundraisers';
+import { HOME } from '../config/home';
 import { goodById } from '../config/goods';
 import { placeById } from '../config/places';
 import { say } from '../log';
@@ -23,7 +24,7 @@ export function dailySales(s: GameState, r: Runner, job: Job): number {
   const help = 1 + (boss ? points(boss.skill) * CREW.lieutenantBonus : 0);
   const crowds = hasPerk(s, 'crewBoost') ? FUNDRAISERS.crewBoost : 1;
   const known = 1 + (r.rep - CREW.repStart) * CREW.repSales;
-  return SELLS[job.good] * CORNERS[job.place].take * turfSales(s, job.place) * skill * help * crowds * known * customers(s, job.good);
+  return SELLS[job.good] * CORNERS[job.place].take * turfSales(s, job.place) * (r.home === job.place ? HOME.sales : 1) * skill * help * crowds * known * customers(s, job.good);
 }
 
 /** What an honest runner should hand you on a normal day, after their percentage. */

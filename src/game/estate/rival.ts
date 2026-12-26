@@ -2,7 +2,7 @@ import { lotById, LOTS, type Lot } from '../config/estate';
 import { RULES } from '../config/rules';
 import { RIVAL } from '../config/trouble';
 import { strongest } from '../crew/muscle';
-import { points } from '../crew/ratings';
+import { points, steady } from '../crew/ratings';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
@@ -71,7 +71,7 @@ export function leanOnRival(s: GameState, id: string): boolean {
   if (!lot || !muscle || !isRivals(s, id) || s.day < s.rival.leanAgain) return false;
   s.rival.leanAgain = s.day + RIVAL.leanGap;
   const won = chance(s, leanOdds(s));
-  const noticed = chance(s, RIVAL.leanStar);
+  const noticed = chance(s, RIVAL.leanStar * steady(muscle.smarts));
   if (noticed) s.stars = Math.min(RULES.maxStars, s.stars + 1);
   const cops = noticed ? ' The cops noticed.' : '';
   if (won) {

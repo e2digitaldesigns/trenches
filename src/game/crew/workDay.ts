@@ -1,4 +1,6 @@
 import { CREW } from '../config/crew';
+import { HOME } from '../config/home';
+import { RATINGS } from '../config/ratings';
 import { supplierOf, usualPrice } from '../config/suppliers';
 import { rollConsigliere } from '../consigliere/hire';
 import { calmer } from '../estate/control';
@@ -11,13 +13,16 @@ import { countSales } from '../suppliers/sales';
 import { marketPrice } from '../supplyDemand';
 import type { GameState, Post, Runner } from '../types';
 import { checkArrest } from './arrests';
+import { beefRisk } from './beef';
 import { rollCandidates } from './candidates';
 import { deliver } from './deliveries';
 import { rollDrivers } from './drivers';
 import { rollLawyer } from './lawyer';
 import { changeLoyalty, lieutenant, removeRunner, runners } from './members';
-import { rollMuscle } from './muscle';
+import { improve } from './growth';
+import { guardsOf, rollMuscle } from './muscle';
 import { dailyGoal, dailySales } from './posts';
+import { steady } from './ratings';
 import { stolenFrom } from './robberies';
 import { tollOn } from '../turf/turf';
 
@@ -75,7 +80,15 @@ function workCorner(s: GameState, r: PostedRunner): number {
   book(s, 'commission', -theirs);
   post.stock -= units;
   countSales(s, post.good, units, sales);
+  // The boss of the block takes his cut after they've done their job.
+  if (sales - theirs - taken >= goal) goodDay(s, r);
   return report(r, sales - theirs - taken - toll, goal);
+}
+
+/** They hit the goal. Do that often enough and you get better at it. */
+function goodDay(s: GameState, r: Runner) {
+  r.goodDays = (r.goodDays ?? 0) + 1;
+  improve(s, r, RATINGS.growth.runner);
 }
 
 function report(r: Runner, made: number, goal: number): number {
@@ -131,8 +144,10 @@ function payWages(s: GameState) {
 
 function robbed(s: GameState, r: PostedRunner): boolean {
   const { post } = r;
-  if (!post.stock || !chance(s, CREW.robbed * CREW.repRobbed[r.rep] * robberyRate(s, post.place) * calmer(s, post.place, 'robberies'))) return false;
-  const units = Math.ceil(post.stock * spread(s, CREW.robbedLoss));
+  const risk = CREW.robbed * CREW.repRobbed[r.rep] * (r.home === post.place ? HOME.robbed : 1) * beefRisk(s, [r, ...guardsOf(s, r.id)], post.place);
+  if (!post.stock || !chance(s, risk * robberyRate(s, post.place) * calmer(s, post.place, 'robberies'))) return false;
+  // Someone who keeps cool gives up less.
+  const units = Math.ceil(post.stock * spread(s, CREW.robbedLoss) * steady(r.nerve));
   const gone = stolenFrom(s, { type: 'robbery', victim: r.id, lost: Math.round(units * usualPrice(post.good)), good: post.good, units, cost: post.paid }, `Somebody robbed ${r.name} and took ${units} ${supplierOf(post.good).unit}.`);
   // The payback may already have put some of it back in their bag.
   if (gone) post.stock -= units;

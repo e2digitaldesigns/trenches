@@ -1,3 +1,4 @@
+import { placeById } from '../../game/config/places';
 import { stops } from '../../game/crew/drivers';
 import { guardsOf } from '../../game/crew/muscle';
 import { listNames } from '../../game/format';
@@ -18,7 +19,7 @@ export function DriverRow({ driver, onOpen }: Props) {
   return (
     <button className="runner-row" onClick={() => onOpen({ type: 'driver', id: driver.id })}>
       <b>{driver.name}</b>
-      <small>{n} stop{n > 1 && 's'} a day{guards.length > 0 && `, with ${listNames(guards)}`}</small>
+      <small>{n} stop{n > 1 && 's'} a day{driver.covers && `, ${placeById(driver.covers).name} first`}{guards.length > 0 && `, with ${listNames(guards)}`}</small>
     </button>
   );
 }

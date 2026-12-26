@@ -1,6 +1,7 @@
 import { RUSK_DEAL } from '../config/ruskDeal';
 import { covers } from '../rusk/rusk';
 import { CORNERS, CREW } from '../config/crew';
+import { HOME } from '../config/home';
 import { LEGAL } from '../config/legal';
 import { DIRTY_COP } from '../config/people';
 import { supplierOf, usualPrice } from '../config/suppliers';
@@ -17,14 +18,14 @@ import { CAUSE_TERMS } from '../config/causes';
 import { isEndless } from '../selectors';
 import type { Arrest, GameState, Runner } from '../types';
 import { lawyerCut, lawyerOdds } from './lawyer';
-import { carelessness, points } from './ratings';
+import { carelessness, points, steady } from './ratings';
 import { addStock } from './stock';
 import { changeLoyalty, findRunner, lieutenant, removeRunner } from './members';
 
 /** Chance of getting picked up on any one day. */
 export function arrestChance(s: GameState, r: Runner): number {
   if (!r.post || hasPerk(s, 'noCops')) return 0;
-  return (carelessness(r.smarts) * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat * calmer(s, r.post.place, 'arrests') * ruskCover(s) * (hasPull(s, r.post.place) ? CAUSE_TERMS.pullArrests : 1);
+  return (carelessness(r.smarts) * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat * (r.home === r.post.place ? HOME.arrests : 1) * calmer(s, r.post.place, 'arrests') * ruskCover(s) * (hasPull(s, r.post.place) ? CAUSE_TERMS.pullArrests : 1);
 }
 
 const bailFor = (s: GameState, r: Runner) => Math.round(points(r.skill) * (CREW.bailPerSkill + CREW.bailPerDay * s.day));
@@ -112,7 +113,7 @@ function callDirtyCop(s: GameState, arrest: Arrest, r: Runner) {
 
 function leaveThem(s: GameState, r: Runner) {
   s.record.abandoned++;
-  const talks = chance(s, 1 - r.loyalty / 100);
+  const talks = chance(s, (1 - r.loyalty / 100) * steady(r.nerve));
   removeRunner(s, r);
   if (talks) s.stars = Math.min(RULES.maxStars, s.stars + 1);
   say(s, talks ? `You left ${r.name} in jail, and they talked. The cops know more about you now.` : `You left ${r.name} in jail. They kept quiet anyway.`, talks ? 'bad' : '');

@@ -1,13 +1,16 @@
+import { HOME } from '../config/home';
 import { MUSCLE, MUSCLE_NAMES } from '../config/muscle';
 import { RATINGS } from '../config/ratings';
+import { RULES } from '../config/rules';
 import { listNames, money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
 import { between, chance, pick } from '../rng';
 import type { GameState, Guard, GuardPost, MuscleCandidate, PlaceId } from '../types';
 import { findDriver } from './drivers';
+import { grown, worthTelling } from './growth';
 import { findRunner } from './members';
-import { points, rollRating } from './ratings';
+import { points, rollRating, steady } from './ratings';
 import { rollTalent } from './talent';
 
 function newFace(s: GameState): MuscleCandidate {
@@ -39,40 +42,57 @@ export function guardPlace(s: GameState, { guards }: Guard): PlaceId | null {
   return guards === null ? null : findRunner(s, guards)?.post?.place ?? null;
 }
 
+/** People know them where they grew up, and that counts in a fight. */
+export const strengthAt = ({ strength, home }: MuscleCandidate, place: PlaceId | null) => (home === place ? Math.min(RATINGS.max, strength + HOME.strength) : strength);
+
+interface Trouble {
+  /** Where it's happening, if that isn't where the guards usually are. */
+  place?: PlaceId | null;
+  /** A whole crew showed up, so nerve matters. */
+  outnumbered?: boolean;
+}
+
 /** How much of the usual trouble still gets through. */
-export function exposure(s: GameState, who: GuardPost): number {
-  return guardsOf(s, who).reduce((left, { strength }) => left * (1 - MUSCLE.stopBase - points(strength) * MUSCLE.stopPerStrength), 1);
+export function exposure(s: GameState, who: GuardPost, { place, outnumbered = false }: Trouble = {}): number {
+  return guardsOf(s, who).reduce((left, g) => {
+    const stops = MUSCLE.stopBase + points(strengthAt(g, place ?? guardPlace(s, g))) * MUSCLE.stopPerStrength;
+    return left * (1 - Math.min(MUSCLE.mostStopped, outnumbered ? stops / steady(g.nerve) : stops));
+  }, 1);
 }
 
 /** What guards keep of the money they protect. Several guards split what the strongest would get, so it never tops 10%. */
 export const muscleCut = (guards: readonly MuscleCandidate[], amount: number) =>
   Math.round(amount * MUSCLE.cutPerStrength * points(Math.max(0, ...guards.map(g => g.strength))));
 
-/** Robbers left to stop or catch before the next point of strength, or 0 at the top. */
-export const catchesLeft = ({ strength, catches = 0 }: Guard) => (strength >= RATINGS.max ? 0 : MUSCLE.catchesPerPoint - catches);
-
-/** Credits guards for a robber they stopped or caught. Returns a few words on anyone who got stronger. */
+/** Makes guards stronger for a robber they stopped or caught, up to their potential. Returns a few words on it. */
 export function buildMuscle(guards: readonly Guard[]): string {
   return guards.map(g => {
-    if (g.strength >= RATINGS.max) return '';
-    g.catches = (g.catches ?? 0) + 1;
-    if (g.catches < MUSCLE.catchesPerPoint) return '';
-    g.catches = 0;
-    g.strength = Math.min(RATINGS.max, g.strength + RATINGS.perPoint);
-    return ` ${g.name} got stronger: strength ${g.strength} of ${RATINGS.max}.`;
+    const before = g.strength;
+    g.strength = grown(before, g, RATINGS.growth.muscle);
+    return worthTelling(before, g.strength) ? ` ${g.name} got stronger: strength ${g.strength} of ${RATINGS.max}.` : '';
   }).join('');
 }
 
+/** How calm a group of guards keeps things. Hotheads bring the cops. */
+export const calmOf = (guards: readonly Guard[]) => (guards.length ? guards.reduce((sum, g) => sum + g.smarts, 0) / guards.length : 50);
+
+/** They won the fight, but somebody may have called the cops. */
+function tooLoud(s: GameState, guards: readonly Guard[]): string {
+  if (!chance(s, MUSCLE.loud * (1 - calmOf(guards) / RATINGS.max)) || s.stars >= RULES.maxStars) return '';
+  s.stars++;
+  return ' They made a scene doing it, and the cops noticed.';
+}
+
 /** Somebody tried to rob one of your people. Returns true if the guards stopped it, and pays them for it. */
-export function guardsStop(s: GameState, target: GuardPost, amount: number): boolean {
+export function guardsStop(s: GameState, target: GuardPost, amount: number, trouble: Trouble = {}): boolean {
   const who = target ?? 'you';
   const guards = guardsOf(s, who);
-  if (!guards.length || chance(s, exposure(s, who))) return false;
+  if (!guards.length || chance(s, exposure(s, who, trouble))) return false;
   const cut = Math.min(s.cash, muscleCut(guards, amount));
   s.cash -= cut;
   book(s, 'muscle', -cut);
   const name = typeof who === 'number' ? crewName(s, who) : 'you';
-  const line = `${listNames(guards.map(g => g.name))} stopped somebody from robbing ${name} and saved ${money(amount)}. Their cut was ${money(cut)}.${buildMuscle(guards)}`;
+  const line = `${listNames(guards.map(g => g.name))} stopped somebody from robbing ${name} and saved ${money(amount)}. Their cut was ${money(cut)}.${buildMuscle(guards)}${tooLoud(s, guards)}`;
   s.notices.push({ type: 'protected', line });
   say(s, line, 'good');
   return true;
