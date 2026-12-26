@@ -103,6 +103,25 @@ test('the same subject does not win every day, but an urgent one does', () => {
   expect(angry.every(text => text.includes('Rusk'))).toBe(true);
 });
 
+test('the best adviser has plenty to say on a quiet day, without saying the same thing twice', () => {
+  const crew = [runner(1, { loyalty: 30, reports: [1, 1, 1, 1, 1] }), runner(2, { goodDays: 12, nerve: 80, post: { place: 'harlem', good: 'acid', stock: 5, paid: 1000 } })];
+  let s = game({ consigliere: adviser(), crew, stars: 3, cash: 3e5 });
+  for (let i = 0; i < 12; i++) {
+    s = play({ ...s, crew: structuredClone(crew), pending: [], stars: 3, health: 100, cash: 3e5 }, { type: 'travel', to: s.at === 'harlem' ? 'park' : 'harlem' });
+    expect(s.tips.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(s.tips.map(t => t.text)).size).toBe(s.tips.length);
+  }
+});
+
+test('speaks up about unhappy people, too few drivers, and the cops', () => {
+  const s = game({ stars: 3, crew: [runner(1, { loyalty: 20, post: { place: 'harlem', good: 'acid', stock: 5, paid: 1000 } })], driverCandidates: [{ ...talent, id: 3, name: 'Dash', skill: 20, wage: 3000 }] });
+  expect(think('unhappy', s)!.good.move).toEqual({ type: 'raise', id: 1 });
+  expect(think('drivers', s)!.good.move).toEqual({ type: 'hireDriver', id: 3 });
+  expect(think('stars', s)!.good.text).toContain('3 stars');
+  const calm = game({ crew: [runner(1)] });
+  expect(['unhappy', 'drivers', 'stars'].map(id => think(id, calm))).toEqual([null, null, null]);
+});
+
 test('the books add up', () => {
   const s = play(game({ drivers: [{ ...talent, id: 3, name: 'Dash', skill: 20, wage: 3000 }], debt: 1000 }), { type: 'travel', to: 'harlem' });
   expect(s.books.days[0]).toMatchObject({ wages: -3000, interest: -100 });

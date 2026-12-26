@@ -1,7 +1,8 @@
 import { supplierOf } from '../../game/config/suppliers';
+import { CREW } from '../../game/config/crew';
 import { RATING_INFO } from '../../game/config/ratings';
 import { findRunner } from '../../game/crew/members';
-import { bagSize, dailyGoal, handOffMax } from '../../game/crew/posts';
+import { dailyGoal, handOffMax } from '../../game/crew/posts';
 import { daysWorked } from '../../game/crew/promotion';
 import { lieutenantShare } from '../../game/crew/workDay';
 import { money, percent } from '../../game/format';
@@ -38,7 +39,7 @@ export function RunnerDialog({ id, onOpen, onClose }: Props) {
       {isBoss && r.reports.length > 0 && <p>Last time they took {money(r.reports[0])}.</p>}
       {post && (
         <p>
-          Holding <b>{post.stock} {supplierOf(post.good).unit}</b>, with room for {bagSize(s, r, post)}.
+          Holding <b>{post.stock} {supplierOf(post.good).unit}</b>. They never carry more than {CREW.carry}.
         </p>
       )}
       {post && handOffMax(s, r) > 0 && <div className="button-row"><button onClick={() => onOpen({ type: 'handOff', id })}>Hand over some from your coat</button></div>}

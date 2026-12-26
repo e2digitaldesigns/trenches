@@ -1,3 +1,4 @@
+import { CONSIGLIERE } from '../config/consigliere';
 import { BODEGAS } from '../config/bodegas';
 import { RAT } from '../config/rat';
 import { RUSK } from '../config/rusk';
@@ -87,5 +88,14 @@ export function aboutRespect(s: GameState): Answers | null {
   return {
     good: { text: `Your respect here is ${here} of 10, and that's why you keep getting robbed. Give ${money(ask)} to ${cause.name}. People remember who helped.`, move: { type: 'give', cause: cause.key, amount: ask } },
     bad: { text: 'Respect comes back on its own. Keep your money and let people forget.' },
+  };
+}
+
+/** Too many stars. */
+export function aboutStars({ stars }: GameState): Answers | null {
+  if (stars < CONSIGLIERE.starsAt) return null;
+  return {
+    good: { text: `You have ${stars} stars, and that means more stops for you, your runners and your drivers. Give to the Park Kids Fund or the Brooklyn Soup Kitchen to bring them down.` },
+    bad: { text: `Don't worry about your ${stars} stars. The cops have bigger problems than you.` },
   };
 }

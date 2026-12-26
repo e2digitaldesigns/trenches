@@ -1,11 +1,11 @@
 import type { GameState, Tip } from '../types';
-import { aboutBooks, aboutGuards, aboutLieutenant, aboutRunners, aboutStock } from './crewTopics';
+import { aboutBooks, aboutDrivers, aboutGuards, aboutLieutenant, aboutRunners, aboutStock, aboutUnhappy } from './crewTopics';
 import { aboutCase } from './courtTopics';
 import { aboutBank, aboutDebt, aboutSuppliers } from './moneyTopics';
 import { aboutBuildings, aboutPushing, aboutTaxes } from './estateTopics';
 import { aboutSec, aboutStocks } from './wallTopics';
 import { aboutBuying, aboutSelling } from './streetTopics';
-import { aboutRespect, aboutRusk, aboutSetUp, aboutWronged } from './troubleTopics';
+import { aboutRespect, aboutRusk, aboutSetUp, aboutStars, aboutWronged } from './troubleTopics';
 
 /** A good answer and a bad one to the same question. They read alike on purpose. */
 export interface Answers {
@@ -33,13 +33,16 @@ export const TOPICS: readonly Topic[] = [
   { id: 'rusk', urgent: true, think: aboutRusk },
   { id: 'debt', think: aboutDebt },
   { id: 'respect', streetOnly: true, think: aboutRespect },
+  { id: 'stars', think: aboutStars },
   { id: 'books', think: aboutBooks },
+  { id: 'unhappy', think: aboutUnhappy },
   { id: 'lieutenant', think: aboutLieutenant },
   { id: 'taxes', think: aboutTaxes },
   { id: 'sec', think: aboutSec },
   { id: 'stocks', prices: true, think: aboutStocks },
   { id: 'selling', prices: true, streetOnly: true, think: aboutSelling },
   { id: 'stock', think: aboutStock },
+  { id: 'drivers', think: aboutDrivers },
   { id: 'runners', think: aboutRunners },
   { id: 'buildings', think: aboutBuildings },
   { id: 'buying', prices: true, streetOnly: true, think: aboutBuying },

@@ -5,9 +5,10 @@ import { goodById, GOODS } from '../config/goods';
 import { placeById, PLACES } from '../config/places';
 import { RULES } from '../config/rules';
 import { usualPrice } from '../config/suppliers';
+import { stops } from '../crew/drivers';
 import { runners } from '../crew/members';
 import { assignedTo } from '../crew/muscle';
-import { bagSize, dailyGoal, dailySales, runnerAt } from '../crew/posts';
+import { dailyGoal, dailySales, runnerAt } from '../crew/posts';
 import { promotable, whyNotReady } from '../crew/promotion';
 import { orderMax, unitPrice } from '../suppliers/deal';
 import type { GameState, GoodId, GuardPost, PlaceId, Post, Runner, Tip } from '../types';
@@ -23,6 +24,29 @@ export function aboutBooks(s: GameState): Answers | null {
   if (thief.skimmed) return { good: check(thief), bad: honest ? check(honest) : allClear };
   // Everyone is clean, so only bring it up if there are a few days of numbers to go over.
   return honest && honest.reports.length >= CREW.trendDays ? { good: allClear, bad: check(honest) } : null;
+}
+
+/** Somebody who's close to stealing or walking out. */
+export function aboutUnhappy(s: GameState): Answers | null {
+  const [r] = s.crew.filter(x => x.loyalty < CREW.looksUnhappy && x.share < CREW.shareMax).sort((a, b) => a.loyalty - b.loyalty);
+  if (!r) return null;
+  return {
+    good: { text: `${r.name} isn't happy, and unhappy people steal and leave. A bigger percentage would help.`, move: { type: 'raise', id: r.id } },
+    bad: { text: `${r.name} is grumbling about money. Ignore it. Give one a raise and they'll all want one.` },
+  };
+}
+
+/** Whether there are enough drivers to keep everyone outside the Bronx going. */
+export function aboutDrivers(s: GameState): Answers | null {
+  const corners = runners(s).filter(r => r.post && r.post.place !== 'bronx').length;
+  const reach = s.drivers.reduce((sum, d) => sum + stops(d), 0);
+  if (corners <= reach || s.drivers.length >= DRIVERS.max) return null;
+  const [best] = [...s.driverCandidates].sort((a, b) => b.skill - a.skill);
+  const count = `${corners} runner${corners > 1 ? 's' : ''} outside the Bronx`;
+  return {
+    good: { text: `You have ${count} and enough drivers for ${reach || 'none'}. ${best ? `Hire ${best.name}.` : 'Find another driver.'}`, move: best && { type: 'hireDriver', id: best.id } },
+    bad: { text: `You have ${count}, and that's fine. Another driver is just another wage.` },
+  };
 }
 
 /** Who's ready to run the street. A weak adviser can talk you into the wrong person, or out of the right one. */
@@ -52,7 +76,7 @@ function costOf(s: GameState, good: GoodId): number {
 
 /** Every job a runner could do with product you can actually get them. */
 function jobsFor(s: GameState, runner: Runner): Job[] {
-  const goods = GOODS.map(g => g.id).filter(good => s.supplies[good]?.deal || s.stash[good] >= dailySales(s, runner, { place: 'bronx', good }) * CREW.bagDays);
+  const goods = GOODS.map(g => g.id).filter(good => s.supplies[good]?.deal || s.stash[good] >= dailySales(s, runner, { place: 'bronx', good }) * C.stockDays);
   return PLACES.filter(p => (runnerAt(s, p.id)?.id ?? runner.id) === runner.id).flatMap(({ id: place }) => goods.map(good => ({ runner, place, good, profit: profitOf(s, runner, { place, good }) })));
 }
 
@@ -94,11 +118,11 @@ export function aboutGuards(s: GameState): Answers | null {
   const guard = s.muscle.find(m => m.guards === null && !m.watching);
   if (!guard) return null;
   const risk = (r: Runner) => (r.post ? r.post.stock * usualPrice(r.post.good) * CREW.robbed : 0);
-  const load = Math.max(0, ...runners(s).map(r => (r.post ? bagSize(s, r, r.post) * usualPrice(r.post.good) : 0)));
+  const load = Math.max(0, ...runners(s).map(r => (r.post ? dailySales(s, r, r.post) * usualPrice(r.post.good) : 0)));
   const open = [
     { who: 'you' as GuardPost, name: 'you', risk: s.cash * RULES.mugChance * 0.2 },
     ...runners(s).map(r => ({ who: r.id as GuardPost, name: r.name, risk: risk(r) })),
-    ...s.drivers.map(d => ({ who: d.id as GuardPost, name: d.name, risk: load * DRIVERS.robbed })),
+    ...s.drivers.map(d => ({ who: d.id as GuardPost, name: d.name, risk: load * DRIVERS.tripRisk * DRIVERS.robbed })),
   ].filter(({ who }) => !assignedTo(s, who).length).sort((a, b) => b.risk - a.risk);
   if (open.length < 2 || open[0].risk === open[open.length - 1].risk) return null;
   const tip = ({ who, name }: (typeof open)[number]): Tip => ({ text: `Have ${guard.name} guard ${name}. That's where you have the most to lose.`, move: { type: 'guard', id: guard.id, who } });

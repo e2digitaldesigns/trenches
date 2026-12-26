@@ -20,7 +20,7 @@ export function CoverPicker({ driver }: Props) {
         </select>
       </label>
       <p className="hint">
-        {covers ? `They stock up ${placeById(covers).name} first, then use any stops they have left on whoever is lowest.` : 'Give them a borough and they go there first.'} In {placeById(home).name} they get robbed and pulled over less.
+        {covers ? `They look after ${placeById(covers).name} first, then whoever is lowest if they have time.` : 'Give them a borough and they go there first.'} In {placeById(home).name} they get robbed and pulled over less.
       </p>
     </div>
   );

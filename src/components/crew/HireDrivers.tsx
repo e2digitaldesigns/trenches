@@ -11,7 +11,7 @@ export function HireDrivers() {
     <HireTab
       have={`You have ${s.drivers.length} of ${DRIVERS.max} drivers.`}
       empty={!s.driverCandidates.length}
-      hint="Drivers bring product from your stash to your runners. Better ones reach more runners a day and get robbed less. A clean day makes them better, and they do best in the borough they're from."
+      hint="Runners only carry 10 at a time, so drivers go back and forth all day. Every trip can run into the cops or somebody after the car. Better drivers keep more runners going and get robbed less. A clean day makes them better, and they do best in the borough they're from."
     >
       {s.driverCandidates.map(d => (
         <CandidateCard key={d.id} name={d.name} wage={d.wage} full={s.drivers.length >= DRIVERS.max} onHire={() => play({ type: 'hireDriver', id: d.id })}>

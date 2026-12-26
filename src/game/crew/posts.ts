@@ -13,7 +13,7 @@ import { removeFromBag } from '../trade';
 import type { GameState, GoodId, PlaceId, Post, Runner } from '../types';
 import { clearReports, findRunner, lieutenant } from './members';
 import { points } from './ratings';
-import { addStock, emptyBagOf } from './stock';
+import { addStock, carryRoom, emptyBagOf } from './stock';
 
 type Job = Pick<Post, 'place' | 'good'>;
 
@@ -29,9 +29,6 @@ export function dailySales(s: GameState, r: Runner, job: Job): number {
 
 /** What an honest runner should hand you on a normal day, after their percentage. */
 export const dailyGoal = (s: GameState, r: Runner, job: Job, units = dailySales(s, r, job)) => Math.round(units * marketPrice(s, job.good) * (1 - r.share));
-
-/** The most a runner can hold. */
-export const bagSize = (s: GameState, r: Runner, job: Job) => Math.ceil(dailySales(s, r, job) * CREW.bagDays);
 
 export const runnerAt = (s: GameState, at: PlaceId) => s.crew.find(r => r.post?.place === at);
 
@@ -61,7 +58,7 @@ export function recall(s: GameState, id: number): boolean {
 /** The most you can hand a runner from your coat. You have to be on their corner. */
 export function handOffMax(s: GameState, r: Runner): number {
   if (!r.post || r.post.place !== place(s).id) return 0;
-  return Math.max(0, Math.min(s.bag[r.post.good], bagSize(s, r, r.post) - r.post.stock));
+  return Math.min(s.bag[r.post.good], carryRoom(r.post));
 }
 
 export function handOff(s: GameState, id: number, qty: number): boolean {

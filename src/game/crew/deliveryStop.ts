@@ -1,5 +1,5 @@
 import { CAUSE_TERMS } from '../config/causes';
-import { CORNERS } from '../config/crew';
+import { CORNERS, CREW } from '../config/crew';
 import { DRIVERS } from '../config/drivers';
 import { HOME } from '../config/home';
 import { RATINGS } from '../config/ratings';
@@ -17,34 +17,43 @@ import { hasPull } from '../town/causes';
 import type { Driver, GameState, PlaceId, Post, Runner } from '../types';
 import { beefRisk } from './beef';
 import { guardsOf } from './muscle';
-import { bagSize } from './posts';
 import { carelessness, points } from './ratings';
 import { stolenFrom } from './robberies';
-import { bagRoom, fillBag } from './stock';
+import { supply } from './stock';
 
-/** How one stop went. After trouble the product may still get there, but it wasn't a clean day. */
+/** How a day of trips to one runner went. After trouble the product may still get there, but it wasn't a clean day. */
 export type StopResult = 'clean' | 'trouble' | 'lost';
 
 const homeHelps = (driver: Driver, place: PlaceId) => (driver.home === place ? HOME.driving : 1);
 
-/** Chance somebody goes for the car on one stop. */
+/** Chance somebody goes for the car on one trip. */
 export const jumpChance = (s: GameState, driver: Driver, place: PlaceId) =>
-  DRIVERS.robbed * (1 - (points(driver.skill) - 1) * DRIVERS.saferPerSkill) * homeHelps(driver, place) * beefRisk(s, [driver, ...guardsOf(s, driver.id)], place) * robberyRate(s, place) * calmer(s, place, 'robberies');
+  DRIVERS.tripRisk * DRIVERS.robbed * (1 - (points(driver.skill) - 1) * DRIVERS.saferPerSkill) * homeHelps(driver, place) * beefRisk(s, [driver, ...guardsOf(s, driver.id)], place) * robberyRate(s, place) * calmer(s, place, 'robberies');
 
-/** Chance the cops pull the car over on one stop. */
+/** Chance the cops pull the car over on one trip. */
 export function pullOverChance(s: GameState, driver: Driver, place: PlaceId): number {
   if (hasPerk(s, 'noCops')) return 0;
-  return (carelessness(driver.smarts) * DRIVERS.pulledOver + s.stars * DRIVERS.pulledPerStar) * CORNERS[place].heat * homeHelps(driver, place)
+  return DRIVERS.tripRisk * (carelessness(driver.smarts) * DRIVERS.pulledOver + s.stars * DRIVERS.pulledPerStar) * CORNERS[place].heat * homeHelps(driver, place)
     * calmer(s, place, 'arrests') * ruskCover(s) * (hasPull(s, place) ? CAUSE_TERMS.pullArrests : 1);
 }
 
 /** Chance of talking their way out of a traffic stop. */
 export const talkOut = ({ nerve }: Driver) => DRIVERS.talkBase + DRIVERS.talkNerve * nerve / RATINGS.max;
 
-/** Takes a load to one runner. */
-export function drop(s: GameState, driver: Driver, r: Runner & { post: Post }): StopResult {
+/** Keeps one runner going, a bag at a time. Losing a load ends it for the day. */
+export function drop(s: GameState, driver: Driver, r: Runner & { post: Post }, total: number): StopResult {
+  let result: StopResult = 'clean';
+  for (let left = total; left > 0; left -= CREW.carry) {
+    const trip = makeTrip(s, driver, r, Math.min(CREW.carry, left));
+    if (trip === 'lost') return trip;
+    if (trip === 'trouble') result = trip;
+  }
+  return result;
+}
+
+/** One trip from the stash to the corner. */
+function makeTrip(s: GameState, driver: Driver, r: Runner & { post: Post }, units: number): StopResult {
   const { post } = r;
-  const units = bagRoom(s, post, bagSize(s, r, post));
   let result: StopResult = 'clean';
   if (chance(s, jumpChance(s, driver, post.place))) {
     if (jumped(s, driver, r, units)) return 'lost';
@@ -54,7 +63,7 @@ export function drop(s: GameState, driver: Driver, r: Runner & { post: Post }): 
     if (pulledOver(s, driver, post, units)) return 'lost';
     result = 'trouble';
   }
-  fillBag(s, post, bagSize(s, r, post));
+  supply(s, post, units);
   return result;
 }
 

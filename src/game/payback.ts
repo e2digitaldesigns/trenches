@@ -7,7 +7,7 @@ import { findDriver } from './crew/drivers';
 import { changeLoyalty, changeRep, findRunner, lieutenant } from './crew/members';
 import { buildMuscle, calmOf, guardsOf, muscleCut, strengthAt, strongest } from './crew/muscle';
 import { points, steady } from './crew/ratings';
-import { addStock, backToStash } from './crew/stock';
+import { backToStash, returnStock } from './crew/stock';
 import { listNames, money } from './format';
 import { book } from './ledger';
 import { say } from './log';
@@ -69,7 +69,7 @@ function giveBack(s: GameState, { victim, to, lost, good, units, cost = 0 }: Rob
   }
   const back = Math.round(units * (1 - cut));
   const holder = findRunner(s, to ?? victim ?? -1);
-  if (holder?.post?.good === good) addStock(holder.post, back, cost);
+  if (holder?.post?.good === good) returnStock(s, holder.post, back, cost);
   else backToStash(s, good, back, cost);
   book(s, 'stolen', Math.round(back * cost));
   return `${back} ${supplierOf(good).unit}`;

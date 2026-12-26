@@ -7,8 +7,8 @@ export const CREW = {
 
   /** Their percentage of what they sell: base plus this much per point of skill. */
   shareBase: 0.075, sharePerSkill: 0.025, raise: 0.02, shareMax: 0.4,
-  /** Days of sales a runner can hold. */
-  bagDays: 4,
+  /** The most a runner has on them at any one time, whatever they sell. */
+  carry: 10,
   /** Reputation, from 0 to 5. A point is worth this much in sales, and robbers pick on the ones without any. */
   repStart: 3, repMax: 5, repSales: 0.05, repRobbed: [2, 1.6, 1.3, 1, 0.7, 0.4],
   skillBase: 0.5, skillStep: 0.2,

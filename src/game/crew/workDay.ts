@@ -35,9 +35,10 @@ export function workDay(s: GameState, idle?: number) {
   if (s.day % CREW.newFacesEvery === 0) rollFaces(s);
   if (!s.crew.length && !payroll(s)) return;
 
-  deliver(s, idle);
   const working = runners(s).filter(isPosted).filter(r => r.id !== idle);
-  const results = working.filter(r => r.post.stock > 0).map(r => ({ name: r.name, made: workCorner(s, r) }));
+  const selling = new Map(working.map(r => [r.id, couldSell(s, r)]));
+  const supplied = deliver(s, idle, selling);
+  const results = working.filter(r => r.post.stock > 0).map(r => ({ name: r.name, made: workCorner(s, r, selling.get(r.id)!, supplied.has(r.id)) }));
   payLieutenant(s, results.reduce((sum, r) => sum + Math.max(0, r.made), 0), idle);
   payWages(s);
   if (results.length) {
@@ -57,19 +58,25 @@ export function rollFaces(s: GameState) {
   rollDrivers(s);
 }
 
+/** How many a runner could sell today, if somebody keeps them supplied. None on a bad day. */
+function couldSell(s: GameState, r: PostedRunner): number {
+  if (chance(s, CREW.badDay)) return 0;
+  return Math.ceil(dailySales(s, r, r.post) * spread(s, [1 - CREW.daySpread, 1 + CREW.daySpread]));
+}
+
 /** One runner's day. They keep their percentage and hand you the rest. Returns what they say you're owed. */
-function workCorner(s: GameState, r: PostedRunner): number {
+function workCorner(s: GameState, r: PostedRunner, selling: number, supplied: boolean): number {
   const { post } = r;
   const price = marketPrice(s, post.good);
   const rate = dailySales(s, r, post);
-  const goal = dailyGoal(s, r, post, Math.min(post.stock, rate));
-  if (chance(s, CREW.badDay)) {
+  const goal = dailyGoal(s, r, post, supplied ? rate : Math.min(post.stock, rate));
+  if (!selling) {
     const lost = Math.min(post.stock, Math.max(1, Math.round(rate * spread(s, CREW.badDayLoss))));
     book(s, 'stolen', -Math.round(lost * post.paid));
     post.stock -= lost;
     return report(r, -Math.round(lost * price), goal);
   }
-  const units = Math.min(post.stock, Math.ceil(rate * spread(s, [1 - CREW.daySpread, 1 + CREW.daySpread])));
+  const units = Math.min(post.stock, selling);
   const sales = Math.round(units * price);
   const theirs = Math.round(sales * r.share);
   const taken = skim(s, r, sales - theirs);

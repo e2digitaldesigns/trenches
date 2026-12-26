@@ -22,7 +22,7 @@ export function DriverDialog({ id, onClose }: Props) {
     <Dialog onClose={onClose}>
       <h2>{driver.name}, driver</h2>
       <div className="runner-facts"><PersonRatings role="driver" ability={driver.skill} person={driver} /><HomeLine person={driver} at={driver.covers} /></div>
-      <p>{money(driver.wage)} a day. Brings product from your stash to {n} runner{n > 1 && 's'} a day.</p>
+      <p>{money(driver.wage)} a day. Goes back and forth from your stash all day, and can keep {n} runner{n > 1 && 's'} going.</p>
       <CoverPicker driver={driver} />
       <p>{guards.length ? `${listNames(guards)} ${guards.length > 1 ? 'ride' : 'rides'} along to keep robbers away.` : 'Nobody is guarding the car. Open one of your muscle to have them ride along.'}</p>
       <div className="dialog-buttons">

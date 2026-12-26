@@ -1,5 +1,5 @@
 /** Balance numbers. Change these to retune the game, and raise RULES_VERSION when you do. */
-export const RULES_VERSION = 37;
+export const RULES_VERSION = 38;
 
 export const RULES = {
   cash: 2000, debt: 5500, space: 100, health: 100,

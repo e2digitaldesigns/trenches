@@ -33,7 +33,13 @@ One runner per borough. Midtown sells the most and has the most arrests. Central
 | Brooklyn | Normal | 10% less |
 | Coney Island | 10% more | 20% more |
 
-They hold about 4 days of product. In the Bronx they fill up from your stash themselves. Anywhere else they need a driver, or you can hand it over in person. About one day in eight is a bad day where they have to throw some away.
+**They never carry more than 10 pieces at a time**, whatever they sell. To sell more than that in a day, they have to keep getting more:
+
+- **In the Bronx** they go back to your stash themselves, as often as they need to.
+- **Anywhere else** a driver goes back and forth to them all day. See [drivers.md](drivers.md).
+- **With no driver** they can only sell what they have on them. You can hand them up to 10 in person.
+
+A robber, an arrest or somebody walking out can only cost you what's on them. Anything they get back that they can't carry goes to your stash. About one day in eight is a bad day where they sell nothing and have to throw some away.
 
 The other boroughs belong to rival crews. See [rival-crews.md](rival-crews.md).
 

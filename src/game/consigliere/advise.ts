@@ -34,7 +34,8 @@ export function advise(s: GameState, inOffice = false) {
   const resting = today.filter(topic => !topic.urgent && s.day - lastOn(topic) <= C.restDays);
   bringUp(today.filter(topic => !resting.includes(topic)), adviceADay(adviser));
   bringUp(resting.filter(topic => topic.prices), adviceADay(adviser));
-  // Better to repeat the oldest thing than say nothing.
-  if (!s.tips.length) bringUp([...resting].sort((a, b) => lastOn(a) - lastOn(b)), 1);
+  // Better to repeat the oldest things than go quiet, and the more they know, the less quiet they get.
+  const older = resting.filter(topic => !topic.prices).sort((a, b) => lastOn(a) - lastOn(b));
+  bringUp(older, Math.max(1, adviceADay(adviser) - C.quietDay));
   s.raised = raised;
 }

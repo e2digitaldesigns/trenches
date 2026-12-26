@@ -4,7 +4,7 @@ Your top adviser. You can hire one once the crew stage opens (endless games only
 
 ## What he does
 
-1. **Gives you advice every day**, up to five pieces, on 20 subjects (all listed below).
+1. **Gives you advice every day**, up to five pieces, on 23 subjects (all listed below).
 2. **Keeps the books.** Without him you can't see the money report at all. With him you see money in, money out and where it came from, for the last day and the last 7 days. The books are never wrong.
 3. **Tells you who's ready to be lieutenant.** You only see good days worked. He checks the rest.
 4. **Keeps the IRS calmer.** Agent Doyle's suspicion builds 4% slower per 20 skill, so up to 20% slower at skill 100. He does this just by working for you.
@@ -38,7 +38,7 @@ Your top adviser. You can hire one once the crew stage opens (endless games only
 
 - Each morning he goes down the list below, in order, and stops when he runs out of advice for the day.
 - **Once he brings something up, he leaves it alone for 3 days,** so you don't hear the same thing every morning. The first four on the list never rest. They come up every day until you deal with them.
-- If he has room left, he tells you about today's prices (selling, buying and stocks) even if he did yesterday. If he still has nothing, he repeats whatever he said longest ago. So even the best one gives less than five pieces on a quiet day.
+- If he has room left, he tells you about today's prices (selling, buying and stocks) even if he did yesterday. If he's still more than one short of his most, he goes back to whatever he said longest ago that's still true. So at skill 100 he gives four or five pieces on most days, and less only when there's nothing else to say.
 - His advice only changes when a day passes, not when you go from page to page.
 - For each subject he has a good answer and a bad one. His skill decides which you hear. **Nothing on screen tells you which it is.**
 - Most advice has a button that does it for you on the spot. Some of it costs money or a day, same as doing it yourself.
@@ -55,20 +55,23 @@ Your top adviser. You can hire one once the crew stage opens (endless games only
 | 4 | An angry Rusk | Rusk's mood is under 25 | Give him an envelope | He'll cool off by himself |
 | 5 | Your debt to Stu | You have enough cash to clear it all | Pay it off | Let him wait |
 | 6 | Respect (street only) | Respect where you are is under 5, and a local cause can take a gift you can afford | Donate to it | It comes back by itself |
-| 7 | Stealing | Somebody is skimming, or nobody is and he has a few days of numbers | Check the thief's books, or say everyone is clean | Check an honest person's books (they'll resent it), or say everyone is clean when they aren't |
-| 8 | Lieutenant | You have none, and somebody has 10 good days | Promote the one who's ready, or don't promote this one yet, and why | Promote the wrong one, or say the right one isn't ready |
-| 9 | Taxes | IRS suspicion is 40 or more, and you're pushing a building | Ease off at the one you push hardest | Don't worry about her |
-| 10 | The SEC | SEC suspicion is 35 or more | Stay away from companies your paper writes about | Don't let them slow you down |
-| 11 | Stocks | You're on Wall Street and something is underpriced | Buy the most underpriced stock, with about a tenth of what you could afford | Buy the most overpriced one |
-| 12 | Selling (street only) | You're carrying product that sells here | Sell your most valuable product if the price is at or above normal, or hold it if it's below | The opposite |
-| 13 | Crew running out | The crew has less than 4 days of something | Restock, with a button to order if you have a supplier | There's plenty |
-| 14 | Where runners work | A move would earn at least 15% more | The best corner and product for that runner | Their worst one |
-| 15 | Buildings | You can afford two or more, and they aren't about equal | The one that pays for itself fastest | The slowest |
-| 16 | Buying (street only) | Something here is under its usual price | The best buy | The worst buy |
-| 17 | How hard to push a business | Dirty cash is piling up, or running low | Push harder if it's piling up, ease off if it's low | The opposite |
-| 18 | Guards | A guard has nobody to protect | Whoever has the most to lose and no guard | Whoever has the least |
-| 19 | Supplier deals | A supplier has called and you haven't signed | The biggest deal you can comfortably afford | One you can't afford |
-| 20 | The bank | Crew stage only: you're carrying $100,000 or more, and more than you have banked | Bank some of it | Keep it on you |
+| 7 | Your stars | You have 2 stars or more | Give to a charity that brings them down | Don't worry about it |
+| 8 | Stealing | Somebody is skimming, or nobody is and he has a few days of numbers | Check the thief's books, or say everyone is clean | Check an honest person's books (they'll resent it), or say everyone is clean when they aren't |
+| 9 | Unhappy people | Somebody's loyalty is under 40 and they can still get a raise | Give them a bigger percentage | Ignore it |
+| 10 | Lieutenant | You have none, and somebody has 10 good days | Promote the one who's ready, or don't promote this one yet, and why | Promote the wrong one, or say the right one isn't ready |
+| 11 | Taxes | IRS suspicion is 40 or more, and you're pushing a building | Ease off at the one you push hardest | Don't worry about her |
+| 12 | The SEC | SEC suspicion is 35 or more | Stay away from companies your paper writes about | Don't let them slow you down |
+| 13 | Stocks | You're on Wall Street and something is underpriced | Buy the most underpriced stock, with about a tenth of what you could afford | Buy the most overpriced one |
+| 14 | Selling (street only) | You're carrying product that sells here | Sell your most valuable product if the price is at or above normal, or hold it if it's below | The opposite |
+| 15 | Crew running out | The crew has less than 4 days of something | Restock, with a button to order if you have a supplier | There's plenty |
+| 16 | Too few drivers | There are more runners outside the Bronx than your drivers can keep going, and you have room for another driver | Hire the best one looking for work | You have enough |
+| 17 | Where runners work | A move would earn at least 15% more | The best corner and product for that runner | Their worst one |
+| 18 | Buildings | You can afford two or more, and they aren't about equal | The one that pays for itself fastest | The slowest |
+| 19 | Buying (street only) | Something here is under its usual price | The best buy | The worst buy |
+| 20 | How hard to push a business | Dirty cash is piling up, or running low | Push harder if it's piling up, ease off if it's low | The opposite |
+| 21 | Guards | A guard has nobody to protect | Whoever has the most to lose and no guard | Whoever has the least |
+| 22 | Supplier deals | A supplier has called and you haven't signed | The biggest deal you can comfortably afford | One you can't afford |
+| 23 | The bank | Crew stage only: you're carrying $100,000 or more, and more than you have banked | Bank some of it | Keep it on you |
 
 He never suggests signing with the Blackridge Militia.
 
@@ -79,10 +82,9 @@ He never suggests signing with the Blackridge Militia.
 - He never acts by himself. Everything waits for you to press the button.
 - He can't be asked a question, except about a rival crew.
 - He can't betray you, quit, steal, get arrested or get killed.
-- He doesn't warn you that a runner is unhappy and close to quitting.
 - He doesn't give a second opinion on people you're about to hire.
 - He doesn't doubt the name you get when you pay to find out who set you up, even though it can be wrong.
-- He doesn't bring up rival crews, wars or peace by himself, and he says nothing about drivers, bodega terms, tenants, Voss, or running for politics.
+- He doesn't bring up rival crews, wars or peace by himself, and he says nothing about bodega terms, tenants, Voss, or running for politics.
 
 ## Ideas for him
 

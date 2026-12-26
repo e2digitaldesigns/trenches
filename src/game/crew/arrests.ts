@@ -21,7 +21,7 @@ import { isEndless } from '../selectors';
 import type { Arrest, GameState, Lawyer, Runner } from '../types';
 import { bestLawyer, isDirty, lawyerCut, lawyerOdds, pickLawyer, topConnections, wonCase } from './lawyer';
 import { carelessness, points, steady } from './ratings';
-import { addStock } from './stock';
+import { returnStock } from './stock';
 import { changeLoyalty, findRunner, lieutenant, removeRunner } from './members';
 
 /** Chance of getting picked up on any one day. */
@@ -72,7 +72,7 @@ function returnSeized(s: GameState, r: Runner, { seized, units, cost = 0 }: Arre
     return;
   }
   const back = Math.round(units * (1 - cut / seized));
-  addStock(r.post, back, cost);
+  returnStock(s, r.post, back, cost);
   book(s, 'law', Math.round(back * cost));
 }
 

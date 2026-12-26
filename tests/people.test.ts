@@ -133,11 +133,11 @@ describe('traffic stops', () => {
   });
 
   test('a driver goes to their own borough first, then helps elsewhere', () => {
-    const crew = () => [runner(1, { post: at('harlem') }), runner(2, { post: at('park', 5) })];
-    const run = (d: Driver) => { const s = game({ turf: {}, scaredUntil: 99, perks: { noCops: 99 }, crew: crew(), drivers: [d] }); deliver(s); return s.crew.map(r => r.post!.stock > 5); };
-    expect(run(driver({ skill: 20 }))).toEqual([true, false]);
-    expect(run(driver({ skill: 20, covers: 'park' }))).toEqual([false, true]);
-    expect(run(driver({ skill: 100, covers: 'park' }))).toEqual([true, true]);
+    const crew = () => [runner(1, { post: at('harlem') }), runner(2, { post: at('park', 5) }), runner(3, { post: at('coney', 9) })];
+    const run = (d: Driver) => { const s = game({ turf: {}, scaredUntil: 99, perks: { noCops: 99 }, crew: crew(), drivers: [d] }); deliver(s); return s.crew.map(r => r.post!.stock === 10); };
+    expect(run(driver({ skill: 20 }))).toEqual([true, true, false]);
+    expect(run(driver({ skill: 20, covers: 'coney' }))).toEqual([true, false, true]);
+    expect(run(driver({ skill: 100, covers: 'park' }))).toEqual([true, true, true]);
     const s = game({ drivers: [driver()] });
     expect(applyMove(s, { type: 'coverPlace', id: 40, place: 'park' })!.drivers[0].covers).toBe('park');
     expect(applyMove(s, { type: 'coverPlace', id: 40, place: 'bronx' })).toBeNull();

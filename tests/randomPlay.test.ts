@@ -94,6 +94,11 @@ test('random endless runs stay sane and replay exactly', () => {
     }
     // A few owe a supplier an order that's almost due.
     if (seed % 5 === 2) run.state.supplies = { weed: { good: 'weed', deal: { good: 'weed', size: 0, endsOn: 6, bought: 0, owed: 0, dealers: false }, war: null, awayUntil: 0 } };
+    // And in a few, a boss at war with you has just answered your consigliere.
+    if (seed % 50 === 7) {
+      run.state.turf.harlem!.status = 'war';
+      run.state.pending.push({ type: 'sitDown', who: 'harlem', ask: 'peace', size: 'half' });
+    }
     run.state.record.sold = { coke: 1e4, heroin: 1e4, acid: 1e4, weed: 1e4, speed: 1e4, ludes: 1e4 };
     const start = structuredClone(run.state);
     for (let i = 0; i < 1500 && !run.state.over; i++) {

@@ -3,7 +3,6 @@ import { supplierOf } from '../config/suppliers';
 import { money, percent } from '../format';
 import { whyPrice } from '../supplyDemand';
 import type { GameState, Runner } from '../types';
-import { dailySales } from './posts';
 
 export interface Finding {
   /** Short version for the crew list. Left out when there's nothing to do about it. */
@@ -28,16 +27,15 @@ export function reviewRunner(s: GameState, r: Runner): Finding[] {
   return [...lowOnProduct(s, r), ...missingMoney(r), ...badName(r), ...unhappy, ...news, ...lastDay(r)];
 }
 
-function lowOnProduct(s: GameState, r: Runner): Finding[] {
-  const { post } = r;
-  if (!post || post.stock >= dailySales(s, r, post) * 0.5) return [];
+function lowOnProduct(s: GameState, { post }: Runner): Finding[] {
+  if (!post || post.stock >= CREW.carry * 0.5) return [];
   const { unit } = supplierOf(post.good);
   const flag = post.stock ? 'Low on product' : 'Out of product';
   const left = post.stock ? `They only have ${post.stock} ${unit} left.` : 'They have nothing to sell.';
   if (!s.stash[post.good]) return [{ flag, text: `${left} There's no ${unit === 'bricks' ? 'cocaine' : unit} in your stash to send them, so stock up.` }];
-  if (post.place === 'bronx') return [{ flag, text: `${left} The stash is right there, so they'll pick some up tomorrow.` }];
-  if (!s.drivers.length) return [{ flag, text: `${left} There's ${s.stash[post.good]} in your stash, but you need a driver to bring it to them. You can also hand it over yourself on their corner.` }];
-  return [{ flag, text: `${left} A driver should reach them soon. If this keeps happening, you need more drivers.` }];
+  if (post.place === 'bronx') return [{ flag, text: `${left} The stash is right there, so they'll keep going back for more tomorrow.` }];
+  if (!s.drivers.length) return [{ flag, text: `${left} There's ${s.stash[post.good]} in your stash, but you need a driver going back and forth to them. You can also hand it over yourself on their corner.` }];
+  return [{ flag, text: `${left} A driver should reach them soon. If this keeps happening, you need more drivers, or better ones.` }];
 }
 
 function missingMoney(r: Runner): Finding[] {

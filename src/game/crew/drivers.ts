@@ -27,7 +27,7 @@ export function rollDrivers(s: GameState) {
 }
 
 export const findDriver = (s: GameState, id: number) => s.drivers.find(d => d.id === id);
-/** How many runners they can reach in a day. */
+/** How many runners they can keep supplied in a day. */
 export const stops = ({ skill }: Driver) => Math.floor(DRIVERS.stopsBase + points(skill) * DRIVERS.stopsPerSkill);
 
 export function hireDriver(s: GameState, id: number): boolean {

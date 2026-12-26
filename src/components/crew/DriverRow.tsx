@@ -19,7 +19,7 @@ export function DriverRow({ driver, onOpen }: Props) {
   return (
     <button className="runner-row" onClick={() => onOpen({ type: 'driver', id: driver.id })}>
       <b>{driver.name}</b>
-      <small>{n} stop{n > 1 && 's'} a day{driver.covers && `, ${placeById(driver.covers).name} first`}{guards.length > 0 && `, with ${listNames(guards)}`}</small>
+      <small>Keeps {n} runner{n > 1 && 's'} going{driver.covers && `, ${placeById(driver.covers).name} first`}{guards.length > 0 && `, with ${listNames(guards)}`}</small>
     </button>
   );
 }

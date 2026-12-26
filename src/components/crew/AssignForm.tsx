@@ -41,6 +41,7 @@ export function AssignForm({ runner }: Props) {
       </label>
       <p className="hint">
         {s.stash[good]} in your stash. Should sell about {Math.round(dailySales(s, runner, job))} {supplierOf(good).unit} a day. You'd get {money(dailyGoal(s, runner, job))}, after their {percent(runner.share)}.
+        {place !== 'bronx' && ' They only carry 10 at a time, so that takes a driver going back and forth.'}
         {runner.home === place && ' They grew up here, so they sell more and get into less trouble.'}
         {runner.beef === place && ` They have an old beef here, ${beefText(s, place)} somebody comes after them. The stronger you are here, the less that is.`}
         {reason && post?.good !== good && ` ${reason.direction === 'high' ? 'Prices are high' : 'Prices are low'} right now. ${reason.text}`}

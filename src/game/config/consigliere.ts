@@ -8,10 +8,14 @@ export const CONSIGLIERE = {
   learnDays: 30,
   /** Days they leave a subject alone after bringing it up, if there's something else to say. */
   restDays: 3,
+  /** On quiet days they go back to older subjects until they're this far from their most. */
+  quietDay: 1,
   /** Only suggests changes that beat what you have by this much. */
   worthwhile: 1.15,
   /** Warns you when the crew has less than this many days of product. */
   stockDays: 4,
+  /** Brings up the cops at this many stars. */
+  starsAt: 2,
 } as const;
 
 export const CONSIGLIERE_NAMES = ['Mr. Feldman', 'Nonna Carmela', 'Old Man Reyes', 'Ms. Baptiste', 'Uncle Teo', 'Mrs. Kowalski', 'Mr. Osei', 'Aunt Lucille'] as const;

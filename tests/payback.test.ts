@@ -11,10 +11,10 @@ import type { GameState, Runner } from '../src/game/types';
 import { talent } from './people';
 
 const runner = (id: number): Runner => ({
-  ...talent, id, name: `Runner ${id}`, skill: 100, smarts: 100, share: 0.15, rep: 3, loyalty: 50, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'park', good: 'acid', stock: 50, paid: 1000 },
+  ...talent, id, name: `Runner ${id}`, skill: 100, smarts: 100, share: 0.15, rep: 3, loyalty: 50, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'park', good: 'acid', stock: 5, paid: 1000 },
 });
 const robbed = (seed: number, victim: number | null = null, crew: Runner[] = []): GameState => ({
-  ...newGame(0, seed), cash: 1000, crew, pending: [victim === null ? { type: 'robbery', victim, lost: 4000 } : { type: 'robbery', victim, lost: 100000, good: 'acid', units: 40, cost: 1000 }],
+  ...newGame(0, seed), cash: 1000, crew, pending: [victim === null ? { type: 'robbery', victim, lost: 4000 } : { type: 'robbery', victim, lost: 100000, good: 'acid', units: 4, cost: 1000 }],
 });
 const answer = (s: GameState, choice: PaybackChoice) => applyMove(s, { type: 'robbery', choice })!;
 const seeds = Array.from({ length: 60 }, (_, i) => i);
@@ -39,15 +39,15 @@ describe('after a robbery', () => {
 
   test('a runner gets their product back, minus the cut for whoever went', () => {
     const won = seeds.map(seed => answer(robbed(seed, 1, [runner(1), runner(2)]), 'crew')).find(s => s.pending.length)!;
-    expect(won.crew[0].post?.stock).toBe(50 + 40 * (1 - RESPECT.crewCut));
+    expect(won.crew[0].post?.stock).toBe(5 + 4 * (1 - RESPECT.crewCut));
     expect(won.cash).toBe(1000);
   });
 
   test('the runner can go and fix it, and failing costs you both', () => {
     const results = seeds.map(seed => answer(robbed(seed, 1, [runner(1)]), 'victim'));
     const [won, lost] = [results.find(s => s.pending.length)!, results.find(s => !s.pending.length)!];
-    expect([won.crew[0].post?.stock, won.crew[0].rep, here(won)]).toEqual([90, 3, RESPECT.start]);
-    expect([lost.crew[0].post?.stock, lost.crew[0].rep, here(lost)]).toEqual([50, 2, RESPECT.start - 1]);
+    expect([won.crew[0].post?.stock, won.crew[0].rep, here(won)]).toEqual([9, 3, RESPECT.start]);
+    expect([lost.crew[0].post?.stock, lost.crew[0].rep, here(lost)]).toEqual([5, 2, RESPECT.start - 1]);
   });
 
   test('making an example raises both reputations and scares off thieves', () => {

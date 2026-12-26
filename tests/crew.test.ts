@@ -1,9 +1,11 @@
 import { newStanding } from '../src/game/respect';
 import { describe, expect, test } from 'vitest';
 import { CREW } from '../src/game/config/crew';
+import { workDay } from '../src/game/crew/workDay';
+import { jumpChance } from '../src/game/crew/deliveryStop';
 import { checkArrest, fixPrice } from '../src/game/crew/arrests';
 import { lawyerOdds } from '../src/game/crew/lawyer';
-import { bagSize, dailyGoal, dailySales } from '../src/game/crew/posts';
+import { dailyGoal, dailySales } from '../src/game/crew/posts';
 import { restoreRun } from '../src/game/restoreRun';
 import { shareFor } from '../src/game/crew/candidates';
 import { whyNotReady } from '../src/game/crew/promotion';
@@ -64,9 +66,9 @@ describe('corners', () => {
   });
 
   test('you can hand product over in person, but only on their corner', () => {
-    const s = game({ at: 'midtown', bag: { ...emptyBag(), acid: 30 }, paid: { ...emptyBag(), acid: 2000 }, crew: [runner(1, { post: { place: 'midtown', good: 'acid', stock: 10, paid: 1000 } })] });
+    const s = game({ at: 'midtown', bag: { ...emptyBag(), acid: 30 }, paid: { ...emptyBag(), acid: 2000 }, crew: [runner(1, { post: { place: 'midtown', good: 'acid', stock: 5, paid: 1000 } })] });
     const after = play(s, { type: 'handOff', id: 1, qty: 30 });
-    expect([after.bag.acid, after.crew[0].post]).toEqual([0, { place: 'midtown', good: 'acid', stock: 40, paid: 1750 }]);
+    expect([after.bag.acid, after.crew[0].post]).toEqual([25, { place: 'midtown', good: 'acid', stock: 10, paid: 1500 }]);
     expect(applyMove({ ...s, at: 'park' }, { type: 'handOff', id: 1, qty: 30 })).toBeNull();
   });
 });
@@ -106,22 +108,53 @@ describe('deliveries', () => {
   test('need a driver, except in the Bronx', () => {
     expect(stocked({ crew: [waiting('harlem')] }).crew[0].post?.stock).toBe(0);
     const home = stocked({ crew: [waiting('bronx')] });
-    expect(home.crew[0].post).toMatchObject({ stock: bagSize(home, home.crew[0], home.crew[0].post!), paid: 1000 });
+    expect(home.crew[0].post).toMatchObject({ stock: CREW.carry, paid: 1000 });
     expect(home.stash.acid).toBe(2000 - home.crew[0].post!.stock);
   });
 
   test('a driver can only reach so many runners', () => {
-    const crew = () => [waiting('harlem', 1), waiting('park', 2), waiting('coney', 3)];
+    const crew = () => [waiting('harlem', 1), waiting('park', 2), waiting('coney', 3), waiting('brooklyn', 4), waiting('midtown', 5)];
     const full = (s: GameState) => s.crew.filter(r => r.post!.stock > 0).length;
-    expect(full(stocked({ crew: crew(), drivers: [driver], scaredUntil: 99, perks: { noCops: 99 } }))).toBe(1);
-    expect(full(stocked({ crew: crew(), drivers: [{ ...driver, skill: 100 }], scaredUntil: 99, perks: { noCops: 99 } }))).toBe(3);
+    expect(full(stocked({ crew: crew(), drivers: [driver], scaredUntil: 99, perks: { noCops: 99 } }))).toBe(2);
+    expect(full(stocked({ crew: crew(), drivers: [{ ...driver, skill: 100 }], scaredUntil: 99, perks: { noCops: 99 } }))).toBe(4);
+  });
+
+  test('nobody ever ends the day with more than 10 on them, but they still sell all day', () => {
+    let sold = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      const s = game({ stashSpace: 4000, stash: { ...emptyBag(), acid: 2000 }, stashPaid: { ...emptyBag(), acid: 1000 }, rng: seed * 7919, crew: [waiting('harlem'), waiting('bronx', 2)], drivers: [{ ...driver, skill: 100 }] });
+      workDay(s);
+      for (const r of s.crew) expect(r.post?.stock ?? 0).toBeLessThanOrEqual(CREW.carry);
+      sold += s.record.sold.acid;
+    }
+    expect(sold / 200).toBeGreaterThan(CREW.carry * 4);
+  });
+
+  test('without a driver, they only sell what they have on them', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const s = game({ stashSpace: 4000, stash: { ...emptyBag(), acid: 2000 }, rng: seed * 7919, crew: [runner(1, { post: { place: 'harlem', good: 'acid', stock: 10, paid: 1000 } })] });
+      workDay(s);
+      expect([s.record.sold.acid <= 10, s.stash.acid >= 2000]).toEqual([true, true]);
+    }
+  });
+
+  test('more trips mean more trouble, and a robber only gets one load', () => {
+    const troubled = (selling: number) => Array.from({ length: 1500 }, (_, i) => {
+      const s = game({ stashSpace: 4000, stash: { ...emptyBag(), acid: 2000 }, stashPaid: { ...emptyBag(), acid: 1000 }, rng: i * 7919, perks: { noCops: 99 }, crew: [waiting('harlem')], drivers: [driver] });
+      deliver(s, undefined, new Map([[1, selling]]));
+      return s.pending.filter(p => p.type === 'robbery');
+    }).filter(p => p.length);
+    const [few, many] = [troubled(0), troubled(90)];
+    expect(jumpChance(game(), driver, 'harlem')).toBeLessThan(0.05);
+    expect(many.length).toBeGreaterThan(few.length * 4);
+    for (const [robbery] of many) expect(robbery.type === 'robbery' && robbery.units).toBe(CREW.carry);
   });
 
   test('cars get robbed, and guards stop most of it', () => {
-    const robbed = (muscle: Guard[]) => Array.from({ length: 600 }, (_, i) => stocked({ crew: [waiting('harlem')], drivers: [driver], muscle, respect: 0, standing: newStanding(0) }, i * 7919))
+    const robbed = (muscle: Guard[]) => Array.from({ length: 2000 }, (_, i) => stocked({ crew: [waiting('harlem')], drivers: [driver], muscle, respect: 0, standing: newStanding(0) }, i * 7919))
       .filter(s => s.pending.some(p => p.type === 'robbery' && p.victim === driver.id && p.to === 1)).length;
     const alone = robbed([]);
-    expect(alone).toBeGreaterThan(30);
+    expect(alone).toBeGreaterThan(5);
     expect(robbed([{ ...talent, id: 60, name: 'Tank', strength: 100, wage: 1, guards: driver.id }])).toBeLessThan(alone * 0.3);
   });
 
@@ -182,20 +215,20 @@ describe('arrests', () => {
 describe('making an arrest go away', () => {
   const lawyer = { ...counsel, skill: 100 };
   const jailed = (more: Partial<GameState> = {}) => game({
-    crew: [runner(1, { loyalty: 40, post: { ...posted } })], lawyers: [lawyer], stars: 2,
-    pending: [{ type: 'arrest', runner: 1, bail: 20000, seized: 135000, units: 50, cost: 1000, lawyerTried: false }], ...more,
+    crew: [runner(1, { loyalty: 40, post: { ...posted, stock: 5 } })], lawyers: [lawyer], stars: 2,
+    pending: [{ type: 'arrest', runner: 1, bail: 20000, seized: 13500, units: 5, cost: 1000, lawyerTried: false }], ...more,
   });
   const tries = Array.from({ length: 80 }, (_, seed) => play(jailed({ rng: seed * 7919 }), { type: 'arrest', choice: 'lawyer' }));
 
   test('a lawyer wins about as often as the odds say, and gets the product back, minus a 10% cut', () => {
     const won = tries.filter(s => !s.pending.length);
     expect(won.length / tries.length).toBeCloseTo(lawyerOdds(lawyer), 0);
-    for (const s of won) expect(s.crew[0].post?.stock).toBe(145);
+    for (const s of won) expect(s.crew[0].post?.stock).toBe(10);
   });
 
   test('a lawyer who loses leaves you to choose, and only gets one try', () => {
     const lost = tries.find(s => s.pending.length)!;
-    expect(lost.crew[0].post?.stock).toBe(100);
+    expect(lost.crew[0].post?.stock).toBe(5);
     expect(applyMove(lost, { type: 'arrest', choice: 'lawyer' })).toBeNull();
     expect(play(lost, { type: 'arrest', choice: 'bail' }).pending).toHaveLength(0);
   });
@@ -205,7 +238,7 @@ describe('making an arrest go away', () => {
     const [arrest] = s.pending as Arrest[];
     const after = play(s, { type: 'arrest', choice: 'dirtyCop' });
     expect(after.cash).toBe(s.cash - fixPrice(s, arrest));
-    expect([after.stars, after.crew[0].post?.stock, after.record.dirtyFavors]).toEqual([1, 150, 1]);
+    expect([after.stars, after.crew[0].post?.stock, after.record.dirtyFavors]).toEqual([1, 10, 1]);
     expect(fixPrice(after, arrest)).toBeGreaterThan(fixPrice(s, arrest));
   });
 });
