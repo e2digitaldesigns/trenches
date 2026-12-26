@@ -34,7 +34,7 @@ One file per plan. Nothing in here is in the game yet.
 | File | What it covers |
 | --- | --- |
 | [consigliere.md](planning/consigliere.md) | Five new things he could do, taking a borough by talking, and rival bosses asking to sit down with you |
-| [crew-dossier.md](planning/crew-dossier.md) | All built. Which numbers were Claude's picks, and what iCon still has to play |
+| [crew-dossier.md](planning/crew-dossier.md) | What's left: every boss naming his own price, how often runners talk, two screen fixes, and the connections numbers to settle after playing |
 | [crews-branching-out.md](planning/crews-branching-out.md) | Rival crews moving into other boroughs, and who gets to stay |
 | [bigger-ideas.md](planning/bigger-ideas.md) | Politics, the endings, more media companies and lawyers |
 | [known-problems.md](planning/known-problems.md) | Problems found and not fixed yet |
