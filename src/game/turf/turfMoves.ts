@@ -8,10 +8,12 @@ import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
 import { changeRespect, scareThieves } from '../respect';
-import { between, chance, pick } from '../rng';
+import { between, chance, pick, spread } from '../rng';
 import { breakTalks } from '../sitDowns/sitDown';
 import type { GameState, PlaceId, Rent, TurfMeeting } from '../types';
-import { canJoin, hitOdds, joinPrice, peacePrice, turfAt } from './turf';
+import { lookAfterWin, turnedDown } from './guess';
+import { might } from './might';
+import { canAskToJoin, hitOdds, joinPrice, peacePrice, turfAt, wouldJoin } from './turf';
 
 export type TurfChoice = 'pay' | 'split' | 'refuse' | 'leave';
 
@@ -53,6 +55,7 @@ function goToWar(s: GameState, place: PlaceId) {
   delete turf.easySplit;
   delete turf.helpOn;
   delete turf.help;
+  delete turf.helpGuess;
   say(s, `You're at war with ${rivalAt(place)!.crew} in ${where(place)}. They'll undercut your runners there, and come for you and yours anywhere.`, 'bad');
 }
 
@@ -77,6 +80,8 @@ export function hitCrew(s: GameState, place: PlaceId, ids?: readonly number[]): 
     const blocked = Math.min(turf.help ?? 0, damage);
     if (blocked) turf.help! -= blocked;
     turf.strength = Math.max(0, turf.strength - (damage - blocked));
+    if (damage > blocked) turf.slump = Math.min(TURF.slump.most, turf.slump + spread(s, TURF.slump.hit));
+    if (turf.strength > 0) lookAfterWin(s, turf, blocked, damage);
     changeRespect(s, 1, place);
     if (turf.strength > 0) say(s, `Your people hit ${rival.crew} hard. They're weaker now, and the cops heard every shot.`, 'good');
     else takeOver(s, place);
@@ -112,12 +117,21 @@ export function makePeace(s: GameState, place: PlaceId): boolean {
   return true;
 }
 
-/** Buy a crew into your organization. They sell for you and buy from you. */
+/** Ask a boss to work for you. If he says yes, his crew sells for you and buys from you. If he's stronger than you, it costs nothing and you've learned something. */
 export function bringIn(s: GameState, place: PlaceId): boolean {
   const turf = turfAt(s, place);
-  if (!turf || !canJoin(s, turf)) return false;
+  if (!turf || !canAskToJoin(s, turf)) return false;
   const price = joinPrice(turf);
   if (s.cash < price) return false;
+  if (!wouldJoin(s, turf)) {
+    turf.joinAgain = s.day + TURF.joinRefused;
+    turnedDown(s, turf, might(s));
+    const { boss } = rivalAt(place)!;
+    const line = `${boss} laughed at you. "Work for you? My crew is bigger than yours." Don't ask again until day ${turf.joinAgain}.`;
+    say(s, line, 'bad');
+    s.notices.push({ type: 'joinRefused', line });
+    return true;
+  }
   s.cash -= price;
   book(s, 'turf', -price);
   Object.assign(turf, { status: 'joined', loyalty: turf.warred ? TURF.loyalty.afterWar : TURF.loyalty.start });

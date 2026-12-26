@@ -8,6 +8,7 @@ import { book } from '../ledger';
 import { say } from '../log';
 import { chance, pick } from '../rng';
 import { worth } from '../selectors';
+import { guessWeaker } from '../turf/guess';
 import type { GameState, RuskMeeting } from '../types';
 import { clearsToday, moveRusk, onPayroll, ruskPay } from './rusk';
 
@@ -42,7 +43,9 @@ function spend(s: GameState, amount: number) {
 
 function weaken(s: GameState, meeting: RuskMeeting, by: number) {
   const turf = meeting.place && s.turf[meeting.place];
-  if (turf) turf.strength = Math.max(1, turf.strength - by);
+  if (!turf) return;
+  turf.strength = Math.max(1, turf.strength - by);
+  guessWeaker(s, turf, by);
 }
 
 

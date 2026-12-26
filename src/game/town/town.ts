@@ -101,7 +101,7 @@ function gossip(s: GameState) {
   const crews = s.stage === 'street' ? [] : RIVALS.filter(r => ['paying', 'split', 'war', 'quiet'].includes(s.turf[r.place]?.status ?? ''));
   if (crews.length && s.day % 2 === 0) {
     const weakest = [...crews].sort((a, b) => s.turf[a.place]!.strength - s.turf[b.place]!.strength)[0];
-    say(s, `The barber says ${weakest.crew} in ${placeById(weakest.place).name} are hurting. Strength ${s.turf[weakest.place]!.strength}, the weakest crew in town.`, 'good');
+    say(s, `The barber says ${weakest.crew} in ${placeById(weakest.place).name} are hurting. Nobody in town is weaker right now.`, 'good');
     return;
   }
   const place = pick(s, PLACES).id;

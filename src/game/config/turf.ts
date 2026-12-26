@@ -12,8 +12,10 @@ export const TURF = {
   reach: { base: 0.06, perStrength: 0.002, hurt: [10, 25], stashTaken: [0.2, 0.4] },
   /** Down to this share of what they started with, they call their supplier, whose people show up this many days later. Once a war. */
   help: { below: 0.5, days: 1 },
-  /** Every crew is trying to get bigger. Days it takes to gain a point: getting back to what they started with, then growing past it. */
-  grow: { back: 2, past: 5, most: 100 },
+  /** Every crew is trying to get bigger. Days it takes to win back a point after a beating, up to what they started with. */
+  grow: { back: 2 },
+  /** Past that they get stronger the way you do, by hiring: the chance a day, and how much stronger each new person makes them. Crews with more money than usual for their size hire more often, within these limits. There's no top. */
+  hire: { chance: 0.05, adds: [2, 6], rich: [0.5, 1.5] },
   /** A crew that works for you buys nothing until they're back to this share of what they started with. */
   buysFrom: 0.5,
   /** Once the crew is gone or works for you, there's nobody undercutting you. */
@@ -25,8 +27,14 @@ export const TURF = {
   hitStars: 1, hitDamage: [20, 40], lostGuard: 0.4, bestOdds: 0.9,
   /** Days before you can hit the same crew again, and days the guards you send are gone. */
   hitGap: 2,
-  /** Peace and buy-ins cost this much per point of the crew's strength. Bringing a crew in takes at least their strength in might. */
-  peacePer: 4000, joinPer: 6000,
+  /** What a crew is worth, in weeks of what they make. That's what it costs to bring them in. */
+  worthWeeks: 5,
+  /** Peace costs this share of what they're worth. */
+  peaceShare: 0.4,
+  /** Each time you hurt them, they lose this share of what they make, up to the most. It comes back by this much a day. */
+  slump: { hit: [0.1, 0.25], most: 0.6, back: 0.01 },
+  /** A boss who's stronger than you won't work for you, or talk about it again for this many days. */
+  joinRefused: 7,
 
   /** A crew that works for you buys this much a day per point of strength, compared with an average corner. */
   buysPer: 0.03,
@@ -34,6 +42,26 @@ export const TURF = {
   arrest: 0.012, arrestPerStar: 0.004, mostTalk: 0.3, talkStars: 2, jailDays: 10,
   /** Loyalty of a crew you bring in, lower if you went to war with them. */
   loyalty: { start: 65, afterWar: 40, talked: -20 },
+} as const;
+
+/** What every crew is made of. Rolled for each new game, the same way for all five, so nobody can memorize it. */
+export const CREW_ROLL = {
+  strength: [15, 100],
+  /** What they make in a week, per point of strength. Wide, so a price is only a hint. */
+  weekly: [1000, 3500],
+  /** Strength their supplier can send in a war. */
+  backup: [15, 70],
+} as const;
+
+/** What you know about a crew. Until you find something out, that's nothing. */
+export const INTEL = {
+  /** Beating them gives you a good look: a range this far either side of a number that's already off by up to this much. */
+  look: { off: 14, half: 12 },
+  lowest: 1,
+  /** A wider range than this is no use to anybody, so the game says you don't know enough. */
+  widest: 35,
+  /** They could have hired since you last looked, so the top goes up this much a day. More for a crew that's building back up. */
+  growsPerDay: 0.25, growsAfterWar: 0.5,
 } as const;
 
 /** What you charge a crew that works for you, as a share of the street price, and how it moves their loyalty each day. */
@@ -49,8 +77,6 @@ export interface RivalBoss {
   crew: string;
   /** What kind of person they are, for the player. */
   about: string;
-  /** Starting strength, from 0 to 100. */
-  strength: number;
   /** Their cut of your runner's sales while you pay to work their corners. */
   toll: number;
   /** How likely they are to hit your runner at war, compared to normal. */
@@ -59,19 +85,17 @@ export interface RivalBoss {
   splits: boolean;
   /** Hard to talk to, whoever you send. */
   stubborn?: boolean;
-  /** Strength their supplier can send in a war. Players never meet these suppliers. */
-  backup: number;
   /** What they sell, and what they'd buy from you. */
   good: GoodId;
 }
 
 /** Everyone here is made up. The Bronx is yours, so nobody runs it. */
 export const RIVALS: readonly RivalBoss[] = [
-  { place: 'harlem', boss: 'Dex', crew: 'the Lenox Kings', strength: 45, toll: 0.2, temper: 1, splits: true, backup: 40, good: 'heroin', about: 'Wants respect more than money, but he wants money too.' },
-  { place: 'park', boss: 'Lady Pearl', crew: 'the Pearl crew', strength: 30, toll: 0.15, temper: 0.6, splits: true, backup: 20, good: 'weed', about: 'Easy to deal with and hard to fool. Her crew is small.' },
-  { place: 'midtown', boss: 'Silk Varga', crew: 'the Varga outfit', strength: 65, toll: 0.25, temper: 0.8, splits: true, backup: 60, good: 'coke', about: 'Expensive, calm and connected. The best corners in the city cost the most.' },
-  { place: 'brooklyn', boss: 'Hector Ruiz', crew: 'the Bushwick boys', strength: 50, toll: 0.2, temper: 1, splits: true, backup: 45, good: 'speed', about: 'Fair, as long as you are. Holds a grudge forever.' },
-  { place: 'coney', boss: 'Wolfie Kaminski', crew: 'the Boardwalk crew', strength: 35, toll: 0.2, temper: 1.6, splits: false, stubborn: true, backup: 25, good: 'ludes', about: "Small crew, short fuse. He won't share a single corner." },
+  { place: 'harlem', boss: 'Dex', crew: 'the Lenox Kings', toll: 0.2, temper: 1, splits: true, good: 'heroin', about: 'Wants respect more than money, but he wants money too.' },
+  { place: 'park', boss: 'Lady Pearl', crew: 'the Pearl crew', toll: 0.15, temper: 0.6, splits: true, good: 'weed', about: 'Easy to deal with and hard to fool.' },
+  { place: 'midtown', boss: 'Silk Varga', crew: 'the Varga outfit', toll: 0.25, temper: 0.8, splits: true, good: 'coke', about: 'Expensive, calm and connected. The best corners in the city cost the most.' },
+  { place: 'brooklyn', boss: 'Hector Ruiz', crew: 'the Bushwick boys', toll: 0.2, temper: 1, splits: true, good: 'speed', about: 'Fair, as long as you are. Holds a grudge forever.' },
+  { place: 'coney', boss: 'Wolfie Kaminski', crew: 'the Boardwalk crew', toll: 0.2, temper: 1.6, splits: false, stubborn: true, good: 'ludes', about: "Short fuse. He won't share a single corner." },
 ];
 
 export const rivalAt = (place: PlaceId) => RIVALS.find(r => r.place === place);

@@ -13,3 +13,12 @@ export const percent = (share: number) => `${Math.round(share * 1000) / 10}%`;
 
 /** $84.25, for share prices. */
 export const moneyCents = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** "20 to 90", or just "45" when both ends come out the same. */
+export function rangeText([low, high]: readonly [number, number], show: (n: number) => string = String): string {
+  const [a, b] = [show(low), show(high)];
+  return a === b ? a : `${a} to ${b}`;
+}
+
+/** 0.257 as "26%". */
+export const wholePercent = (share: number) => `${Math.round(share * 100)}%`;

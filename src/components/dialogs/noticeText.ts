@@ -69,6 +69,7 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
     case 'copStop': return { title: `${COP} stopped you`, button: 'Keep moving', line: `He went through your coat and found nothing, so he let you go. No star, no arrest. Carrying product is what gets you chased.` };
     case 'turfHit': return { title: 'Another crew hit you', button: 'Got it', line: notice.line };
     case 'turfHelp': return { title: 'They called for help', button: 'Got it', line: notice.line };
+    case 'joinRefused': return { title: 'He said no', button: 'Got it', line: notice.line };
     case 'crewArrest': return { title: 'One of your crews got picked up', button: 'Got it', line: notice.line };
     case 'pulledOver': return { title: 'The cops stopped your driver', button: 'Got it', line: `${notice.line} Smart drivers get pulled over less, and calm ones talk their way out.` };
     case 'sitDown':

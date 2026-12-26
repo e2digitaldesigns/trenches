@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { TURF, rivalAt } from '../../game/config/turf';
 import { crewName, guardsAround, guardsOf } from '../../game/crew/muscle';
-import { listNames } from '../../game/format';
+import { listNames, rangeText, wholePercent } from '../../game/format';
+import { crewRange, isKnown, oddsRange } from '../../game/turf/guess';
 import { might } from '../../game/turf/might';
-import { crewMight, hitOdds, turfAt } from '../../game/turf/turf';
+import { turfAt } from '../../game/turf/turf';
 import type { Guard, PlaceId } from '../../game/types';
 import { useGame } from '../../state/useGame';
 import '../crew/GuardDialog.css';
 import { Dialog } from '../dialogs/Dialog';
+import { unknownText } from './unknownText';
 
 interface Props {
   place: PlaceId;
@@ -23,6 +25,7 @@ export function HitCrewDialog({ place, onClose }: Props) {
   const turf = turfAt(s, place);
   if (!rival || !turf) return null;
   const team = around.filter(g => picked.includes(g.id));
+  const [range, odds, yours] = [crewRange(s, turf), oddsRange(s, turf, team), might(s, team)];
   const nameOf = ({ guards }: Guard) => (guards === 'you' ? 'you' : guards === null ? '' : crewName(s, guards) ?? '');
   const leftAlone = team.filter(g => guardsOf(s, g.guards).every(other => team.includes(other))).map(nameOf).filter(Boolean);
   const exposed = [...new Set(leftAlone)];
@@ -30,7 +33,11 @@ export function HitCrewDialog({ place, onClose }: Props) {
   return (
     <Dialog onClose={onClose}>
       <h2>Hit {rival.crew}</h2>
-      <p>Their strength is {crewMight(turf)}. Yours is {might(s, team)} with the guards you picked. You have a {Math.round(hitOdds(s, turf, team) * 100)}% chance.</p>
+      <p>
+        {range && odds
+          ? <>{isKnown(turf) ? 'Their strength is' : 'You think their strength is'} {rangeText(range)}. Yours is {yours} with the guards you picked. {isKnown(turf) ? 'You have a' : 'If that\'s right, you have a'} {rangeText(odds, wholePercent)} chance.</>
+          : <>{unknownText(turf)} Yours is {yours} with the guards you picked. There's no telling what your chances are.</>}
+      </p>
       <h3>Who goes?</h3>
       <div className="guard-choices">
         {around.map(g => (

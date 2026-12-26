@@ -1,0 +1,4 @@
+.strength-line{position:relative;height:8px;margin:10px 1px 4px;border-radius:4px;background:var(--line)}
+.strength-line span{position:absolute}
+.strength-line .strength-theirs{top:0;bottom:0;border-radius:4px;background:var(--bad)}
+.strength-line .strength-yours{top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}

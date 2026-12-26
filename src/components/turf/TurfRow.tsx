@@ -2,12 +2,12 @@ import { goodById } from '../../game/config/goods';
 import { placeById } from '../../game/config/places';
 import { CREW_PRICES, TURF, rivalAt } from '../../game/config/turf';
 import { percent, shortMoney } from '../../game/format';
-import { canJoin, crewMight, cutOf, joinPrice, peacePrice } from '../../game/turf/turf';
-import { might } from '../../game/turf/might';
+import { canAskToJoin, cutOf, joinPrice, peacePrice } from '../../game/turf/turf';
 import type { PlaceId, Rent, Turf } from '../../game/types';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import { SendConsigliere } from '../sitDowns/SendConsigliere';
+import { StrengthLine } from './StrengthLine';
 
 interface Props {
   place: PlaceId;
@@ -42,10 +42,7 @@ export function TurfRow({ place, turf, onOpen }: Props) {
       <button className="turf-name" onClick={() => onOpen({ type: 'crewProfile', place })}>{rival.boss}, {rival.crew}</button>
       <small>{line}</small>
       {turf.status !== 'gone' && turf.status !== 'joined' && (
-        <>
-          <progress max={100} value={crewMight(turf)} aria-label={`How strong ${rival.crew} are`} />
-          <small>Their strength {crewMight(turf)}, yours {might(s)}</small>
-        </>
+        <StrengthLine turf={turf} />
       )}
       {turf.status === 'war' && (
         <div className="button-row">
@@ -55,8 +52,8 @@ export function TurfRow({ place, turf, onOpen }: Props) {
       )}
       {(turf.status === 'paying' || turf.status === 'split') && (
         <div className="button-row">
-          <button className={canJoin(s, turf) ? 'hot' : undefined} disabled={!canJoin(s, turf) || s.cash < joinPrice(turf)} onClick={() => play({ type: 'bringIn', place })}>
-            {canJoin(s, turf) ? `Bring him in, ${shortMoney(joinPrice(turf))}` : 'Too strong to bring in'}
+          <button disabled={!canAskToJoin(s, turf) || s.cash < joinPrice(turf)} onClick={() => play({ type: 'bringIn', place })}>
+            {canAskToJoin(s, turf) ? `Ask him to work for you, ${shortMoney(joinPrice(turf))}` : `Won't talk about it until day ${turf.joinAgain}`}
           </button>
           <button disabled={!canHit} onClick={() => onOpen({ type: 'hitCrew', place })}>Break the deal and hit them</button>
         </div>

@@ -1,10 +1,11 @@
 import { goodById } from '../../game/config/goods';
 import { placeById } from '../../game/config/places';
 import { TURF, rivalAt } from '../../game/config/turf';
-import { percent, shortMoney } from '../../game/format';
+import { percent, rangeText, shortMoney, wholePercent } from '../../game/format';
+import { backupRange, helpRange, isKnown, reachRange, strengthRange } from '../../game/turf/guess';
 import { might } from '../../game/turf/might';
-import { peacePrice, reachOdds, turfAt } from '../../game/turf/turf';
-import type { PlaceId, Turf } from '../../game/types';
+import { peacePrice, turfAt } from '../../game/turf/turf';
+import type { GameState, PlaceId, Turf } from '../../game/types';
 import { useGame } from '../../state/useGame';
 import { Dialog } from '../dialogs/Dialog';
 import './CrewProfileDialog.css';
@@ -19,11 +20,22 @@ const STANDING: Record<Turf['status'], string> = {
 };
 
 /** What their supplier is doing for them. */
-function supplierLine({ status, help, helpOn }: Turf, backup: number): string {
-  if (status !== 'war' || helpOn === undefined) return `Can send ${backup} strength in a war`;
-  if (help === undefined) return `Sending ${backup} strength, here day ${helpOn}`;
-  return help ? `Sent people, ${help} strength left` : 'Sent people, and you beat them';
+function supplierLine(turf: Turf): string {
+  const { status, help, helpOn } = turf;
+  const range = backupRange(turf);
+  const left = helpRange(turf);
+  if (status !== 'war' || helpOn === undefined) return range ? `Could send ${rangeText(range)} strength in a war` : 'Not enough information';
+  if (help === undefined) return `Sending ${range ? `${rangeText(range)} strength` : 'people'}, here day ${helpOn}`;
+  if (!help) return 'Sent people, and you beat them';
+  return left ? `Sent people, ${rangeText(left)} strength left` : "Sent people, and you don't know how many";
 }
+
+/** The real number if you know it, or what you think. */
+const strengthText = (s: GameState, turf: Turf) => {
+  const range = strengthRange(s, turf);
+  if (!range) return turf.above === undefined ? 'Not enough information' : `More than ${turf.above}`;
+  return isKnown(turf) ? `${rangeText(range)}, was ${turf.start} at the start` : `${rangeText(range)}, you think`;
+};
 
 /** Who a crew is, who's behind them, and what a war with them could cost. */
 export function CrewProfileDialog({ place, onClose }: Props) {
@@ -34,27 +46,29 @@ export function CrewProfileDialog({ place, onClose }: Props) {
   const where = placeById(place).name;
   const { status } = turf;
   const over = status === 'gone' || status === 'joined';
+  const [reach, backup] = [reachRange(s, place, turf), backupRange(turf)];
   const facts = [
     { name: 'Runs', value: where },
     { name: 'Sells', value: goodById(rival.good).name },
     { name: 'With you', value: STANDING[status] },
-    { name: 'Strength', value: status === 'gone' ? 'None left' : `${turf.strength}, was ${rival.strength} at the start` },
-    ...(over ? [] : [{ name: 'Supplier', value: supplierLine(turf, rival.backup) }, { name: 'Your strength', value: `${might(s)} with every guard` }]),
+    { name: 'Strength', value: status === 'gone' ? 'None left' : strengthText(s, turf) },
+    ...(over ? [] : [{ name: 'Supplier', value: supplierLine(turf) }, { name: 'Your strength', value: `${might(s)} with every guard` }]),
   ];
   return (
     <Dialog onClose={onClose}>
       <h2>{rival.boss}, {rival.crew}</h2>
       <p>{rival.about}</p>
       <dl className="crew-facts">{facts.map(({ name, value }) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+      {!isKnown(turf) && <p className="hint">{strengthRange(s, turf) || backupRange(turf) ? 'Any number here is your best guess. It can be wrong, and it gets old.' : "You only know what you've seen for yourself. Beat them in a fight and your people get a look at them."}</p>}
       {!over && (
         <>
           <h3>{status === 'war' ? 'What this war can cost you' : 'What a war could cost you'}</h3>
           <ul className="crew-costs">
-            <li>Around {Math.round(reachOdds(place, turf) * 100)}% of days, they come for you, a runner in another borough or your stash.</li>
+            <li>{reach ? `Around ${rangeText(reach, wholePercent)} of days, they` : 'Any day, they can'} come for you, a runner in another borough or your stash.</li>
             <li>Your runners in {where} sell {percent(1 - TURF.warSales)} less, and can be hit any day.</li>
             <li>A star every time you hit them.</li>
-            {(status !== 'war' || turf.helpOn === undefined) && <li>At half the strength they started with, they call their supplier. That's {rival.backup} more to get through.</li>}
-            <li>{shortMoney(peacePrice(turf))} to make peace.</li>
+            {(status !== 'war' || turf.helpOn === undefined) && <li>At half the strength they started with, they call their supplier. {backup ? `That could be ${rangeText(backup)} more to get through.` : "You don't know how many people that is."}</li>}
+            <li>{status === 'war' ? `${shortMoney(peacePrice(turf))} to make peace.` : `About ${TURF.worthWeeks * TURF.peaceShare} weeks of what they make, to get peace.`}</li>
           </ul>
         </>
       )}

@@ -10,11 +10,11 @@ const strengthIn = (s: GameState, place: PlaceId) =>
   streetMight(s) + s.muscle.filter(m => guardPlace(s, m) === place).reduce((sum, m) => sum + points(m.strength) * BEEF.perGuardThere, 0);
 
 /** How much riskier an old beef makes a borough. Nobody picks a fight he can't win. */
-export function beefExtra(s: GameState, place: PlaceId): number {
+export function beefExtra(s: GameState, place: PlaceId, theirs = turfAt(s, place)?.strength): number {
   const turf = turfAt(s, place);
   const [weak, even, strong] = BEEF.extra;
-  if (!turf || !turf.strength || turf.status === 'gone' || turf.status === 'joined') return strong.risk;
-  const ratio = strengthIn(s, place) / turf.strength;
+  if (!turf || !theirs || turf.status === 'gone' || turf.status === 'joined') return strong.risk;
+  const ratio = strengthIn(s, place) / theirs;
   const between = (a: typeof weak | typeof even, b: typeof even | typeof strong) => a.risk + (b.risk - a.risk) * (ratio - a.ratio) / (b.ratio - a.ratio);
   if (ratio <= weak.ratio) return weak.risk;
   if (ratio >= strong.ratio) return strong.risk;

@@ -1,10 +1,6 @@
 .turf{margin-top:8px;padding:10px 12px;border-radius:6px;background:var(--panel)}
 .turf.war{border:2px solid var(--bad)}
 .turf small{display:block;font-size:14px;color:var(--soft)}
-.turf progress{display:block;width:100%;height:8px;margin-top:8px;border:0;border-radius:4px;background:var(--line);overflow:hidden;appearance:none}
-.turf progress::-webkit-progress-bar{background:var(--line)}
-.turf progress::-webkit-progress-value{background:var(--bad)}
-.turf progress::-moz-progress-bar{background:var(--bad)}
 .turf .pushes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .turf .pushes button{display:grid;padding:8px 10px;line-height:1.3}
 .turf .pushes small{font-size:13px;font-weight:400;color:inherit}

@@ -322,8 +322,25 @@ export interface SitDownOffer {
 export interface Turf {
   /** Quiet until you put a runner on their corners. Gone once you've taken them out. */
   status: 'quiet' | 'paying' | 'split' | 'war' | 'gone' | 'joined';
-  /** From 0 to 100. Hitting them wears it down. */
+  /** How strong they really are. There's no top. Hitting them wears it down. Players see a guess, from turf/guess.ts. */
   strength: number;
+  /** What they started the game with. */
+  start: number;
+  /** What they make in a week, on a normal week. */
+  weekly: number;
+  /** Share of that they're losing right now, because you keep hitting them. */
+  slump: number;
+  /** Strength their supplier can send in a war. Players never meet these suppliers. */
+  backup: number;
+  /** What you think you know, if you've found anything out. */
+  guess?: Guess;
+  backupGuess?: Range;
+  /** He turned you down when you were this strong, so he's stronger than that. */
+  above?: number;
+  /** A war from before strength was hidden. You see the real numbers until it's over. */
+  open?: boolean;
+  /** He said no to working for you, and won't talk about it before this day. */
+  joinAgain?: number;
   /** Once they work for you, from 0 to 100. Low loyalty means they buy less and talk when arrested. */
   loyalty: number;
   /** What they pay for your product once they work for you. */
@@ -343,6 +360,17 @@ export interface Turf {
   helpOn?: number;
   /** Strength their supplier's people add. You have to get through them first. */
   help?: number;
+  /** What you think is left of them, if you've had a look. */
+  helpGuess?: Range;
+}
+
+/** Lowest and highest it could be, as far as you know. */
+export type Range = readonly [low: number, high: number];
+
+/** A range you had on some day. It gets old. */
+export interface Guess {
+  range: Range;
+  on: number;
 }
 
 /** Detective Rusk wants something. */
@@ -524,7 +552,7 @@ export type Notice =
   | { type: 'newCrewRules' }
   | { type: 'rivalBought'; lot: string }
   | { type: 'stockTip'; stock: StockId }
-  | { type: 'turfHit' | 'turfHelp' | 'crewArrest' | 'pulledOver'; line: string }
+  | { type: 'turfHit' | 'turfHelp' | 'crewArrest' | 'joinRefused' | 'pulledOver'; line: string }
   | { type: 'copStop' }
   | { type: 'raid'; line: string }
   | { type: 'wrongPerson'; line: string };

@@ -7,6 +7,7 @@ import { newGame } from '../src/game/newGame';
 import { restoreRun } from '../src/game/restoreRun';
 import { startRun } from '../src/game/run';
 import { might } from '../src/game/turf/might';
+import { strengthRange } from '../src/game/turf/guess';
 import { crewMight, hitOdds } from '../src/game/turf/turf';
 import { talkChance } from '../src/game/turf/turfDay';
 import type { GameState, Guard, Runner, Turf } from '../src/game/types';
@@ -88,9 +89,9 @@ describe('war', () => {
   });
 
   test('peace costs money and puts you back to paying his cut', () => {
-    const s = play(withTurf(game(), { status: 'war', strength: 40 }), { type: 'makePeace', place: 'harlem' });
+    const s = play(withTurf(game(), { status: 'war', weekly: 100000 }), { type: 'makePeace', place: 'harlem' });
     expect(s.turf.harlem!.status).toBe('paying');
-    expect(s.cash).toBe(3e6 - 40 * TURF.peacePer);
+    expect(s.cash).toBe(3e6 - 100000 * TURF.worthWeeks * TURF.peaceShare);
   });
 });
 
@@ -98,7 +99,11 @@ describe('bringing a crew in', () => {
   test('takes a deal first and enough strength', () => {
     const weak = withTurf(game(), { status: 'paying', strength: 60 });
     expect(might(weak)).toBeLessThan(60);
-    expect(applyMove(weak, { type: 'bringIn', place: 'harlem' })).toBeNull();
+    const refused = play(weak, { type: 'bringIn', place: 'harlem' });
+    expect([refused.turf.harlem!.status, refused.cash, refused.turf.harlem!.joinAgain]).toEqual(['paying', weak.cash, weak.day + TURF.joinRefused]);
+    expect(refused.notices.some(n => n.type === 'joinRefused')).toBe(true);
+    expect([strengthRange(refused, refused.turf.harlem!), refused.turf.harlem!.above]).toEqual([null, might(weak)]);
+    expect(applyMove(refused, { type: 'bringIn', place: 'harlem' })).toBeNull();
     expect(applyMove(withTurf(game({ muscle: [guard(5), guard(6)] }), { status: 'war', strength: 30 }), { type: 'bringIn', place: 'harlem' })).toBeNull();
     const joined = play(withTurf(game({ muscle: [guard(5), guard(6)] }), { status: 'paying', strength: 30 }), { type: 'bringIn', place: 'harlem' });
     expect(joined.turf.harlem!.status).toBe('joined');
@@ -159,8 +164,9 @@ describe('a war you can lose', () => {
   });
 
   test('a losing crew gets muscle from its supplier once, and you go through them first', () => {
-    const { backup } = rivalAt('harlem')!;
-    const called = play(withTurf(game({ crew: [] }), { status: 'war', strength: 22 }), travel);
+    const backup = 40;
+    const called = play(withTurf(game({ crew: [] }), { status: 'war', strength: 22, start: 45, backup }), travel);
+    expect(called.log.some(l => l.text.includes('40'))).toBe(false);
     expect(called.turf.harlem!.helpOn).toBe(called.day + TURF.help.days);
     const helped = { ...play({ ...called, pending: [] }, { type: 'travel', to: 'midtown' }), pending: [] };
     expect(crewMight(helped.turf.harlem!)).toBe(helped.turf.harlem!.strength + backup);
@@ -176,24 +182,25 @@ describe('crews growing', () => {
     for (let i = 0; i < days; i++) s = { ...play({ ...s, pending: [], health: 100 }, { type: 'travel', to: i % 2 ? 'bronx' : 'park' }), pending: [] };
     return s.turf.harlem!.strength;
   };
-  const start = rivalAt('harlem')!.strength;
 
   test('a beaten crew builds back up', () => {
-    expect(strengthAfter(withTurf(game({ crew: [] }), { status: 'war', strength: 22 }), 10)).toBe(27);
+    expect(strengthAfter(withTurf(game({ crew: [] }), { status: 'war', strength: 22, start: 45 }), 10)).toBe(27);
   });
 
   test('they keep growing past where they started, whatever you are doing', () => {
-    expect(strengthAfter(game({ crew: [] }), 10)).toBe(start + 2);
-    expect(strengthAfter(withTurf(game({ crew: [runner(1)] }), { status: 'paying' }), 10)).toBe(start + 2);
-    expect(strengthAfter(withTurf(game({ crew: [] }), { status: 'war' }), 10)).toBe(start + 2);
-    expect(strengthAfter(withTurf(game({ crew: [] }), { status: 'joined' }), 10)).toBe(start + 2);
-    expect(strengthAfter(withTurf(game({ crew: [] }), { strength: TURF.grow.most }), 10)).toBe(TURF.grow.most);
+    for (const status of ['quiet', 'paying', 'war', 'joined'] as const) {
+      const grown = Array.from({ length: 30 }, (_, i) => strengthAfter(withTurf(game({ crew: [], rng: i * 7919 }), { status, strength: 100, start: 100, weekly: 225000 }), 30) - 100);
+      const average = grown.reduce((a, b) => a + b) / grown.length;
+      expect(Math.min(...grown)).toBeGreaterThanOrEqual(0);
+      expect(average).toBeGreaterThan(3);
+      expect(average).toBeLessThan(10);
+    }
     expect(strengthAfter(withTurf(game({ crew: [] }), { status: 'gone', strength: 0 }), 10)).toBe(0);
   });
 
   test('a beaten crew that works for you buys nothing until it recovers', () => {
     const stash = { ...newGame(0, 3).stash, heroin: 500 };
-    const at = (strength: number) => play(withTurf(game({ crew: [], stash, stashSpace: 1000 }), { status: 'joined', loyalty: 80, strength }), { type: 'travel', to: 'park' }).stash.heroin;
+    const at = (strength: number) => play(withTurf(game({ crew: [], stash, stashSpace: 1000 }), { status: 'joined', loyalty: 80, strength, start: 45 }), { type: 'travel', to: 'park' }).stash.heroin;
     expect(at(10)).toBe(500);
     expect(at(30)).toBeLessThan(500);
   });

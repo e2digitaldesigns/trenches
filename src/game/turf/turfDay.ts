@@ -2,11 +2,11 @@ import { CREW, SELLS } from '../config/crew';
 import { placeById } from '../config/places';
 import { RULES } from '../config/rules';
 import { supplierOf } from '../config/suppliers';
-import { CREW_PRICES, TURF, rivalAt } from '../config/turf';
+import { CREW_PRICES, CREW_ROLL, TURF, rivalAt } from '../config/turf';
 import { changeLoyalty } from '../crew/members';
 import { beefRisk } from '../crew/beef';
 import { exposure, guardsOf, guardsStop } from '../crew/muscle';
-import { money } from '../format';
+import { money, rangeText } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
 import { RUSK } from '../config/rusk';
@@ -18,6 +18,7 @@ import { isEndless } from '../selectors';
 import { countSales } from '../suppliers/sales';
 import { marketPrice } from '../supplyDemand';
 import type { GameState, GoodId, PlaceId, Runner, Turf } from '../types';
+import { backupRange } from './guess';
 import { reachOdds } from './turf';
 
 const PLACES: readonly PlaceId[] = ['harlem', 'park', 'midtown', 'brooklyn', 'coney'];
@@ -29,6 +30,7 @@ export function turfDay(s: GameState) {
     const turf = s.turf[place];
     if (!turf) continue;
     endDeals(s, turf);
+    closeBooks(s, turf);
     const runners = s.crew.filter(r => r.post?.place === place && r.post.stock > 0);
     if (turf.status === 'quiet' && runners.length && !s.pending.some(p => p.type === 'turf')) s.pending.push({ type: 'turf', place });
     // Nobody shoots while your consigliere is at the table.
@@ -41,7 +43,7 @@ export function turfDay(s: GameState) {
       }
     }
     if (turf.status === 'joined') joinedDay(s, place, turf);
-    growCrew(s, place, turf);
+    growCrew(s, turf);
   }
 }
 
@@ -49,6 +51,14 @@ export function turfDay(s: GameState) {
 function endDeals(s: GameState, turf: Turf) {
   if (turf.cutDeal && s.day > turf.cutDeal.until) delete turf.cutDeal;
   if (turf.joinDeal && s.day > turf.joinDeal.until) delete turf.joinDeal;
+}
+
+/** A war from before strength was hidden is over. You know what you saw on the last day, and it gets old like anything else. */
+function closeBooks(s: GameState, turf: Turf) {
+  if (!turf.open || turf.status === 'war') return;
+  delete turf.open;
+  turf.guess = { range: [turf.strength, turf.strength], on: s.day };
+  turf.backupGuess = [turf.backup, turf.backup];
 }
 
 /** A crew at war goes after one of your runners. */
@@ -79,23 +89,33 @@ function jump(s: GameState, crew: string, r: Runner) {
 }
 
 /** They want what you want. Crews recover from a beating, then keep getting bigger, whatever you're doing. */
-function growCrew(s: GameState, place: PlaceId, turf: Turf) {
+function growCrew(s: GameState, turf: Turf) {
   if (turf.status === 'gone' || s.day <= turf.jailedUntil) return;
-  const { back, past, most } = TURF.grow;
-  const every = turf.strength < rivalAt(place)!.strength ? back : past;
-  if (turf.strength < most && s.day % every === 0) turf.strength++;
+  turf.slump = Math.max(0, turf.slump - TURF.slump.back);
+  if (turf.strength < turf.start) {
+    if (s.day % TURF.grow.back === 0) turf.strength++;
+    return;
+  }
+  const { chance: odds, adds, rich: [least, most] } = TURF.hire;
+  const usual = turf.strength * (CREW_ROLL.weekly[0] + CREW_ROLL.weekly[1]) / 2;
+  if (!chance(s, odds * Math.min(most, Math.max(least, turf.weekly / usual)))) return;
+  const added = between(s, adds[0], adds[1]);
+  // More people sell more.
+  turf.weekly = Math.round(turf.weekly * (1 + added / turf.strength));
+  turf.strength += added;
 }
 
 /** A crew that's losing calls its supplier, who wants to keep a customer. */
 function callHelp(s: GameState, place: PlaceId, turf: Turf) {
-  const { boss, crew, strength, backup } = rivalAt(place)!;
+  const { boss, crew } = rivalAt(place)!;
   if (turf.helpOn === undefined) {
-    if (turf.strength > strength * TURF.help.below) return;
+    if (turf.strength > turf.start * TURF.help.below) return;
     turf.helpOn = s.day + TURF.help.days;
     tell(s, 'turfHelp', `${boss} is losing, and called for help. Somebody supplies ${crew}, and they don't want to lose a customer. Their people get here on day ${turf.helpOn}.`);
   } else if (turf.help === undefined && s.day >= turf.helpOn) {
-    turf.help = backup;
-    tell(s, 'turfHelp', `The supplier behind ${crew} sent people. That's ${backup} more strength you have to get through first.`);
+    turf.help = turf.backup;
+    const sent = backupRange(turf);
+    tell(s, 'turfHelp', `The supplier behind ${crew} sent people. ${sent ? `${turf.open ? "That's" : "You think that's"} ${rangeText(sent)} more strength. You` : "You don't know how many. You"} have to get through them first.`);
   }
 }
 
@@ -152,7 +172,7 @@ function joinedDay(s: GameState, place: PlaceId, turf: Turf) {
   }
   const { share, loyalty } = CREW_PRICES[turf.price];
   turf.loyalty = Math.max(0, Math.min(100, turf.loyalty + loyalty));
-  if (turf.strength < rival.strength * TURF.buysFrom) return;
+  if (turf.strength < turf.start * TURF.buysFrom) return;
   const { good } = rival;
   const want = Math.round(SELLS[good] * turf.strength * TURF.buysPer * (0.5 + turf.loyalty / 100) * spread(s, [1 - CREW.daySpread / 2, 1 + CREW.daySpread / 2]));
   const n = Math.min(s.stash[good], want);
