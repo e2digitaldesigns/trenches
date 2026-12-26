@@ -6,6 +6,8 @@ export const CONSIGLIERE = {
   rightBase: 0.5, rightPerSkill: 0.09,
   /** Days on the job before they get a point better. Better advisers take a bigger cut. */
   learnDays: 30,
+  /** Days they leave a subject alone after bringing it up, if there's something else to say. */
+  restDays: 3,
   /** Only suggests changes that beat what you have by this much. */
   worthwhile: 1.15,
   /** Warns you when the crew has less than this many days of product. */

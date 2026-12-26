@@ -26,6 +26,7 @@ export function hireConsigliere(s: GameState): boolean {
   if (s.sitDowns.away) comeHome(s);
   s.consigliere = { ...adviser, since: s.day };
   s.consigliereCandidate = null;
+  s.raised = {};
   say(s, `${adviser.name} is your consigliere now, for ${Math.round(cutShare(adviser) * 100)}% of what you bring in.`, 'good');
   advise(s);
   return true;

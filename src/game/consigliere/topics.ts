@@ -17,28 +17,32 @@ export interface Topic {
   id: string;
   /** Doesn't matter on days you stay in the office. */
   streetOnly?: boolean;
+  /** Can't wait, so it comes up every day until it's dealt with. */
+  urgent?: boolean;
+  /** About today's prices, so it's new every day. Fills in when there's nothing else to say. */
+  prices?: boolean;
   /** Returns null when there's nothing useful to say. */
   think: (s: GameState) => Answers | null;
 }
 
 /** Most pressing first. */
 export const TOPICS: readonly Topic[] = [
-  { id: 'case', think: aboutCase },
-  { id: 'setUp', think: aboutSetUp },
-  { id: 'wronged', think: aboutWronged },
-  { id: 'rusk', think: aboutRusk },
+  { id: 'case', urgent: true, think: aboutCase },
+  { id: 'setUp', urgent: true, think: aboutSetUp },
+  { id: 'wronged', urgent: true, think: aboutWronged },
+  { id: 'rusk', urgent: true, think: aboutRusk },
   { id: 'debt', think: aboutDebt },
   { id: 'respect', streetOnly: true, think: aboutRespect },
   { id: 'books', think: aboutBooks },
   { id: 'lieutenant', think: aboutLieutenant },
   { id: 'taxes', think: aboutTaxes },
   { id: 'sec', think: aboutSec },
-  { id: 'stocks', think: aboutStocks },
-  { id: 'selling', streetOnly: true, think: aboutSelling },
+  { id: 'stocks', prices: true, think: aboutStocks },
+  { id: 'selling', prices: true, streetOnly: true, think: aboutSelling },
   { id: 'stock', think: aboutStock },
   { id: 'runners', think: aboutRunners },
   { id: 'buildings', think: aboutBuildings },
-  { id: 'buying', streetOnly: true, think: aboutBuying },
+  { id: 'buying', prices: true, streetOnly: true, think: aboutBuying },
   { id: 'pushing', think: aboutPushing },
   { id: 'guards', think: aboutGuards },
   { id: 'suppliers', think: aboutSuppliers },

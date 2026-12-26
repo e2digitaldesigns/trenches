@@ -23,6 +23,7 @@ Every new game rolls all five crews again, the same way for each, so any of them
 - **Win a fight and your people get a look at them.** Then you see a range about 24 wide, like "You think they're 41 to 65", and odds to go with it. About 1 time in 7, the real number isn't in it.
 - If their supplier's people are there, you have to get through them first, so that's who you get a look at.
 - **Pay around** and people tell you what they've heard. See [Money on the street](#money-on-the-street).
+- **Ask somebody you know:** Rusk, your consigliere, or people in their borough. See [Asking somebody you know](#asking-somebody-you-know).
 - **Losing tells you nothing** by itself. Your people barely got out. You can pay to find out why.
 - **If a boss turns you down for being weaker,** you know he's stronger than you were that day, and nothing else.
 - If Rusk weakens a crew, everything you've heard about their strength drops by the same amount.
@@ -31,9 +32,9 @@ Every new game rolls all five crews again, the same way for each, so any of them
 
 You do see the real number for a crew that works for you.
 
-**Games from before this.** Every crew stays as strong as it was, and you stop seeing the number. A war that was already going still shows the real numbers until it ends.
+**Games from before this.** Every crew stays as strong as it was, and you stop seeing the number. A war that was already going still shows the real numbers until it ends, so you can't ask anybody about that crew until then. Their profile says so.
 
-**Their profile.** Click a crew's name to see who they are, what they sell, what you know about their strength, what they make and their supplier, everything you've heard, and what a war with them could cost you.
+**Their profile.** Click a crew's name, or **Find out more** under it on the Rivals tab, to see who they are, what they sell, what you know about their strength, what they make and their supplier, everything you've heard, and what a war with them could cost you.
 
 ## Money on the street
 
@@ -65,11 +66,37 @@ For 7 days after you lose a fight, you can pay to find out what went wrong. It c
 
 If their supplier's people were there and you hadn't beaten any of them yet, you hear how many there were too. It can be wrong as often as anything else you pay for, and a wrong number comes with the wrong reason.
 
-### Who to believe
+## Asking somebody you know
 
-The profile keeps the last 10 reports on each crew, with who said it and what day. What your own people saw in a fight you won is on the list too.
+This is in a crew's profile too, under money on the street. They get back to you the next day, and what they say goes on the same list. You can't ask about a crew that works for you or is finished.
 
-- **The game uses the newest one** for their strength and your odds, until you press **Go with this one** on another. Then it sticks with that one until it gets too old or you beat them in a fight.
+| | Rusk | Your consigliere | People in their borough |
+| --- | --- | --- | --- |
+| **Cost** | Half a serious offer, $5,000 to $50,000, and he gains 5 on the upper hand. Free if you own him | Free | Free |
+| **How often** | One crew every 7 days | One crew every 5 days, and not while he's at a sit-down | Each crew every 7 days |
+| **Tells you** | Strength, and what their supplier can send | Strength, and what they make | Depends on your respect there |
+| **Each answer is right** | 80% if he's Friendly, Loyal or works for you, 65% if he's Cold | 59% to 95%, the same as his other advice | 55% to 85% |
+| **Range on strength** | 20 wide | 24 wide | 30 to 16 wide |
+
+**Respect in their borough** decides what people there tell you:
+
+| Respect | They tell you | Each answer is right | Range on strength |
+| --- | --- | --- | --- |
+| Under 3 | Nothing | | |
+| 3 to 5 | Strength | 55% | 30 wide |
+| 6 to 8 | And what they make | 70% | 24 wide |
+| 9 or 10 | And what their supplier can send | 85% | 16 wide |
+
+- **When Rusk is Angry, he lies.** About 3 in 4 of his answers are wrong on purpose, 15 to 35 off on strength, and they make the crew sound weaker than it is. If the crew is too small to sound any weaker, he makes it sound stronger. The profile doesn't warn you.
+- **It counts from the day you ask:** how Rusk feels, how good your consigliere is, and your respect.
+- **If Rusk dies or you let your consigliere go** before you hear back, you don't.
+
+## Who to believe
+
+The profile keeps the last 15 reports on each crew, with who said it and what day. What your own people saw in a fight you won is on the list too.
+
+- **The game keeps using the one it's on** for their strength and your odds, even when somebody new talks. It changes when you press **Go with this one** on another, when it gets too old, or when you beat them in a fight. Then it goes to the newest. The one you're using never falls off the list.
+- **What they make and their supplier** come from that same report. If it doesn't say, they come from the newest one that does.
 - **Strength gets old** the same way as a look after a fight. Old reports stay on the list, but you can't use them for strength. What they make is good for 30 days. What their supplier can send never changes.
 - **Beating them** makes everything you heard before about their strength useless, because they're weaker now.
 - **If a boss turned you down,** any report that says he's weaker than that is marked as wrong. That's the only time the game tells you.

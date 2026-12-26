@@ -41,7 +41,6 @@ export function ReportRow({ place, turf, report, inUse }: Props) {
       {over && <small>{over}</small>}
       {inUse && <small className="report-using">You're going by this one</small>}
       {state === 'good' && !inUse && <button onClick={() => play({ type: 'trustReport', place, id })}>Go with this one</button>}
-      {state === 'good' && inUse && turf.trusted !== id && !!turf.reports?.[1] && <button onClick={() => play({ type: 'trustReport', place, id })}>Stick with this one</button>}
     </div>
   );
 }

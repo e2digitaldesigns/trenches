@@ -3,6 +3,7 @@ import { placeById } from '../../game/config/places';
 import { CREW_PRICES, TURF, rivalAt } from '../../game/config/turf';
 import { percent, shortMoney } from '../../game/format';
 import { canAskToJoin, cutOf, joinPrice, peacePrice } from '../../game/turf/turf';
+import { isKnown } from '../../game/turf/guess';
 import { canAskWhy } from '../../game/turf/streetMoney';
 import type { PlaceId, Rent, Turf } from '../../game/types';
 import { useGame } from '../../state/useGame';
@@ -59,7 +60,7 @@ export function TurfRow({ place, turf, onOpen }: Props) {
           <button disabled={!canHit} onClick={() => onOpen({ type: 'hitCrew', place })}>Break the deal and hit them</button>
         </div>
       )}
-      {canAskWhy(s, turf) && <div className="button-row"><button onClick={() => onOpen({ type: 'crewProfile', place })}>Find out why you lost</button></div>}
+      {!isKnown(turf) && <div className="button-row"><button onClick={() => onOpen({ type: 'crewProfile', place })}>{canAskWhy(s, turf) ? 'Find out why you lost' : 'Find out more'}</button></div>}
       <SendConsigliere who={place} onOpen={onOpen} />
       {turf.status === 'joined' && (
         <div className="pushes">

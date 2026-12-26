@@ -84,6 +84,25 @@ test('taking a tip does it and crosses it off', () => {
   expect(applyMove({ ...s, tips: [{ text: 'Just a thought.' }] }, { type: 'takeTip', index: 0 })).toBeNull();
 });
 
+test('the same subject does not win every day, but an urgent one does', () => {
+  const quiet = { stage: 'estate', cash: 3e6, bank: 3e7, consigliere: adviser(20), crew: [runner(1, { reports: [1, 1, 1, 1, 1] as never })] } as const;
+  const days = (more: Partial<GameState>) => {
+    const said: string[] = [];
+    let s = game({ ...quiet, ...more, lieutenant: null } as Partial<GameState>);
+    for (let i = 0; i < 10; i++) {
+      s = play({ ...s, pending: [], stars: 0, health: 100 }, { type: 'endDay' });
+      said.push(s.tips.map(t => t.text).join());
+    }
+    return said;
+  };
+  const said = days({});
+  expect(said.every(text => text)).toBe(true);
+  expect(said.some((text, i) => i && text === said[i - 1])).toBe(false);
+  const { rusk } = game();
+  const angry = days({ rusk: { ...rusk, met: true, mood: 0, nextMeet: 999 } });
+  expect(angry.every(text => text.includes('Rusk'))).toBe(true);
+});
+
 test('the books add up', () => {
   const s = play(game({ drivers: [{ ...talent, id: 3, name: 'Dash', skill: 20, wage: 3000 }], debt: 1000 }), { type: 'travel', to: 'harlem' });
   expect(s.books.days[0]).toMatchObject({ wages: -3000, interest: -100 });

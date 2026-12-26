@@ -19,7 +19,7 @@ One file per subject, in plain language. Open one, see everything it does, and d
 | [lawyers-and-court.md](systems/lawyers-and-court.md) | Lawyers, paying off judges, the case against you, the fine, calling in favors |
 | [consigliere.md](systems/consigliere.md) | Your adviser, and all 20 things he gives advice on |
 | [sit-downs.md](systems/sit-downs.md) | Sending the consigliere to talk to rival bosses and suppliers |
-| [rival-crews.md](systems/rival-crews.md) | The five crews that run the other boroughs, and paying to find out about them |
+| [rival-crews.md](systems/rival-crews.md) | The five crews that run the other boroughs, and paying or asking to find out about them |
 | [rusk.md](systems/rusk.md) | Detective Rusk, the dirty cop |
 | [suppliers.md](systems/suppliers.md) | Buying straight from the source |
 | [town.md](systems/town.md) | Places to visit, causes, politicians and fundraisers |
@@ -34,7 +34,7 @@ One file per plan. Nothing in here is in the game yet.
 | File | What it covers |
 | --- | --- |
 | [consigliere.md](planning/consigliere.md) | Five new things he could do, taking a borough by talking, and rival bosses asking to sit down with you |
-| [crew-dossier.md](planning/crew-dossier.md) | More ways to dig up information on a crew, getting fed fake numbers, and connections |
+| [crew-dossier.md](planning/crew-dossier.md) | Talking to a crew's runners, getting fed fake numbers, and connections |
 | [crews-branching-out.md](planning/crews-branching-out.md) | Rival crews moving into other boroughs, and who gets to stay |
 | [bigger-ideas.md](planning/bigger-ideas.md) | Politics, the endings, more media companies and lawyers |
 | [known-problems.md](planning/known-problems.md) | Problems found and not fixed yet |
@@ -45,4 +45,4 @@ One file per plan. Nothing in here is in the game yet.
 2. When it's built, describe it in its file in `systems/` and take it out of `planning/`.
 3. If a systems file and the game disagree, the game is right and the file needs fixing.
 
-Systems written December 25, 2026, from rules version 29. Sit-downs came with version 30, harder wars with version 31, hidden strength with version 32, and money on the street with version 33.
+Systems written December 25, 2026, from rules version 29. Sit-downs came with version 30, harder wars with version 31, hidden strength with version 32, money on the street with version 33, and asking Rusk, the consigliere or the neighborhood with version 34.

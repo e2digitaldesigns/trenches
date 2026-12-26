@@ -65,7 +65,7 @@ export const INTEL = {
   /** What a crew makes changes too, so nobody goes by an answer older than this many days. */
   incomeDays: 30,
   /** Reports you keep on each crew, newest first. */
-  kept: 10,
+  kept: 15,
 } as const;
 
 /** Paying around to find out about a crew. The price is the same for all of them, or it would give them away. */
@@ -89,6 +89,30 @@ export const STREET_MONEY = {
   days: 1, wait: 3,
   /** After you lose a fight, you can find out why for this many days, at this share of the price. People saw it. */
   loss: { days: 7, price: 0.5 },
+} as const;
+
+/** People you can ask about a crew without putting money on the street. Truth is how often each answer is right, and half is how far a range goes either side. */
+export const SOURCES = {
+  /** Days before they get back to you. */
+  days: 1,
+  /** What the cops have: how strong a crew is, and what their supplier can send. One crew at a time, for a share of a serious offer. It gives him a little more on you. */
+  rusk: {
+    wait: 7, price: 0.5, leverage: -5, half: 10, friendly: 0.8, cold: 0.65,
+    /** When he's angry, most of what he says is a lie, and it makes them sound weaker than they are. This is how far off, and the lowest and highest it can land. */
+    angry: 0.25,
+    lie: { strength: { off: [15, 35], within: [10, Infinity] }, backup: { off: [15, 30], within: [10, 75] } },
+  },
+  /** How strong they are and what they make. He's right as often as his other advice. */
+  consigliere: { wait: 5, half: 12, incomeHalf: 0.2 },
+  /** What people there have seen. Each step needs this much respect in the borough, and the best one you've earned counts. */
+  hood: {
+    wait: 7,
+    steps: [
+      { from: 3, half: 15, incomeHalf: 0.3, truth: 0.55, income: false, backup: false },
+      { from: 6, half: 12, incomeHalf: 0.2, truth: 0.7, income: true, backup: false },
+      { from: 9, half: 8, incomeHalf: 0.15, truth: 0.85, income: true, backup: true },
+    ],
+  },
 } as const;
 
 /** What you charge a crew that works for you, as a share of the street price, and how it moves their loyalty each day. */

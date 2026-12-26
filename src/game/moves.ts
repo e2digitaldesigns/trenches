@@ -40,6 +40,7 @@ import { order } from './suppliers/order';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
+import { askSource } from './turf/sources';
 import { putMoneyOut, type AskAbout } from './turf/streetMoney';
 import { answerTurf, believe, bringIn, hitCrew, makePeace, setCrewPrice, type TurfChoice } from './turf/turfMoves';
 import { toggleManagers } from './wall/managers';
@@ -49,7 +50,7 @@ import { onWall } from './wall/stocks';
 import { buyStock, sellStock } from './wall/trading';
 import type { Ask } from './config/sitDowns';
 import type { SpotId } from './config/town';
-import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push, Rent, SitDownWho, StockId, StoryKind } from './types';
+import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push, Rent, SitDownWho, Source, StockId, StoryKind } from './types';
 
 export type FreeMove =
   | { type: 'travel'; to: PlaceId }
@@ -83,6 +84,8 @@ export type CrewMove =
   | { type: 'makePeace' | 'bringIn'; place: PlaceId }
   /** Pay around to find out about a crew, or why you lost to them. */
   | { type: 'streetMoney'; place: PlaceId; about: AskAbout; amount: number }
+  /** Ask Rusk, your consigliere or the neighborhood about a crew. */
+  | { type: 'askSource'; place: PlaceId; from: Source }
   /** Which report on a crew to go by. Null for the newest. */
   | { type: 'trustReport'; place: PlaceId; id: number | null }
   /** Without a list, everyone who's around goes. */
@@ -202,6 +205,7 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'makePeace': return makePeace(s, move.place);
     case 'bringIn': return bringIn(s, move.place);
     case 'streetMoney': return putMoneyOut(s, move.place, move.about, move.amount);
+    case 'askSource': return askSource(s, move.place, move.from);
     case 'trustReport': return believe(s, move.place, move.id);
     case 'crewPrice': return setCrewPrice(s, move.place, move.price);
     default: return manageEstate(s, move);

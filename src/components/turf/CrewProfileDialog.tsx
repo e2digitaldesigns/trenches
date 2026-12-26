@@ -63,7 +63,8 @@ export function CrewProfileDialog({ place, onClose }: Props) {
       <h2>{rival.boss}, {rival.crew}</h2>
       <p>{rival.about}</p>
       <dl className="crew-facts">{facts.map(({ name, value }) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
-      {!isKnown(turf) && <p className="hint">{strengthRange(s, turf) || backupRange(turf) ? 'Any number here is your best guess. It can be wrong, and it gets old.' : 'Pay around to find out more, or beat them in a fight and your people get a look at them.'}</p>}
+      {!isKnown(turf) && <p className="hint">{strengthRange(s, turf) || backupRange(turf) ? 'Any number here is your best guess. It can be wrong, and it gets old.' : 'Ask around below, or beat them in a fight and your people get a look at them.'}</p>}
+      {turf.open && !over && <p className="hint">These are the real numbers, because this war started before strength was hidden. There's nothing to ask about until it's over.</p>}
       {!isKnown(turf) && <CrewTalk place={place} turf={turf} />}
       {!over && (
         <>

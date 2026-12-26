@@ -34,9 +34,13 @@ You can also **wear a wire**. It's your best way to get something on him, but he
 
 Favors earn a free payday, if he's on your payroll, and take a star off.
 
+## Asking him about a crew
+
+Once you've met him, you can ask what the cops have on a rival crew. It costs half a serious offer and gives him 5 more on the upper hand. When he's angry, he lies. See [rival-crews.md](rival-crews.md#asking-somebody-you-know).
+
 ## Owning him
 
-At 80 leverage you can take him over. No more pay, 70% fewer arrests, better warnings, and he can't turn on you. Or let him off the hook, and he owes you.
+At 80 leverage you can take him over. No more pay, 70% fewer arrests, better warnings, he tells you what the cops have on a crew for free, and he can't turn on you. Or let him off the hook, and he owes you.
 
 ## When he's angry (mood under 25)
 

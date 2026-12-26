@@ -6,7 +6,7 @@ Endless games. In the short games, a mugger just takes 10% to 30% of your cash.
 
 Every borough has its own, from 0 to 10, starting at 5. Your overall respect is the average.
 
-- **What it does:** at 0 you and your crew are robbed 2.5 times as often as normal. At 10 it almost never happens. It also helps you talk to cops and makes you stronger against rival crews.
+- **What it does:** at 0 you and your crew are robbed 2.5 times as often as normal. At 10 it almost never happens. It also helps you talk to cops, makes you stronger against rival crews, and gets people in a borough to tell you about the crew that runs it. See [rival-crews.md](rival-crews.md#asking-somebody-you-know).
 - **It fades.** Above 5, a borough drops by one every 10 days with no change.
 - **Up:** beating a mugger, making an example of a thief, winning against a rival crew, giving to a local cause.
 - **Down:** letting robbers go, sending someone who fails, losing to a rival crew, getting set up, dealing with the militia.

@@ -26,6 +26,8 @@ function choose(turf: Turf, has: (report: CrewReport) => boolean): CrewReport | 
 
 /** The report you're going by for their strength. */
 export const reportInUse = (s: GameState, turf: Turf) => choose(turf, usable(s, turf));
+/** The newest one that's still good for their strength. */
+export const newestReport = (s: GameState, turf: Turf) => turf.reports?.find(usable(s, turf));
 export const backupReport = (turf: Turf) => choose(turf, r => !!r.backup);
 export const incomeReport = (s: GameState, turf: Turf) => choose(turf, r => !!r.income && s.day - r.about <= INTEL.incomeDays);
 
@@ -33,8 +35,19 @@ export const incomeReport = (s: GameState, turf: Turf) => choose(turf, r => !!r.
 export function addReport(turf: Turf, report: Omit<CrewReport, 'id'>): CrewReport {
   const { reports = [] } = turf;
   const added = { ...report, id: 1 + Math.max(0, ...reports.map(r => r.id)) };
-  turf.reports = [added, ...reports].sort((a, b) => b.about - a.about || b.id - a.id).slice(0, INTEL.kept);
+  const all = [added, ...reports].sort((a, b) => b.about - a.about || b.id - a.id);
+  const [extra] = all.length > INTEL.kept ? all.filter(r => r.id !== turf.trusted).slice(-1) : [];
+  // The one you're going by never falls off the end.
+  turf.reports = all.filter(r => r !== extra);
   return added;
+}
+
+/** Somebody new talks. You keep going by the report you're on, unless it's no use anymore. */
+export function hearReport(s: GameState, turf: Turf, report: Omit<CrewReport, 'id'>): CrewReport {
+  const using = reportInUse(s, turf);
+  if (using) turf.trusted = using.id;
+  else delete turf.trusted;
+  return addReport(turf, report);
 }
 
 /** You beat them, so whatever you heard before about their strength is over. */

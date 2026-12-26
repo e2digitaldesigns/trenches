@@ -20,6 +20,7 @@ import { marketPrice } from '../supplyDemand';
 import type { GameState, GoodId, PlaceId, Runner, Turf } from '../types';
 import { backupRange } from './guess';
 import { addReport } from './reports';
+import { sourcesDay } from './sources';
 import { streetTalkDay } from './streetMoney';
 import { reachOdds } from './turf';
 
@@ -34,6 +35,7 @@ export function turfDay(s: GameState) {
     endDeals(s, turf);
     closeBooks(s, turf);
     streetTalkDay(s, place, turf);
+    sourcesDay(s, place, turf);
     const runners = s.crew.filter(r => r.post?.place === place && r.post.stock > 0);
     if (turf.status === 'quiet' && runners.length && !s.pending.some(p => p.type === 'turf')) s.pending.push({ type: 'turf', place });
     // Nobody shoots while your consigliere is at the table.

@@ -1,12 +1,11 @@
 # Plan: a dossier on every crew
 
-**Status:** iCon's idea, December 26, 2026. Step 1 is built: hidden strength, the guess, and prices that don't give it away. So is the first part of step 2: money on the street, finding out why you lost, and the list of reports. See [systems/rival-crews.md](../systems/rival-crews.md). The rest is below, with iCon's answers from December 26. Lines marked *(suggested)* haven't been agreed to yet.
+**Status:** iCon's idea, December 26, 2026. Step 1 is built: hidden strength, the guess, and prices that don't give it away. So is step 2: money on the street, finding out why you lost, the list of reports, and asking Rusk, the consigliere or the neighborhood. The numbers for those three were Claude's picks, and iCon hasn't played them yet. See [systems/rival-crews.md](../systems/rival-crews.md). The rest is below, with iCon's answers from December 26. Lines marked *(suggested)* haven't been agreed to yet.
 
 **Why:** you have to be able to lose a war. You go to war on what you think you know.
 
 ## Build order
 
-2. Rusk, the consigliere and the neighborhood as ways to learn more. Their reports go on the same list as the ones you pay for.
 3. Talking to their runners, informants getting caught, and being fed fake numbers.
 4. Connections, and people who know somebody on the other side.
 
@@ -28,9 +27,6 @@
 
 | Who | How |
 | --- | --- |
-| Detective Rusk | What the cops have on them. He lies when he's angry with you |
-| Your consigliere | What he hears. Right as often as his other advice |
-| The neighborhood | What people there have seen. More of it where you have respect |
 | Their runners | You send muscle to talk to one |
 | Your own people | Someone who knows somebody on the inside |
 

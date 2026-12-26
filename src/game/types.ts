@@ -334,11 +334,14 @@ export interface Turf {
   backup: number;
   /** Everything you've been told or seen about them, newest first. Nothing in here says which ones are wrong. */
   reports?: CrewReport[];
-  /** The report you decided to go with. Without one, it's the newest. */
+  /** The report you're going by. It stays until you switch, it gets too old or you beat them. Without one, it's the newest. */
   trusted?: number;
   /** Money you put on the street about them, and the first day you can do it again. */
   asking?: StreetOffer;
   askAgain?: number;
+  /** People you asked about them, and the first day the neighborhood will talk again. */
+  asked?: Partial<Record<Source, Asked>>;
+  hoodAgain?: number;
   /** The last fight you lost to them, and money you put up to find out why. */
   lost?: LostFight;
   askingWhy?: StreetOffer;
@@ -375,10 +378,32 @@ export interface Turf {
 export type Range = readonly [low: number, high: number];
 
 /** Somebody's word on a crew. */
+/** People you can ask about a crew: Detective Rusk, your consigliere, or whoever lives on their blocks. */
+export type Source = 'rusk' | 'consigliere' | 'hood';
+
+/** How good an answer is: how far a range goes either side, the same for what they make as a share, and how often it's right. */
+export interface Quality {
+  half: number;
+  incomeHalf: number;
+  truth: number;
+}
+
+/** Somebody you asked who hasn't got back to you. How good the answer is was settled the day you asked. */
+export interface Asked {
+  who: string;
+  due: number;
+  got: Quality;
+  /** What they'll tell you besides strength. */
+  income?: boolean;
+  backup?: boolean;
+  /** He's angry with you, so when he's wrong it's on purpose. */
+  lying?: boolean;
+}
+
 export interface CrewReport {
   id: number;
-  /** Your own people after a win, somebody you paid, or somebody who saw you lose. */
-  from: 'fight' | 'street' | 'loss';
+  /** Your own people after a win, somebody you paid, somebody who saw you lose, or somebody you asked. */
+  from: 'fight' | 'street' | 'loss' | Source;
   who: string;
   /** The day you heard it, and the day it's about. */
   day: number;
@@ -803,6 +828,10 @@ export interface GameState {
   sitDowns: { away: { who: SitDownWho; ask: Ask; backOn: number } | null; homeUntil: number; refused: Partial<Record<SitDownWho, number>> };
   /** Today's advice. Some of it is wrong. */
   tips: Tip[];
+  /** The last day your consigliere brought up each subject, so the same few don't come up every day. */
+  raised?: Partial<Record<string, number>>;
+  /** The first day Rusk or your consigliere will look into another crew. */
+  sourceAgain?: Partial<Record<Exclude<Source, 'hood'>, number>>;
   /** Money made and spent since the last day ended, and on recent days, newest first. Endless games only. */
   books: { today: Ledger; days: Ledger[] };
   /** What ratings are out of. Older saves counted to 5 and don't have this. */

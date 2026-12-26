@@ -9,3 +9,9 @@ export const WITNESSES = [
   'A kid on a fire escape', 'A cabbie who was parked there', 'A lady across the street', 'A guy walking his dog', 'A busboy on his break', 'A street sweeper',
   'A man at the bus stop', 'A delivery guy', 'A lady at her window', 'A guy at the pay phone', 'A night watchman', 'A kid on a bike',
 ] as const;
+
+/** People who live on a crew's blocks. They talk to somebody they respect. */
+export const NEIGHBORS = [
+  'A grandmother on her stoop', 'A deacon', 'A crossing guard', 'A kid on the corner', 'A shopkeeper', 'A mother at the playground', 'An old man playing dominoes', 'A guy on the basketball court',
+  'A lady at the laundromat', 'A school janitor', 'A block captain', 'A girl jumping rope',
+] as const;

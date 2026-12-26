@@ -76,7 +76,7 @@ describe('who you believe', () => {
   const two = { reports: [said(2, 20, [70, 94]), said(1, 17, [30, 54])] };
   const trust = (id: number | null): Move => ({ type: 'trustReport', place: 'harlem', id });
 
-  test('it is the newest until you pick', () => {
+  test('without a pick, it is the newest', () => {
     const s = game(two);
     expect(strengthRange(s, s.turf.harlem!)).toEqual([70, 94]);
     const picked = play(s, trust(1));
@@ -85,6 +85,20 @@ describe('who you believe', () => {
     const back = play(picked, trust(null));
     expect(strengthRange(back, back.turf.harlem!)).toEqual([70, 94]);
     expect(applyMove(s, trust(9))).toBeNull();
+  });
+
+  test('you keep going by the one you were on when somebody new talks', () => {
+    const heard = nextDay(play(game(two), ask(90000)));
+    expect([heard.turf.harlem!.reports!.length, reportInUse(heard, heard.turf.harlem!)?.id]).toEqual([3, 2]);
+    // Once that one is no use, it's the newest again.
+    const later = nextDay(play(game({ reports: [said(1, 17, [30, 54])] }, { day: 90 }), ask(90000)));
+    expect(reportInUse(later, later.turf.harlem!)?.id).toBe(2);
+  });
+
+  test('the one you are on never falls off the list', () => {
+    const s = game({ trusted: 1, reports: Array.from({ length: INTEL.kept }, (_, i) => said(INTEL.kept - i, 19 - i, [40, 60])) });
+    const { harlem } = nextDay(play(s, ask(90000))).turf;
+    expect([harlem!.reports!.length, harlem!.reports!.some(r => r.id === 1), harlem!.reports!.some(r => r.id === 2)]).toEqual([INTEL.kept, true, false]);
   });
 
   test('your pick holds when somebody new talks', () => {

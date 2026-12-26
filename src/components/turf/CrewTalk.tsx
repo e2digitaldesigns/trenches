@@ -2,6 +2,7 @@ import { STREET_MONEY } from '../../game/config/turf';
 import { canAskAround, canAskWhy } from '../../game/turf/streetMoney';
 import type { PlaceId, Turf } from '../../game/types';
 import { useGame } from '../../state/useGame';
+import { AskSources } from './AskSources';
 import { ReportList } from './ReportList';
 import { StreetMoney } from './StreetMoney';
 
@@ -30,6 +31,7 @@ export function CrewTalk({ place, turf }: Props) {
         : canAskAround(s, turf)
           ? <><p>See who talks. Tomorrow you hear how strong they are, what they make and what their supplier can send. Any of it can be wrong.</p><StreetMoney place={place} about="crew" /></>
           : <p>People need a few days. You can put money out about them again on day {askAgain}.</p>}
+      <AskSources place={place} turf={turf} />
       <ReportList place={place} turf={turf} />
     </>
   );

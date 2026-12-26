@@ -10,7 +10,8 @@ Your top adviser. You can hire one once the crew stage opens (endless games only
 4. **Keeps the IRS calmer.** Agent Doyle's suspicion builds 4% slower per 20 skill, so up to 20% slower at skill 100. He does this just by working for you.
 5. **Warns you about politicians.** At 60 skill or more, he says "Don't count on that one" when a politician you call about a fine is at least 40% likely to let you down. This warning is never wrong.
 6. **Sits down with people for you.** You can send him to a rival boss or a supplier for peace or a better deal. He's gone for 2 days, with no advice. See [sit-downs.md](sit-downs.md).
-7. **Gets better with time.** Every 30 days on the job he gains 20 skill, up to 100. His cut goes up with it.
+7. **Looks into a rival crew.** You ask him from the crew's profile, and it doesn't use up his advice. See [rival-crews.md](rival-crews.md#asking-somebody-you-know).
+8. **Gets better with time.** Every 30 days on the job he gains 20 skill, up to 100. His cut goes up with it.
 
 ## What he costs
 
@@ -34,7 +35,10 @@ Your top adviser. You can hire one once the crew stage opens (endless games only
 
 ## How the advice works
 
-- Each morning he goes down the list below, in order, and stops when he runs out of advice for the day. A weak one only gets to the most urgent things.
+- Each morning he goes down the list below, in order, and stops when he runs out of advice for the day.
+- **Once he brings something up, he leaves it alone for 3 days,** so you don't hear the same thing every morning. The first four on the list never rest. They come up every day until you deal with them.
+- If he has room left, he tells you about today's prices (selling, buying and stocks) even if he did yesterday. If he still has nothing, he repeats whatever he said longest ago. So even the best one gives less than five pieces on a quiet day.
+- His advice only changes when a day passes, not when you go from page to page.
 - For each subject he has a good answer and a bad one. His skill decides which you hear. **Nothing on screen tells you which it is.**
 - Most advice has a button that does it for you on the spot. Some of it costs money or a day, same as doing it yourself.
 - He gives new advice every day, and right after you hire him.
@@ -72,12 +76,12 @@ He never suggests signing with the Blackridge Militia.
 ## What he doesn't do
 
 - He never acts by himself. Everything waits for you to press the button.
-- He can't be asked a question.
+- He can't be asked a question, except about a rival crew.
 - He can't betray you, quit, steal, get arrested or get killed.
 - He doesn't warn you that a runner is unhappy and close to quitting.
 - He doesn't give a second opinion on people you're about to hire.
 - He doesn't doubt the name you get when you pay to find out who set you up, even though it can be wrong.
-- He says nothing about rival crews, wars or peace, drivers, bodega terms, tenants, Voss, or running for politics.
+- He doesn't bring up rival crews, wars or peace by himself, and he says nothing about drivers, bodega terms, tenants, Voss, or running for politics.
 
 ## Ideas for him
 

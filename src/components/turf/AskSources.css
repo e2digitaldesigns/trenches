@@ -1,0 +1,5 @@
+.sources{display:grid;gap:8px;margin-top:10px}
+.source{padding:10px 12px;border:2px solid var(--line);border-radius:6px}
+.source p{margin:0}
+.source small{display:block;margin-top:6px;font-size:14px;color:var(--soft)}
+.source button{width:100%;margin-top:8px}

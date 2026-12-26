@@ -46,7 +46,7 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
       { type: 'runStory', stock, kind: pick(dice, ['smear', 'puff']) }, { type: 'sec', choice: pick(dice, ['pay', 'lawyer', 'refuse']) },
     ] as Move[] : []),
     { type: 'turf', choice: pick(dice, ['pay', 'split', 'refuse', 'leave']) }, { type: pick(dice, ['hitCrew', 'hitCrew', 'makePeace', 'bringIn', 'bringIn']), place },
-    { type: 'streetMoney', place, about: pick(dice, ['crew', 'crew', 'loss'] as const), amount: between(dice, 500, 250000) }, { type: 'trustReport', place, id: pick(dice, [null, 1, 2, 3, 4]) },
+    { type: 'streetMoney', place, about: pick(dice, ['crew', 'crew', 'loss'] as const), amount: between(dice, 500, 250000) }, { type: 'askSource', place, from: pick(dice, ['rusk', 'consigliere', 'hood'] as const) }, { type: 'trustReport', place, id: pick(dice, [null, 1, 2, 3, 4]) },
     { type: 'crewPrice', place, price: pick(dice, ['low', 'fair', 'high']) },
     { type: 'rusk', choice: pick(dice, ['pay', 'info', 'dumb', 'payDouble', 'payUsual', 'refuse', 'giveUp', 'fakeName', 'hold', 'wear', 'skip', 'rivalStash', 'ownRunner', 'decline', 'own', 'release']) }, { type: 'ruskPay', paying: chance(dice, 0.5) }, { type: 'ruskPay', paying: true, late: true }, { type: 'ruskPay', paying: true, makeUp: true },
     { type: 'visit', spot: pick(dice, ['gym', 'pawn', 'barber', 'diner']), action: pick(dice, ['train', 'buyGun', 'sellGun', 'vest', 'gossip', 'meet']) },
