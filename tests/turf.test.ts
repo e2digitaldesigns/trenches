@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { TURF, rivalAt } from '../src/game/config/turf';
+import { guardsOf } from '../src/game/crew/muscle';
 import { dailySales } from '../src/game/crew/posts';
 import { applyMove, type Move } from '../src/game/moves';
 import { newGame } from '../src/game/newGame';
 import { restoreRun } from '../src/game/restoreRun';
 import { startRun } from '../src/game/run';
 import { might } from '../src/game/turf/might';
-import { hitOdds } from '../src/game/turf/turf';
+import { crewMight, hitOdds } from '../src/game/turf/turf';
 import { talkChance } from '../src/game/turf/turfDay';
 import type { GameState, Guard, Runner, Turf } from '../src/game/types';
 import { talent } from './people';
@@ -132,4 +133,68 @@ test('older saves get the five crews', () => {
   const run = structuredClone(startRun(0, 5));
   delete (run.state as Partial<GameState>).turf;
   expect(Object.keys(restoreRun(run)!.state.turf)).toEqual(['harlem', 'park', 'midtown', 'brooklyn', 'coney']);
+});
+
+describe('a war you can lose', () => {
+  const travel = { type: 'travel', to: 'park' } as const;
+  const days = (s: GameState, n: number) => Array.from({ length: n }, (_, i) => play({ ...s, rng: i * 7919 + 3 }, travel));
+
+  test('they come for you even with nobody on their corners', () => {
+    const away = withTurf(game({ crew: [], stash: { ...newGame(0, 3).stash, weed: 100 } }), { status: 'war' });
+    const after = days(away, 200).filter(a => a.notices.some(n => n.type === 'turfHit'));
+    expect(after.some(a => a.health < away.health)).toBe(true);
+    expect(after.some(a => a.stash.weed < 100)).toBe(true);
+    expect(days(withTurf(away, { status: 'paying' }), 200).some(a => a.notices.some(n => n.type === 'turfHit'))).toBe(false);
+  });
+
+  test('only the guards you send count, and nobody has them until they are back', () => {
+    const s = withTurf(game({ muscle: [{ ...guard(5), guards: 'you' }, { ...guard(6), guards: 1 }] }), { status: 'war' });
+    expect(hitOdds(s, s.turf.harlem!, [s.muscle[0]])).toBeLessThan(hitOdds(s, s.turf.harlem!));
+    const sent = Array.from({ length: 40 }, (_, i) => play({ ...s, rng: i * 7919 }, { type: 'hitCrew', place: 'harlem', guards: [5] })).find(a => a.muscle.length === 2)!;
+    expect(guardsOf(sent, 'you')).toHaveLength(0);
+    expect(guardsOf(sent, 1)).toHaveLength(1);
+    expect(guardsOf({ ...sent, day: s.day + TURF.hitGap }, 'you')).toHaveLength(1);
+    expect(applyMove({ ...sent, turf: { ...sent.turf, park: { ...sent.turf.park!, status: 'war' } } }, { type: 'hitCrew', place: 'park', guards: [5] })).toBeNull();
+    expect(applyMove(s, { type: 'hitCrew', place: 'harlem', guards: [99] })).toBeNull();
+  });
+
+  test('a losing crew gets muscle from its supplier once, and you go through them first', () => {
+    const { backup } = rivalAt('harlem')!;
+    const called = play(withTurf(game({ crew: [] }), { status: 'war', strength: 22 }), travel);
+    expect(called.turf.harlem!.helpOn).toBe(called.day + TURF.help.days);
+    const helped = { ...play({ ...called, pending: [] }, { type: 'travel', to: 'midtown' }), pending: [] };
+    expect(crewMight(helped.turf.harlem!)).toBe(helped.turf.harlem!.strength + backup);
+    const strong: GameState = { ...helped, muscle: [guard(5), guard(6), guard(7)] };
+    const won = Array.from({ length: 40 }, (_, i) => play({ ...strong, rng: i * 7919 }, { type: 'hitCrew', place: 'harlem' })).find(a => a.turf.harlem!.help! < backup)!;
+    expect(won.turf.harlem!.strength).toBe(helped.turf.harlem!.strength);
+    expect(play(withTurf(helped, { help: 0 }), travel).turf.harlem!.help).toBe(0);
+  });
+});
+
+describe('crews growing', () => {
+  const strengthAfter = (s: GameState, days: number) => {
+    for (let i = 0; i < days; i++) s = { ...play({ ...s, pending: [], health: 100 }, { type: 'travel', to: i % 2 ? 'bronx' : 'park' }), pending: [] };
+    return s.turf.harlem!.strength;
+  };
+  const start = rivalAt('harlem')!.strength;
+
+  test('a beaten crew builds back up', () => {
+    expect(strengthAfter(withTurf(game({ crew: [] }), { status: 'war', strength: 22 }), 10)).toBe(27);
+  });
+
+  test('they keep growing past where they started, whatever you are doing', () => {
+    expect(strengthAfter(game({ crew: [] }), 10)).toBe(start + 2);
+    expect(strengthAfter(withTurf(game({ crew: [runner(1)] }), { status: 'paying' }), 10)).toBe(start + 2);
+    expect(strengthAfter(withTurf(game({ crew: [] }), { status: 'war' }), 10)).toBe(start + 2);
+    expect(strengthAfter(withTurf(game({ crew: [] }), { status: 'joined' }), 10)).toBe(start + 2);
+    expect(strengthAfter(withTurf(game({ crew: [] }), { strength: TURF.grow.most }), 10)).toBe(TURF.grow.most);
+    expect(strengthAfter(withTurf(game({ crew: [] }), { status: 'gone', strength: 0 }), 10)).toBe(0);
+  });
+
+  test('a beaten crew that works for you buys nothing until it recovers', () => {
+    const stash = { ...newGame(0, 3).stash, heroin: 500 };
+    const at = (strength: number) => play(withTurf(game({ crew: [], stash, stashSpace: 1000 }), { status: 'joined', loyalty: 80, strength }), { type: 'travel', to: 'park' }).stash.heroin;
+    expect(at(10)).toBe(500);
+    expect(at(30)).toBeLessThan(500);
+  });
 });

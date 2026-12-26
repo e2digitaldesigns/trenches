@@ -1,5 +1,5 @@
 import { MUSCLE } from '../../game/config/muscle';
-import { canGuard, exposure, guardPlace, guardsOf } from '../../game/crew/muscle';
+import { assignedTo, canGuard, exposure, guardPlace, guardsOf, isAway } from '../../game/crew/muscle';
 import { points } from '../../game/crew/ratings';
 import { runners } from '../../game/crew/members';
 import { money } from '../../game/format';
@@ -29,13 +29,13 @@ export function GuardDialog({ id, onClose }: Props) {
     <Dialog onClose={onClose}>
       <h2>{guard.name}, muscle</h2>
       <div className="runner-facts"><PersonRatings role="muscle" ability={guard.strength} person={guard} /><HomeLine person={guard} at={guardPlace(s, guard)} /></div>
-      <p>{money(guard.wage)} a day, plus {Math.round(points(guard.strength) * MUSCLE.cutPerStrength * 100)}% of any money they save or get back. {guard.guards !== null && `${guardsOf(s, guard.guards).length > 1 ? 'Together, their guards stop' : 'Stops'} about ${Math.round((1 - exposure(s, guard.guards)) * 100)}% of robberies.`}</p>
+      <p>{money(guard.wage)} a day, plus {Math.round(points(guard.strength) * MUSCLE.cutPerStrength * 100)}% of any money they save or get back. {isAway(s, guard) ? `Out fighting, and back day ${guard.awayUntil}. Not guarding anyone until then.` : guard.guards !== null && `${guardsOf(s, guard.guards).length > 1 ? 'Together, their guards stop' : 'Stops'} about ${Math.round((1 - exposure(s, guard.guards)) * 100)}% of robberies.`}</p>
       <p className="hint">{guard.strength < guard.potential ? 'Every robber they stop or catch makes them stronger. The daily wage stays the same.' : 'As strong as they get.'}</p>
       <h3>Who should they guard?</h3>
       <div className="guard-choices">
         {choices.map(({ who, name, note }) => {
           const mine = guard.guards === who;
-          const count = guardsOf(s, who).length;
+          const count = assignedTo(s, who).length;
           return (
             <button key={who} aria-pressed={mine} disabled={!mine && !canGuard(s, who)} onClick={() => play({ type: 'guard', id, who: mine ? null : who })}>
               <b>{name}</b><small>{note}. {count} of {MUSCLE.perPerson} guards</small>

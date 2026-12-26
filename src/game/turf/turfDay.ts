@@ -5,7 +5,7 @@ import { supplierOf } from '../config/suppliers';
 import { CREW_PRICES, TURF, rivalAt } from '../config/turf';
 import { changeLoyalty } from '../crew/members';
 import { beefRisk } from '../crew/beef';
-import { guardsOf, guardsStop } from '../crew/muscle';
+import { exposure, guardsOf, guardsStop } from '../crew/muscle';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
@@ -13,11 +13,12 @@ import { RUSK } from '../config/rusk';
 import { changeRespect } from '../respect';
 import { lying, warnChance } from '../rusk/rusk';
 import { isMeeting } from '../sitDowns/trip';
-import { chance, spread } from '../rng';
+import { between, chance, pick, spread } from '../rng';
 import { isEndless } from '../selectors';
 import { countSales } from '../suppliers/sales';
 import { marketPrice } from '../supplyDemand';
-import type { GameState, PlaceId, Runner, Turf } from '../types';
+import type { GameState, GoodId, PlaceId, Runner, Turf } from '../types';
+import { reachOdds } from './turf';
 
 const PLACES: readonly PlaceId[] = ['harlem', 'park', 'midtown', 'brooklyn', 'coney'];
 
@@ -31,8 +32,16 @@ export function turfDay(s: GameState) {
     const runners = s.crew.filter(r => r.post?.place === place && r.post.stock > 0);
     if (turf.status === 'quiet' && runners.length && !s.pending.some(p => p.type === 'turf')) s.pending.push({ type: 'turf', place });
     // Nobody shoots while your consigliere is at the table.
-    if (turf.status === 'war' && !isMeeting(s, place)) for (const r of runners) warHit(s, place, r);
+    if (turf.status === 'war') {
+      callHelp(s, place, turf);
+      if (!isMeeting(s, place)) {
+        for (const r of runners) warHit(s, place, r);
+        comeForYou(s, place, turf);
+        if (s.over) return;
+      }
+    }
     if (turf.status === 'joined') joinedDay(s, place, turf);
+    growCrew(s, place, turf);
   }
 }
 
@@ -45,12 +54,18 @@ function endDeals(s: GameState, turf: Turf) {
 /** A crew at war goes after one of your runners. */
 function warHit(s: GameState, place: PlaceId, r: Runner) {
   const rival = rivalAt(place)!;
-  const post = r.post!;
   if (!chance(s, TURF.warHit * rival.temper * (lying(s) ? RUSK.lies : 1) * beefRisk(s, [r, ...guardsOf(s, r.id)], place))) return;
   if (chance(s, warnChance(s))) {
     say(s, `Detective Rusk warned you that ${rival.crew} were coming for ${r.name}. ${r.name} stayed off the corner that night.`, 'good');
     return;
   }
+  jump(s, rival.crew, r);
+}
+
+/** They catch a runner on a corner and take product, unless the guards stop it. */
+function jump(s: GameState, crew: string, r: Runner) {
+  const post = r.post!;
+  const { place } = post;
   const units = Math.ceil(post.stock * spread(s, TURF.hitLoss));
   if (guardsStop(s, r.id, Math.round(units * marketPrice(s, post.good)), { place, outnumbered: true })) return;
   post.stock -= units;
@@ -58,9 +73,73 @@ function warHit(s: GameState, place: PlaceId, r: Runner) {
   changeLoyalty(r, TURF.hitLoyalty);
   changeRespect(s, -1, place);
   if (chance(s, TURF.hitStar)) s.stars = Math.min(RULES.maxStars, s.stars + 1);
-  const line = `${rival.crew} jumped ${r.name} in ${placeById(place).name.replace('The ', 'the ')} and took ${units} ${supplierOf(post.good).unit}.`;
+  const line = `${crew} jumped ${r.name} in ${placeById(place).name.replace('The ', 'the ')} and took ${units} ${supplierOf(post.good).unit}.`;
   say(s, line, 'bad');
   s.notices.push({ type: 'turfHit', line });
+}
+
+/** They want what you want. Crews recover from a beating, then keep getting bigger, whatever you're doing. */
+function growCrew(s: GameState, place: PlaceId, turf: Turf) {
+  if (turf.status === 'gone' || s.day <= turf.jailedUntil) return;
+  const { back, past, most } = TURF.grow;
+  const every = turf.strength < rivalAt(place)!.strength ? back : past;
+  if (turf.strength < most && s.day % every === 0) turf.strength++;
+}
+
+/** A crew that's losing calls its supplier, who wants to keep a customer. */
+function callHelp(s: GameState, place: PlaceId, turf: Turf) {
+  const { boss, crew, strength, backup } = rivalAt(place)!;
+  if (turf.helpOn === undefined) {
+    if (turf.strength > strength * TURF.help.below) return;
+    turf.helpOn = s.day + TURF.help.days;
+    tell(s, 'turfHelp', `${boss} is losing, and called for help. Somebody supplies ${crew}, and they don't want to lose a customer. Their people get here on day ${turf.helpOn}.`);
+  } else if (turf.help === undefined && s.day >= turf.helpOn) {
+    turf.help = backup;
+    tell(s, 'turfHelp', `The supplier behind ${crew} sent people. That's ${backup} more strength you have to get through first.`);
+  }
+}
+
+/** At war they don't stay in their own borough. They go for a runner somewhere else, your stash or you. */
+function comeForYou(s: GameState, place: PlaceId, turf: Turf) {
+  const { crew } = rivalAt(place)!;
+  if (!chance(s, reachOdds(place, turf) * (lying(s) ? RUSK.lies : 1))) return;
+  if (chance(s, warnChance(s))) {
+    say(s, `Detective Rusk warned you that ${crew} were coming for you. Everybody stayed inside that night.`, 'good');
+    return;
+  }
+  const elsewhere = s.crew.filter(r => r.post && r.post.place !== place && r.post.stock > 0);
+  const stocked = (Object.keys(s.stash) as GoodId[]).filter(good => s.stash[good] > 0);
+  const targets: (() => void)[] = [() => attackYou(s, crew)];
+  if (elsewhere.length) targets.push(() => jump(s, crew, pick(s, elsewhere)));
+  if (stocked.length) targets.push(() => robStash(s, crew, pick(s, stocked)));
+  pick(s, targets)();
+}
+
+function attackYou(s: GameState, crew: string) {
+  const guarded = exposure(s, 'you', { outnumbered: true });
+  const damage = Math.min(s.health, Math.round(between(s, ...TURF.reach.hurt) * guarded));
+  s.health -= damage;
+  if (!s.health) {
+    s.pending = [];
+    s.over = 'shot';
+    say(s, `${crew} found you.`, 'bad');
+    return;
+  }
+  tell(s, 'turfHit', `${crew} came for you. You lost ${damage} health.${guarded < 1 ? ' Your muscle kept it from being worse.' : ' Nobody was there to protect you.'}`);
+}
+
+/** Whoever guards you keeps an eye on the stash too. */
+function robStash(s: GameState, crew: string, good: GoodId) {
+  const units = Math.ceil(s.stash[good] * spread(s, TURF.reach.stashTaken));
+  if (guardsStop(s, 'you', Math.round(units * marketPrice(s, good)), { outnumbered: true })) return;
+  s.stash[good] -= units;
+  book(s, 'stolen', -Math.round(units * s.stashPaid[good]));
+  tell(s, 'turfHit', `${crew} broke into your stash and took ${units} ${supplierOf(good).unit}.`);
+}
+
+function tell(s: GameState, type: 'turfHit' | 'turfHelp', line: string) {
+  say(s, line, 'bad');
+  s.notices.push({ type, line });
 }
 
 /** A crew that works for you buys from your stash, and might get picked up. */
@@ -73,6 +152,7 @@ function joinedDay(s: GameState, place: PlaceId, turf: Turf) {
   }
   const { share, loyalty } = CREW_PRICES[turf.price];
   turf.loyalty = Math.max(0, Math.min(100, turf.loyalty + loyalty));
+  if (turf.strength < rival.strength * TURF.buysFrom) return;
   const { good } = rival;
   const want = Math.round(SELLS[good] * turf.strength * TURF.buysPer * (0.5 + turf.loyalty / 100) * spread(s, [1 - CREW.daySpread / 2, 1 + CREW.daySpread / 2]));
   const n = Math.min(s.stash[good], want);

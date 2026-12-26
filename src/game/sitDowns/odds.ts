@@ -5,6 +5,7 @@ import { points } from '../crew/ratings';
 import { roll } from '../rng';
 import { stillDue } from '../suppliers/deal';
 import { might } from '../turf/might';
+import { crewMight } from '../turf/turf';
 import type { Consigliere, GameState, GoodId, PlaceId, SitDownWho } from '../types';
 import { isSupplier } from './people';
 
@@ -16,7 +17,7 @@ export const sitDownOdds = (s: GameState, { skill }: Consigliere, who: SitDownWh
 
 function bossMood(s: GameState, place: PlaceId): number {
   const turf = s.turf[place]!;
-  const edge = clamp(might(s) / Math.max(1, turf.strength) - 1, -1, 1);
+  const edge = clamp(might(s) / Math.max(1, crewMight(turf)) - 1, -1, 1);
   return edge * S.strength + (turf.warred ? S.warred : 0) + (rivalAt(place)!.stubborn ? S.stubborn : 0);
 }
 

@@ -1,5 +1,6 @@
 import { TURF, rivalAt } from '../config/turf';
-import type { GameState, PlaceId, Turf } from '../types';
+import { guardsAround } from '../crew/muscle';
+import type { GameState, Guard, PlaceId, Turf } from '../types';
 import { might } from './might';
 
 export const newTurf = (): GameState['turf'] => ({
@@ -12,8 +13,17 @@ function fresh(place: PlaceId): Turf {
 
 export const turfAt = (s: GameState, place: PlaceId): Turf | undefined => s.turf[place];
 
-/** Chance of winning a fight with a crew. */
-export const hitOdds = (s: GameState, turf: Turf) => Math.min(TURF.bestOdds, might(s) / (might(s) + turf.strength));
+/** What you'd be up against, with anyone their supplier sent. */
+export const crewMight = ({ status, strength, help = 0 }: Turf) => strength + (status === 'war' ? help : 0);
+
+/** Chance of winning a fight with a crew. Only the guards you send count. */
+export function hitOdds(s: GameState, turf: Turf, guards: readonly Guard[] = guardsAround(s)): number {
+  const yours = might(s, guards);
+  return Math.min(TURF.bestOdds, yours / Math.max(1, yours + crewMight(turf)));
+}
+
+/** Chance a crew at war comes after you on any day, outside their own borough. */
+export const reachOdds = (place: PlaceId, turf: Turf) => (TURF.reach.base + crewMight(turf) * TURF.reach.perStrength) * rivalAt(place)!.temper;
 
 /** How much your runner sells on someone else's corners, compared to normal. */
 export function turfSales(s: GameState, place: PlaceId): number {

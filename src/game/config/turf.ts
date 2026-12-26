@@ -8,6 +8,14 @@ export const TURF = {
   easySplit: 0.75,
   /** At war they undercut you, so your runner sells this share of normal, and they may hit your runner on any day. */
   warSales: 0.6, warHit: 0.18, hitLoss: [0.3, 0.6], hitLoyalty: -10, hitStar: 0.3,
+  /** At war they also come for you anywhere, once a day at most: your runners in other boroughs, your stash or you. More often the stronger they are. */
+  reach: { base: 0.06, perStrength: 0.002, hurt: [10, 25], stashTaken: [0.2, 0.4] },
+  /** Down to this share of what they started with, they call their supplier, whose people show up this many days later. Once a war. */
+  help: { below: 0.5, days: 1 },
+  /** Every crew is trying to get bigger. Days it takes to gain a point: getting back to what they started with, then growing past it. */
+  grow: { back: 2, past: 5, most: 100 },
+  /** A crew that works for you buys nothing until they're back to this share of what they started with. */
+  buysFrom: 0.5,
   /** Once the crew is gone or works for you, there's nobody undercutting you. */
   ownSales: 1.15,
 
@@ -15,7 +23,7 @@ export const TURF = {
   might: { perStrength: 8, perRespect: 3, lieutenant: 10, perGun: 3 },
   /** Hitting a crew. Every hit brings the cops. */
   hitStars: 1, hitDamage: [20, 40], lostGuard: 0.4, bestOdds: 0.9,
-  /** Days before you can hit the same crew again. */
+  /** Days before you can hit the same crew again, and days the guards you send are gone. */
   hitGap: 2,
   /** Peace and buy-ins cost this much per point of the crew's strength. Bringing a crew in takes at least their strength in might. */
   peacePer: 4000, joinPer: 6000,
@@ -51,17 +59,19 @@ export interface RivalBoss {
   splits: boolean;
   /** Hard to talk to, whoever you send. */
   stubborn?: boolean;
+  /** Strength their supplier can send in a war. Players never meet these suppliers. */
+  backup: number;
   /** What they sell, and what they'd buy from you. */
   good: GoodId;
 }
 
 /** Everyone here is made up. The Bronx is yours, so nobody runs it. */
 export const RIVALS: readonly RivalBoss[] = [
-  { place: 'harlem', boss: 'Dex', crew: 'the Lenox Kings', strength: 45, toll: 0.2, temper: 1, splits: true, good: 'heroin', about: 'Wants respect more than money, but he wants money too.' },
-  { place: 'park', boss: 'Lady Pearl', crew: 'the Pearl crew', strength: 30, toll: 0.15, temper: 0.6, splits: true, good: 'weed', about: 'Easy to deal with and hard to fool. Her crew is small.' },
-  { place: 'midtown', boss: 'Silk Varga', crew: 'the Varga outfit', strength: 65, toll: 0.25, temper: 0.8, splits: true, good: 'coke', about: 'Expensive, calm and connected. The best corners in the city cost the most.' },
-  { place: 'brooklyn', boss: 'Hector Ruiz', crew: 'the Bushwick boys', strength: 50, toll: 0.2, temper: 1, splits: true, good: 'speed', about: 'Fair, as long as you are. Holds a grudge forever.' },
-  { place: 'coney', boss: 'Wolfie Kaminski', crew: 'the Boardwalk crew', strength: 35, toll: 0.2, temper: 1.6, splits: false, stubborn: true, good: 'ludes', about: "Small crew, short fuse. He won't share a single corner." },
+  { place: 'harlem', boss: 'Dex', crew: 'the Lenox Kings', strength: 45, toll: 0.2, temper: 1, splits: true, backup: 40, good: 'heroin', about: 'Wants respect more than money, but he wants money too.' },
+  { place: 'park', boss: 'Lady Pearl', crew: 'the Pearl crew', strength: 30, toll: 0.15, temper: 0.6, splits: true, backup: 20, good: 'weed', about: 'Easy to deal with and hard to fool. Her crew is small.' },
+  { place: 'midtown', boss: 'Silk Varga', crew: 'the Varga outfit', strength: 65, toll: 0.25, temper: 0.8, splits: true, backup: 60, good: 'coke', about: 'Expensive, calm and connected. The best corners in the city cost the most.' },
+  { place: 'brooklyn', boss: 'Hector Ruiz', crew: 'the Bushwick boys', strength: 50, toll: 0.2, temper: 1, splits: true, backup: 45, good: 'speed', about: 'Fair, as long as you are. Holds a grudge forever.' },
+  { place: 'coney', boss: 'Wolfie Kaminski', crew: 'the Boardwalk crew', strength: 35, toll: 0.2, temper: 1.6, splits: false, stubborn: true, backup: 25, good: 'ludes', about: "Small crew, short fuse. He won't share a single corner." },
 ];
 
 export const rivalAt = (place: PlaceId) => RIVALS.find(r => r.place === place);

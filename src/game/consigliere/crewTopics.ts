@@ -6,7 +6,7 @@ import { placeById, PLACES } from '../config/places';
 import { RULES } from '../config/rules';
 import { usualPrice } from '../config/suppliers';
 import { runners } from '../crew/members';
-import { guardsOf } from '../crew/muscle';
+import { assignedTo } from '../crew/muscle';
 import { bagSize, dailyGoal, dailySales, runnerAt } from '../crew/posts';
 import { promotable, whyNotReady } from '../crew/promotion';
 import { orderMax, unitPrice } from '../suppliers/deal';
@@ -99,7 +99,7 @@ export function aboutGuards(s: GameState): Answers | null {
     { who: 'you' as GuardPost, name: 'you', risk: s.cash * RULES.mugChance * 0.2 },
     ...runners(s).map(r => ({ who: r.id as GuardPost, name: r.name, risk: risk(r) })),
     ...s.drivers.map(d => ({ who: d.id as GuardPost, name: d.name, risk: load * DRIVERS.robbed })),
-  ].filter(({ who }) => !guardsOf(s, who).length).sort((a, b) => b.risk - a.risk);
+  ].filter(({ who }) => !assignedTo(s, who).length).sort((a, b) => b.risk - a.risk);
   if (open.length < 2 || open[0].risk === open[open.length - 1].risk) return null;
   const tip = ({ who, name }: (typeof open)[number]): Tip => ({ text: `Have ${guard.name} guard ${name}. That's where you have the most to lose.`, move: { type: 'guard', id: guard.id, who } });
   return { good: tip(open[0]), bad: tip(open[open.length - 1]) };

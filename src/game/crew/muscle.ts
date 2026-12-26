@@ -33,11 +33,19 @@ export function rollMuscle(s: GameState) {
 
 /** Room to guard yourself, every runner and every driver. */
 export const muscleRoom = (s: GameState) => (s.crewRoom + s.drivers.length + 1) * MUSCLE.perPerson;
-export const guardsOf = (s: GameState, who: GuardPost) => (who === null ? [] : s.muscle.filter(m => m.guards === who));
-export const canGuard = (s: GameState, who: GuardPost) => who === null || guardsOf(s, who).length < MUSCLE.perPerson;
+/** Out fighting another crew, so they can't do anything else. */
+export const isAway = (s: GameState, { awayUntil = 0 }: Guard) => awayUntil > s.day;
+export const guardsAround = (s: GameState) => s.muscle.filter(m => !isAway(s, m));
+/** Everyone who guards someone, even if they're out fighting right now. */
+export const assignedTo = (s: GameState, who: GuardPost) => (who === null ? [] : s.muscle.filter(m => m.guards === who));
+/** Who's actually there to stop trouble. */
+export const guardsOf = (s: GameState, who: GuardPost) => assignedTo(s, who).filter(m => !isAway(s, m));
+export const canGuard = (s: GameState, who: GuardPost) => who === null || assignedTo(s, who).length < MUSCLE.perPerson;
 
 /** Where a guard is: wherever the person they're guarding is. A driver is all over town. */
-export function guardPlace(s: GameState, { guards }: Guard): PlaceId | null {
+export function guardPlace(s: GameState, guard: Guard): PlaceId | null {
+  if (isAway(s, guard)) return null;
+  const { guards } = guard;
   if (guards === 'you') return s.at;
   return guards === null ? null : findRunner(s, guards)?.post?.place ?? null;
 }
@@ -101,7 +109,7 @@ export function guardsStop(s: GameState, target: GuardPost, amount: number, trou
 /** A runner's or driver's name. */
 export const crewName = (s: GameState, id: number) => (findRunner(s, id) ?? findDriver(s, id))?.name;
 
-export const strongest = (s: GameState): Guard | undefined => [...s.muscle].sort((a, b) => b.strength - a.strength)[0];
+export const strongest = (s: GameState): Guard | undefined => guardsAround(s).sort((a, b) => b.strength - a.strength)[0];
 
 export function hireMuscle(s: GameState, id: number): boolean {
   const candidate = s.muscleCandidates.find(m => m.id === id);

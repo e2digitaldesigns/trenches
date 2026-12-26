@@ -33,7 +33,9 @@ One file per plan. Nothing in here is in the game yet.
 
 | File | What it covers |
 | --- | --- |
-| [consigliere.md](planning/consigliere.md) | Five new things he could do |
+| [consigliere.md](planning/consigliere.md) | Five new things he could do, taking a borough by talking, and rival bosses asking to sit down with you |
+| [crew-dossier.md](planning/crew-dossier.md) | Not knowing how strong a crew really is, digging up information on them, and connections |
+| [crews-branching-out.md](planning/crews-branching-out.md) | Rival crews moving into other boroughs, and who gets to stay |
 | [bigger-ideas.md](planning/bigger-ideas.md) | Politics, the endings, more media companies and lawyers |
 | [known-problems.md](planning/known-problems.md) | Problems found and not fixed yet |
 
@@ -43,4 +45,4 @@ One file per plan. Nothing in here is in the game yet.
 2. When it's built, describe it in its file in `systems/` and take it out of `planning/`.
 3. If a systems file and the game disagree, the game is right and the file needs fixing.
 
-Systems written December 25, 2026, from rules version 29. Sit-downs came with version 30.
+Systems written December 25, 2026, from rules version 29. Sit-downs came with version 30, and harder wars with version 31.

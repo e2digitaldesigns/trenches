@@ -2,7 +2,7 @@ import { goodById } from '../../game/config/goods';
 import { placeById } from '../../game/config/places';
 import { CREW_PRICES, TURF, rivalAt } from '../../game/config/turf';
 import { percent, shortMoney } from '../../game/format';
-import { canJoin, cutOf, hitOdds, joinPrice, peacePrice } from '../../game/turf/turf';
+import { canJoin, crewMight, cutOf, joinPrice, peacePrice } from '../../game/turf/turf';
 import { might } from '../../game/turf/might';
 import type { PlaceId, Rent, Turf } from '../../game/types';
 import { useGame } from '../../state/useGame';
@@ -22,8 +22,6 @@ export function TurfRow({ place, turf, onOpen }: Props) {
   const { state: s, play } = useGame();
   const rival = rivalAt(place)!;
   const where = placeById(place).name;
-  const odds = Math.round(hitOdds(s, turf) * 100);
-  const hitLabel = `Hit them, ${odds}% chance`;
   const canHit = s.day >= turf.nextHit;
 
   const line = (() => {
@@ -31,7 +29,7 @@ export function TurfRow({ place, turf, onOpen }: Props) {
       case 'quiet': return `Runs ${where}. Put a runner on his corners and he'll want a word.`;
       case 'paying': return `You pay him ${percent(cutOf(place, turf))} of what your runners sell in ${where}${turf.cutDeal ? ` through day ${turf.cutDeal.until}, then ${percent(rival.toll)}` : ''}.`;
       case 'split': return `You split the corners in ${where}. Your runners there sell ${percent(1 - (turf.easySplit ? TURF.easySplit : TURF.split))} less.${turf.joinDeal ? ` Works for you for ${percent(turf.joinDeal.off)} less through day ${turf.joinDeal.until}.` : ''}`;
-      case 'war': return `At war with you in ${where}. He undercuts your runners and goes after them.`;
+      case 'war': return `At war with you in ${where}. He undercuts your runners there, and can come for you anywhere.${turf.help ? ' His supplier sent people.' : turf.helpOn !== undefined && turf.help === undefined ? ' His supplier is sending people.' : ''}`;
       case 'gone': return `Finished. ${where} is yours.`;
       case 'joined': return s.day <= turf.jailedUntil
         ? `Works for you, but he's locked up through day ${turf.jailedUntil}.`
@@ -41,17 +39,17 @@ export function TurfRow({ place, turf, onOpen }: Props) {
 
   return (
     <div className={`turf${turf.status === 'war' ? ' war' : ''}`}>
-      <b>{rival.boss}, {rival.crew}</b>
+      <button className="turf-name" onClick={() => onOpen({ type: 'crewProfile', place })}>{rival.boss}, {rival.crew}</button>
       <small>{line}</small>
       {turf.status !== 'gone' && turf.status !== 'joined' && (
         <>
-          <progress max={100} value={turf.strength} aria-label={`How strong ${rival.crew} are`} />
-          <small>Their strength {turf.strength}, yours {might(s)}</small>
+          <progress max={100} value={crewMight(turf)} aria-label={`How strong ${rival.crew} are`} />
+          <small>Their strength {crewMight(turf)}, yours {might(s)}</small>
         </>
       )}
       {turf.status === 'war' && (
         <div className="button-row">
-          <button disabled={!canHit} onClick={() => play({ type: 'hitCrew', place })}>{canHit ? hitLabel : 'Regrouping'}</button>
+          <button disabled={!canHit} onClick={() => onOpen({ type: 'hitCrew', place })}>{canHit ? 'Hit them' : 'Regrouping'}</button>
           <button disabled={s.cash < peacePrice(turf)} onClick={() => play({ type: 'makePeace', place })}>Make peace, {shortMoney(peacePrice(turf))}</button>
         </div>
       )}
@@ -60,7 +58,7 @@ export function TurfRow({ place, turf, onOpen }: Props) {
           <button className={canJoin(s, turf) ? 'hot' : undefined} disabled={!canJoin(s, turf) || s.cash < joinPrice(turf)} onClick={() => play({ type: 'bringIn', place })}>
             {canJoin(s, turf) ? `Bring him in, ${shortMoney(joinPrice(turf))}` : 'Too strong to bring in'}
           </button>
-          <button disabled={!canHit} onClick={() => play({ type: 'hitCrew', place })}>Break the deal and hit them</button>
+          <button disabled={!canHit} onClick={() => onOpen({ type: 'hitCrew', place })}>Break the deal and hit them</button>
         </div>
       )}
       <SendConsigliere who={place} onOpen={onOpen} />

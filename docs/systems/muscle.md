@@ -10,6 +10,6 @@ Guards protect you, a runner or a driver, up to 3 each. Three new faces every 5 
 
 They keep 2% to 10% of whatever they save.
 
-**What else they're for:** going after robbers, hitting rival crews, leaning on bodega owners and on Voss, hurting whoever set you up, and forcing tenants to pay. Your strongest one always goes.
+**What else they're for:** going after robbers, hitting rival crews, leaning on bodega owners and on Voss, hurting whoever set you up, and forcing tenants to pay. Your strongest one goes, except against a rival crew, where you pick who goes. Those guards are gone for 2 days and can't protect anyone or do anything else until they're back.
 
 If you can't make payroll, all your muscle, drivers and lawyers walk off at once.

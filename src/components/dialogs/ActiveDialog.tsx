@@ -7,6 +7,8 @@ import { HireDialog } from '../crew/HireDialog';
 import { LawyerDialog } from '../crew/LawyerDialog';
 import { RunnerDialog } from '../crew/RunnerDialog';
 import { LotDialog } from '../office/LotDialog';
+import { CrewProfileDialog } from '../turf/CrewProfileDialog';
+import { HitCrewDialog } from '../turf/HitCrewDialog';
 import { SitDownDialog } from '../sitDowns/SitDownDialog';
 import { SupplierDialog } from '../suppliers/SupplierDialog';
 import { GoodStatsDialog } from '../market/GoodStatsDialog';
@@ -68,6 +70,8 @@ export function ActiveDialog({ request, onOpen, onClose }: Props) {
     case 'gift': return <GiftDialog cause={request.cause} charity={request.charity} onClose={() => onOpen({ type: 'town' })} />;
     case 'lawyer': return <LawyerDialog id={request.id} onClose={onClose} />;
     case 'driver': return <DriverDialog id={request.id} onClose={onClose} />;
+    case 'crewProfile': return <CrewProfileDialog place={request.place} onClose={onClose} />;
+    case 'hitCrew': return <HitCrewDialog place={request.place} onClose={onClose} />;
     case 'guard': return <GuardDialog id={request.id} onClose={onClose} />;
     case 'runner': return <RunnerDialog id={request.id} onOpen={onOpen} onClose={onClose} />;
     case 'lot': return <LotDialog id={request.id} onClose={onClose} />;

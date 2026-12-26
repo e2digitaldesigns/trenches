@@ -1,5 +1,5 @@
 import type { MoneyMove } from '../../game/homeBase';
-import type { GoodId, SitDownWho, StockId } from '../../game/types';
+import type { GoodId, PlaceId, SitDownWho, StockId } from '../../game/types';
 
 export type AmountRequest =
   | { type: 'trade'; action: 'buy' | 'sell' | 'drop'; good: GoodId }
@@ -14,6 +14,7 @@ export type AmountRequest =
 export type DialogRequest =
   | AmountRequest
   | { type: 'runner' | 'guard' | 'driver' | 'lawyer'; id: number }
+  | { type: 'crewProfile' | 'hitCrew'; place: PlaceId }
   | { type: 'lot'; id: string }
   | { type: 'supplier'; good: GoodId }
   | { type: 'sitDown'; who: SitDownWho }

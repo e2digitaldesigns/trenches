@@ -1,0 +1,6 @@
+.crew-facts{display:grid;gap:6px;margin:12px 0}
+.crew-facts div{display:flex;justify-content:space-between;gap:16px}
+.crew-facts dt{color:var(--soft)}
+.crew-facts dd{margin:0;font-weight:700;text-align:right}
+.crew-costs{margin:8px 0 0;padding-left:20px;text-align:left}
+.crew-costs li{margin-top:4px}

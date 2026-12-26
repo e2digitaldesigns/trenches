@@ -130,6 +130,8 @@ export interface MuscleCandidate extends Talent {
 
 export interface Guard extends MuscleCandidate {
   guards: GuardPost;
+  /** Out fighting a crew until this day, so they aren't guarding anyone. */
+  awayUntil?: number;
 }
 
 /** A runner got picked up. */
@@ -337,6 +339,10 @@ export interface Turf {
   joinDeal?: TimedDeal;
   /** Your consigliere arranged the split, so it costs you fewer customers. */
   easySplit?: boolean;
+  /** The day their supplier's people show up, once they've called for help in this war. */
+  helpOn?: number;
+  /** Strength their supplier's people add. You have to get through them first. */
+  help?: number;
 }
 
 /** Detective Rusk wants something. */
@@ -518,7 +524,7 @@ export type Notice =
   | { type: 'newCrewRules' }
   | { type: 'rivalBought'; lot: string }
   | { type: 'stockTip'; stock: StockId }
-  | { type: 'turfHit' | 'crewArrest' | 'pulledOver'; line: string }
+  | { type: 'turfHit' | 'turfHelp' | 'crewArrest' | 'pulledOver'; line: string }
   | { type: 'copStop' }
   | { type: 'raid'; line: string }
   | { type: 'wrongPerson'; line: string };

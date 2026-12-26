@@ -67,7 +67,8 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
     case 'raid': return { title: 'Somebody talked', button: 'Got it', line: s.town.setUp && !s.town.setUp.suspect && !s.town.setUp.lead ? `${notice.line} You can find out who under "Somebody set you up" on the street.` : notice.line };
     case 'wrongPerson': return { title: 'You got the wrong person', button: 'Got it', line: notice.line };
     case 'copStop': return { title: `${COP} stopped you`, button: 'Keep moving', line: `He went through your coat and found nothing, so he let you go. No star, no arrest. Carrying product is what gets you chased.` };
-    case 'turfHit': return { title: 'Another crew hit your runner', button: 'Got it', line: notice.line };
+    case 'turfHit': return { title: 'Another crew hit you', button: 'Got it', line: notice.line };
+    case 'turfHelp': return { title: 'They called for help', button: 'Got it', line: notice.line };
     case 'crewArrest': return { title: 'One of your crews got picked up', button: 'Got it', line: notice.line };
     case 'pulledOver': return { title: 'The cops stopped your driver', button: 'Got it', line: `${notice.line} Smart drivers get pulled over less, and calm ones talk their way out.` };
     case 'sitDown':

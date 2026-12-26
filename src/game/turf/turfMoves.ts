@@ -1,6 +1,7 @@
 import { CREW_PRICES, TURF, rivalAt } from '../config/turf';
 import { RULES } from '../config/rules';
 import { placeById } from '../config/places';
+import { guardsAround } from '../crew/muscle';
 import { recall } from '../crew/posts';
 import { steady } from '../crew/ratings';
 import { money } from '../format';
@@ -50,28 +51,39 @@ function goToWar(s: GameState, place: PlaceId) {
   delete turf.cutDeal;
   delete turf.joinDeal;
   delete turf.easySplit;
-  say(s, `You're at war with ${rivalAt(place)!.crew} in ${where(place)}. They'll undercut your runners and come for them.`, 'bad');
+  delete turf.helpOn;
+  delete turf.help;
+  say(s, `You're at war with ${rivalAt(place)!.crew} in ${where(place)}. They'll undercut your runners there, and come for you and yours anywhere.`, 'bad');
 }
 
-/** Send your muscle after a crew. It breaks any deal you had, and every hit brings the cops. */
-export function hitCrew(s: GameState, place: PlaceId): boolean {
+/** Send guards after a crew. They're gone for a couple of days, it breaks any deal you had, and every hit brings the cops. */
+export function hitCrew(s: GameState, place: PlaceId, ids?: readonly number[]): boolean {
   const turf = turfAt(s, place);
   const rival = rivalAt(place);
   if (!turf || !rival || turf.status === 'quiet' || turf.status === 'gone' || turf.status === 'joined' || s.day < turf.nextHit) return false;
+  const around = guardsAround(s);
+  const team = ids ? around.filter(g => ids.includes(g.id)) : around;
+  if (ids && team.length !== ids.length) return false;
   if (turf.status !== 'war') goToWar(s, place);
   breakTalks(s, place);
   turf.nextHit = s.day + TURF.hitGap;
   s.record.crewHits++;
   s.stars = Math.min(RULES.maxStars, s.stars + TURF.hitStars);
-  if (chance(s, hitOdds(s, turf))) {
-    turf.strength = Math.max(0, turf.strength - between(s, TURF.hitDamage[0], TURF.hitDamage[1]));
+  const won = chance(s, hitOdds(s, turf, team));
+  for (const g of team) g.awayUntil = turf.nextHit;
+  if (won) {
+    // Their supplier's people take it first.
+    const damage = between(s, TURF.hitDamage[0], TURF.hitDamage[1]);
+    const blocked = Math.min(turf.help ?? 0, damage);
+    if (blocked) turf.help! -= blocked;
+    turf.strength = Math.max(0, turf.strength - (damage - blocked));
     changeRespect(s, 1, place);
     if (turf.strength > 0) say(s, `Your people hit ${rival.crew} hard. They're weaker now, and the cops heard every shot.`, 'good');
     else takeOver(s, place);
     return true;
   }
   // Someone with nerve holds their ground and walks out of there.
-  const last = s.muscle.length ? pick(s, s.muscle) : null;
+  const last = team.length ? pick(s, team) : null;
   const lost = last && chance(s, TURF.lostGuard * steady(last.nerve)) ? last : null;
   if (lost) s.muscle = s.muscle.filter(m => m !== lost);
   changeRespect(s, -1, place);

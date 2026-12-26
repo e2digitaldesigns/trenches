@@ -20,12 +20,13 @@ export const ALERTS: readonly { type: AlertType; label: string }[] = [
   { type: 'runnerQuit', label: 'A runner quits' },
   { type: 'raid', label: 'The cops raid your stash' },
   { type: 'copStop', label: 'A cop stops you with an empty coat' },
-  { type: 'turfHit', label: 'Another crew hits your runner' },
+  { type: 'turfHit', label: 'Another crew hits you, a runner or your stash' },
+  { type: 'turfHelp', label: 'A crew at war with you calls for help' },
   { type: 'pulledOver', label: 'The cops take a load off one of your drivers' },
   { type: 'crewArrest', label: 'A crew that works for you gets arrested' },
 ];
 
-const ALL_ON: AlertSettings = { mugged: true, found: true, payback: true, protected: true, freed: true, runnerQuit: true, supplierHit: true, rivalBought: true, stockTip: true, turfHit: true, crewArrest: true, pulledOver: true, copStop: true, raid: true };
+const ALL_ON: AlertSettings = { mugged: true, found: true, payback: true, protected: true, freed: true, runnerQuit: true, supplierHit: true, rivalBought: true, stockTip: true, turfHit: true, turfHelp: true, crewArrest: true, pulledOver: true, copStop: true, raid: true };
 
 export const loadAlertSettings = (): AlertSettings => ({ ...ALL_ON, ...(read('alerts') as Partial<AlertSettings> | null) });
 export const saveAlertSettings = (settings: AlertSettings) => write('alerts', settings);

@@ -79,7 +79,9 @@ export type CrewMove =
   | { type: 'buyRoom' | 'hireLawyer' | 'hireConsigliere' | 'fireConsigliere' }
   | { type: 'takeTip'; index: number }
   | { type: 'sendConsigliere'; who: SitDownWho; ask: Ask }
-  | { type: 'hitCrew' | 'makePeace' | 'bringIn'; place: PlaceId }
+  | { type: 'makePeace' | 'bringIn'; place: PlaceId }
+  /** Without a list, everyone who's around goes. */
+  | { type: 'hitCrew'; place: PlaceId; guards?: number[] }
   | { type: 'crewPrice'; place: PlaceId; price: Rent };
 
 export type EstateMove =
@@ -191,7 +193,7 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'sendConsigliere': return sendConsigliere(s, move.who, move.ask);
     case 'takeTip': return takeTip(s, move.index);
     case 'guard': return setGuard(s, move.id, move.who);
-    case 'hitCrew': return hitCrew(s, move.place);
+    case 'hitCrew': return hitCrew(s, move.place, move.guards);
     case 'makePeace': return makePeace(s, move.place);
     case 'bringIn': return bringIn(s, move.place);
     case 'crewPrice': return setCrewPrice(s, move.place, move.price);

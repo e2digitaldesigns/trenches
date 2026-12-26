@@ -33,7 +33,7 @@ export function TurfDialog({ meeting: { place } }: Props) {
         <button onClick={() => play({ type: 'turf', choice: 'refuse' })}>Tell him to get lost</button>
       </div>
       <p className="hint">
-        Splitting is free, but your runners here sell {Math.round((1 - TURF.split) * 100)}% less. Telling him no means war: he undercuts you, goes after your runners, and every fight brings the cops. Once you're strong enough, you can take him out or bring him in to work for you.
+        Splitting is free, but your runners here sell {Math.round((1 - TURF.split) * 100)}% less. Telling him no means war: he undercuts you here, comes for you, your runners and your stash anywhere in the city, and every fight brings the cops. If he's losing, his supplier sends people. Once you're strong enough, you can take him out or bring him in to work for you.
       </p>
     </Dialog>
   );
