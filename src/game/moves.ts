@@ -40,7 +40,8 @@ import { order } from './suppliers/order';
 import { answerDue, type DueChoice } from './suppliers/reckoning';
 import { buy, drop, sell, tossGun } from './trade';
 import { travel } from './travel';
-import { answerTurf, bringIn, hitCrew, makePeace, setCrewPrice, type TurfChoice } from './turf/turfMoves';
+import { putMoneyOut, type AskAbout } from './turf/streetMoney';
+import { answerTurf, believe, bringIn, hitCrew, makePeace, setCrewPrice, type TurfChoice } from './turf/turfMoves';
 import { toggleManagers } from './wall/managers';
 import { buyPaper, printCorrection, printTip, runStory } from './wall/paper';
 import { answerSec, type SecChoice } from './wall/sec';
@@ -80,6 +81,10 @@ export type CrewMove =
   | { type: 'takeTip'; index: number }
   | { type: 'sendConsigliere'; who: SitDownWho; ask: Ask }
   | { type: 'makePeace' | 'bringIn'; place: PlaceId }
+  /** Pay around to find out about a crew, or why you lost to them. */
+  | { type: 'streetMoney'; place: PlaceId; about: AskAbout; amount: number }
+  /** Which report on a crew to go by. Null for the newest. */
+  | { type: 'trustReport'; place: PlaceId; id: number | null }
   /** Without a list, everyone who's around goes. */
   | { type: 'hitCrew'; place: PlaceId; guards?: number[] }
   | { type: 'crewPrice'; place: PlaceId; price: Rent };
@@ -196,6 +201,8 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'hitCrew': return hitCrew(s, move.place, move.guards);
     case 'makePeace': return makePeace(s, move.place);
     case 'bringIn': return bringIn(s, move.place);
+    case 'streetMoney': return putMoneyOut(s, move.place, move.about, move.amount);
+    case 'trustReport': return believe(s, move.place, move.id);
     case 'crewPrice': return setCrewPrice(s, move.place, move.price);
     default: return manageEstate(s, move);
   }

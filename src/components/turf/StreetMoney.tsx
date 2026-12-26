@@ -1,0 +1,39 @@
+import { useState } from 'react';
+import { STREET_MONEY } from '../../game/config/turf';
+import { money, wholePercent } from '../../game/format';
+import { leastOffer, quality, seriousOffer, type AskAbout } from '../../game/turf/streetMoney';
+import type { PlaceId } from '../../game/types';
+import { useGame } from '../../state/useGame';
+import { capAmount } from '../common/capAmount';
+import './StreetMoney.css';
+
+interface Props {
+  place: PlaceId;
+  about: AskAbout;
+}
+
+const BUTTON: Record<AskAbout, string> = { crew: 'Put money on the street', loss: 'Find out what went wrong' };
+
+/** Name an amount, and see how much it gets you before you pay. */
+export function StreetMoney({ place, about }: Props) {
+  const { state: s, play } = useGame();
+  const funds = s.cash + s.bank;
+  const [serious, least] = [seriousOffer(s, about), leastOffer(s, about)];
+  const [typed, setTyped] = useState(() => String(Math.min(serious, funds)));
+  const offer = Number(typed) || 0;
+  const { half, truth } = quality(offer / serious);
+  const hint = funds < least
+    ? `Nobody talks for less than ${money(least)}.`
+    : offer < least
+      ? `Nobody talks for less than ${money(least)}. Around ${money(serious)} is a serious offer.`
+      : `Each answer is right about ${wholePercent(truth)} of the time, and their strength comes back about ${half * 2} wide. ${offer >= serious * STREET_MONEY.most ? 'More money than this gets you nothing extra.' : `${money(serious)} is a serious offer, and ${money(serious * STREET_MONEY.most)} gets you the best there is.`}`;
+  return (
+    <div className="street-money">
+      <div className="street-offer">
+        <label>How much?<input inputMode="numeric" autoComplete="off" value={typed} onChange={e => setTyped(capAmount(e.target.value, funds))} /></label>
+        <button className="hot" disabled={offer < least || funds < offer} onClick={() => play({ type: 'streetMoney', place, about, amount: offer })}>{BUTTON[about]}</button>
+      </div>
+      <p className="hint">{hint}</p>
+    </div>
+  );
+}

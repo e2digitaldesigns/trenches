@@ -6,9 +6,11 @@ import { backupRange, helpRange, isKnown, reachRange, strengthRange } from '../.
 import { might } from '../../game/turf/might';
 import { peacePrice, turfAt } from '../../game/turf/turf';
 import type { GameState, PlaceId, Turf } from '../../game/types';
+import { incomeReport } from '../../game/turf/reports';
 import { useGame } from '../../state/useGame';
 import { Dialog } from '../dialogs/Dialog';
 import './CrewProfileDialog.css';
+import { CrewTalk } from './CrewTalk';
 
 interface Props {
   place: PlaceId;
@@ -47,11 +49,13 @@ export function CrewProfileDialog({ place, onClose }: Props) {
   const { status } = turf;
   const over = status === 'gone' || status === 'joined';
   const [reach, backup] = [reachRange(s, place, turf), backupRange(turf)];
+  const income = incomeReport(s, turf)?.income;
   const facts = [
     { name: 'Runs', value: where },
     { name: 'Sells', value: goodById(rival.good).name },
     { name: 'With you', value: STANDING[status] },
     { name: 'Strength', value: status === 'gone' ? 'None left' : strengthText(s, turf) },
+    ...(over || isKnown(turf) ? [] : [{ name: 'Make a week', value: income ? `${rangeText(income, shortMoney)}, you think` : 'Not enough information' }]),
     ...(over ? [] : [{ name: 'Supplier', value: supplierLine(turf) }, { name: 'Your strength', value: `${might(s)} with every guard` }]),
   ];
   return (
@@ -59,7 +63,8 @@ export function CrewProfileDialog({ place, onClose }: Props) {
       <h2>{rival.boss}, {rival.crew}</h2>
       <p>{rival.about}</p>
       <dl className="crew-facts">{facts.map(({ name, value }) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
-      {!isKnown(turf) && <p className="hint">{strengthRange(s, turf) || backupRange(turf) ? 'Any number here is your best guess. It can be wrong, and it gets old.' : "You only know what you've seen for yourself. Beat them in a fight and your people get a look at them."}</p>}
+      {!isKnown(turf) && <p className="hint">{strengthRange(s, turf) || backupRange(turf) ? 'Any number here is your best guess. It can be wrong, and it gets old.' : 'Pay around to find out more, or beat them in a fight and your people get a look at them.'}</p>}
+      {!isKnown(turf) && <CrewTalk place={place} turf={turf} />}
       {!over && (
         <>
           <h3>{status === 'war' ? 'What this war can cost you' : 'What a war could cost you'}</h3>

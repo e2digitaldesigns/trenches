@@ -1,0 +1,12 @@
+.reports{display:grid;gap:8px;margin-top:10px}
+.report{padding:10px 12px;border:2px solid var(--line);border-radius:6px}
+.report.in-use{border-color:var(--ink)}
+.report.over{opacity:.65}
+.report p{margin:0}
+.report .report-who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.report-who span,.report small{font-size:14px;color:var(--soft)}
+.report small{display:block}
+.report .report-using{color:var(--ink);font-weight:700}
+.report .crew-facts{margin:6px 0}
+.report button{width:100%;margin-top:6px}
+.reports-newest{width:100%;margin-top:10px}

@@ -11,8 +11,9 @@ import { changeRespect, scareThieves } from '../respect';
 import { between, chance, pick, spread } from '../rng';
 import { breakTalks } from '../sitDowns/sitDown';
 import type { GameState, PlaceId, Rent, TurfMeeting } from '../types';
-import { lookAfterWin, turnedDown } from './guess';
+import { crewRange, lookAfterWin, turnedDown } from './guess';
 import { might } from './might';
+import { trustReport } from './reports';
 import { canAskToJoin, hitOdds, joinPrice, peacePrice, turfAt, wouldJoin } from './turf';
 
 export type TurfChoice = 'pay' | 'split' | 'refuse' | 'leave';
@@ -72,6 +73,7 @@ export function hitCrew(s: GameState, place: PlaceId, ids?: readonly number[]): 
   turf.nextHit = s.day + TURF.hitGap;
   s.record.crewHits++;
   s.stars = Math.min(RULES.maxStars, s.stars + TURF.hitStars);
+  const lost = { day: s.day, strength: turf.strength, help: turf.help ?? 0, yours: might(s, team), thought: crewRange(s, turf) };
   const won = chance(s, hitOdds(s, turf, team));
   for (const g of team) g.awayUntil = turf.nextHit;
   if (won) {
@@ -89,10 +91,11 @@ export function hitCrew(s: GameState, place: PlaceId, ids?: readonly number[]): 
   }
   // Someone with nerve holds their ground and walks out of there.
   const last = team.length ? pick(s, team) : null;
-  const lost = last && chance(s, TURF.lostGuard * steady(last.nerve)) ? last : null;
-  if (lost) s.muscle = s.muscle.filter(m => m !== lost);
+  const dead = last && chance(s, TURF.lostGuard * steady(last.nerve)) ? last : null;
+  if (dead) s.muscle = s.muscle.filter(m => m !== dead);
+  turf.lost = lost;
   changeRespect(s, -1, place);
-  say(s, `${rival.crew} saw you coming.${lost ? ` ${lost.name} didn't make it back.` : ' Your people got out, barely.'} ${placeById(place).name} thinks you're weak.`, 'bad');
+  say(s, `${rival.crew} saw you coming.${dead ? ` ${dead.name} didn't make it back.` : ' Your people got out, barely.'} ${placeById(place).name} thinks you're weak.`, 'bad');
   return true;
 }
 
@@ -125,7 +128,7 @@ export function bringIn(s: GameState, place: PlaceId): boolean {
   if (s.cash < price) return false;
   if (!wouldJoin(s, turf)) {
     turf.joinAgain = s.day + TURF.joinRefused;
-    turnedDown(s, turf, might(s));
+    turnedDown(turf, might(s));
     const { boss } = rivalAt(place)!;
     const line = `${boss} laughed at you. "Work for you? My crew is bigger than yours." Don't ask again until day ${turf.joinAgain}.`;
     say(s, line, 'bad');
@@ -146,4 +149,10 @@ export function setCrewPrice(s: GameState, place: PlaceId, price: Rent): boolean
   turf.price = price;
   say(s, `${rivalAt(place)!.boss} pays a ${CREW_PRICES[price].label.toLowerCase()} price now.`);
   return true;
+}
+
+/** Pick which report on a crew to go by. */
+export function believe(s: GameState, place: PlaceId, id: number | null): boolean {
+  const turf = turfAt(s, place);
+  return !!turf && trustReport(s, turf, id);
 }

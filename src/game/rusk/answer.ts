@@ -45,7 +45,7 @@ function weaken(s: GameState, meeting: RuskMeeting, by: number) {
   const turf = meeting.place && s.turf[meeting.place];
   if (!turf) return;
   turf.strength = Math.max(1, turf.strength - by);
-  guessWeaker(s, turf, by);
+  guessWeaker(turf, by);
 }
 
 

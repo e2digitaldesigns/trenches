@@ -1,12 +1,12 @@
 # Plan: a dossier on every crew
 
-**Status:** iCon's idea, December 26, 2026. Step 1 is built: hidden strength, the guess, and prices that don't give it away. See [systems/rival-crews.md](../systems/rival-crews.md). The rest is below, with iCon's answers from December 26. Lines marked *(suggested)* haven't been agreed to yet.
+**Status:** iCon's idea, December 26, 2026. Step 1 is built: hidden strength, the guess, and prices that don't give it away. So is the first part of step 2: money on the street, finding out why you lost, and the list of reports. See [systems/rival-crews.md](../systems/rival-crews.md). The rest is below, with iCon's answers from December 26. Lines marked *(suggested)* haven't been agreed to yet.
 
 **Why:** you have to be able to lose a war. You go to war on what you think you know.
 
 ## Build order
 
-2. Money on the street, Rusk, the consigliere and the neighborhood as ways to learn more. Information gets old.
+2. Rusk, the consigliere and the neighborhood as ways to learn more. Their reports go on the same list as the ones you pay for.
 3. Talking to their runners, informants getting caught, and being fed fake numbers.
 4. Connections, and people who know somebody on the other side.
 
@@ -31,18 +31,8 @@
 | Detective Rusk | What the cops have on them. He lies when he's angry with you |
 | Your consigliere | What he hears. Right as often as his other advice |
 | The neighborhood | What people there have seen. More of it where you have respect |
-| Money on the street | You pay around and see who talks. You don't have to be at war |
 | Their runners | You send muscle to talk to one |
 | Your own people | Someone who knows somebody on the inside |
-
-## Money on the street
-
-Works like paying to find out who set you up at a bodega: you put money out, and people come back with what they've heard.
-
-- You can do it for any crew, any time. You don't have to be at war.
-- After you lose a fight, you can do it to find out what went wrong, like whether they had more people than you thought, or a supplier behind them.
-- More money gets you more, and better connections make it go further.
-- Some of what you hear is wrong.
 
 ## Talking to one of their runners
 
@@ -65,6 +55,7 @@ Guards you put on them make getting caught less likely.
 
 A new rating for your people: who they know. Better connections make it easier to get information.
 
+- **They make money on the street go further.**
 - **Lawyers** have them, and so can your consigliere, runners and the rest of the crew.
 - **Somebody who knows somebody.** Your runner might know a person in the Lenox Kings. Then you have a way in, and you can offer that person money or protection to talk.
 - **It's any relationship, not just family.** Brothers, cousins, old friends, or kids from the same middle school where one stood up for the other against a bully.

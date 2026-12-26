@@ -19,6 +19,8 @@ import { countSales } from '../suppliers/sales';
 import { marketPrice } from '../supplyDemand';
 import type { GameState, GoodId, PlaceId, Runner, Turf } from '../types';
 import { backupRange } from './guess';
+import { addReport } from './reports';
+import { streetTalkDay } from './streetMoney';
 import { reachOdds } from './turf';
 
 const PLACES: readonly PlaceId[] = ['harlem', 'park', 'midtown', 'brooklyn', 'coney'];
@@ -31,6 +33,7 @@ export function turfDay(s: GameState) {
     if (!turf) continue;
     endDeals(s, turf);
     closeBooks(s, turf);
+    streetTalkDay(s, place, turf);
     const runners = s.crew.filter(r => r.post?.place === place && r.post.stock > 0);
     if (turf.status === 'quiet' && runners.length && !s.pending.some(p => p.type === 'turf')) s.pending.push({ type: 'turf', place });
     // Nobody shoots while your consigliere is at the table.
@@ -57,8 +60,7 @@ function endDeals(s: GameState, turf: Turf) {
 function closeBooks(s: GameState, turf: Turf) {
   if (!turf.open || turf.status === 'war') return;
   delete turf.open;
-  turf.guess = { range: [turf.strength, turf.strength], on: s.day };
-  turf.backupGuess = [turf.backup, turf.backup];
+  addReport(turf, { from: 'fight', who: 'Your people saw it', day: s.day, about: s.day, strength: [turf.strength, turf.strength], backup: [turf.backup, turf.backup] });
 }
 
 /** A crew at war goes after one of your runners. */

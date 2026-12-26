@@ -62,6 +62,33 @@ export const INTEL = {
   widest: 35,
   /** They could have hired since you last looked, so the top goes up this much a day. More for a crew that's building back up. */
   growsPerDay: 0.25, growsAfterWar: 0.5,
+  /** What a crew makes changes too, so nobody goes by an answer older than this many days. */
+  incomeDays: 30,
+  /** Reports you keep on each crew, newest first. */
+  kept: 10,
+} as const;
+
+/** Paying around to find out about a crew. The price is the same for all of them, or it would give them away. */
+export const STREET_MONEY = {
+  /** A serious offer is this share of what you're worth, within these limits. */
+  share: 0.03, ask: [10000, 100000],
+  /** Nobody opens their mouth for less than this share of a serious offer. More than the most buys nothing extra. */
+  least: 0.1, most: 2,
+  /** What you get for next to nothing, for a serious offer, and for the most: how far a range goes either side, the same for what they make as a share, and how often each answer is right. */
+  little: { half: 15, incomeHalf: 0.3, truth: 0.5 },
+  serious: { half: 12, incomeHalf: 0.2, truth: 0.75 },
+  top: { half: 7, incomeHalf: 0.1, truth: 0.9 },
+  /** How far off a wrong answer is, at least and at most, and the lowest and highest it can land. Always enough that the real number isn't in it. */
+  wrong: {
+    strength: { off: [25, 50], within: [15, Infinity] },
+    backup: { off: [20, 35], within: [15, 75] },
+    /** What they make, compared with the truth. */
+    income: [[0.4, 0.6], [1.6, 2.2]],
+  },
+  /** Days before people come back, and before you can ask about the same crew again. */
+  days: 1, wait: 3,
+  /** After you lose a fight, you can find out why for this many days, at this share of the price. People saw it. */
+  loss: { days: 7, price: 0.5 },
 } as const;
 
 /** What you charge a crew that works for you, as a share of the street price, and how it moves their loyalty each day. */

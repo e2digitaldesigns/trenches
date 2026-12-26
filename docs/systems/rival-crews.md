@@ -22,17 +22,57 @@ Every new game rolls all five crews again, the same way for each, so any of them
 
 - **Win a fight and your people get a look at them.** Then you see a range about 24 wide, like "You think they're 41 to 65", and odds to go with it. About 1 time in 7, the real number isn't in it.
 - If their supplier's people are there, you have to get through them first, so that's who you get a look at.
-- **Losing tells you nothing.** Your people barely got out.
+- **Pay around** and people tell you what they've heard. See [Money on the street](#money-on-the-street).
+- **Losing tells you nothing** by itself. Your people barely got out. You can pay to find out why.
 - **If a boss turns you down for being weaker,** you know he's stronger than you were that day, and nothing else.
-- If you have a range and Rusk weakens the crew, the range drops by the same amount.
+- If Rusk weakens a crew, everything you've heard about their strength drops by the same amount.
 - **It gets old.** The top goes up 1 point every 2 days once you've been to war with them, because they could be hiring. Once a range is more than 35 wide, about 3 weeks after a fight, it's no use, and you're back to not enough information.
-- There's no other way to find out yet. That's [planning/crew-dossier.md](../planning/crew-dossier.md).
+- What's still to come is in [planning/crew-dossier.md](../planning/crew-dossier.md).
 
 You do see the real number for a crew that works for you.
 
 **Games from before this.** Every crew stays as strong as it was, and you stop seeing the number. A war that was already going still shows the real numbers until it ends.
 
-**Their profile.** Click a crew's name to see who they are, what they sell, what you know about their strength and their supplier, and what a war with them could cost you.
+**Their profile.** Click a crew's name to see who they are, what they sell, what you know about their strength, what they make and their supplier, everything you've heard, and what a war with them could cost you.
+
+## Money on the street
+
+In a crew's profile, you can put money on the street and see who talks. It works for any crew, at war or not, but not one that works for you or is finished. The next day somebody tells you three things: how strong they are, what they make in a week, and how many people their supplier could send.
+
+**What it costs.** A serious offer is 3% of what you're worth, from $10,000 to $100,000. It's the same for every crew, so the price tells you nothing. You pick the amount, and nobody talks for less than a tenth of a serious offer. It comes out of your cash first, then the bank.
+
+| You put up | Range on strength and supplier | Range on what they make | Each answer is right |
+| --- | --- | --- | --- |
+| A tenth of a serious offer | About 30 wide | About 29% either way | 53% of the time |
+| A serious offer | 24 wide | 20% either way | 75% |
+| Double or more | 14 wide | 10% either way | 90% |
+
+You see the odds before you pay. After that, nothing tells you which answers were wrong.
+
+- **Each answer is right or wrong separately.** Somebody can be right about their strength and wrong about their supplier.
+- **A wrong one is far off:** 25 to 50 on strength, 20 to 35 on their supplier, and about half or double on what they make.
+- **You can ask about the same crew every 3 days,** and about different crews on the same day. Somebody new talks each time.
+- **The crew never finds out you asked.**
+
+### Finding out why you lost
+
+For 7 days after you lose a fight, you can pay to find out what went wrong. It costs half as much, because people saw it, and it doesn't count toward the 3 days. The next day you hear how strong they were in that fight, and one of these:
+
+- They had more people than you thought.
+- They were stronger than the people you sent.
+- You could have taken them alone, but their supplier's people were there.
+- You were stronger, and just got unlucky.
+
+If their supplier's people were there and you hadn't beaten any of them yet, you hear how many there were too. It can be wrong as often as anything else you pay for, and a wrong number comes with the wrong reason.
+
+### Who to believe
+
+The profile keeps the last 10 reports on each crew, with who said it and what day. What your own people saw in a fight you won is on the list too.
+
+- **The game uses the newest one** for their strength and your odds, until you press **Go with this one** on another. Then it sticks with that one until it gets too old or you beat them in a fight.
+- **Strength gets old** the same way as a look after a fight. Old reports stay on the list, but you can't use them for strength. What they make is good for 30 days. What their supplier can send never changes.
+- **Beating them** makes everything you heard before about their strength useless, because they're weaker now.
+- **If a boss turned you down,** any report that says he's weaker than that is marked as wrong. That's the only time the game tells you.
 
 ## How they grow
 

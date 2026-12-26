@@ -332,9 +332,16 @@ export interface Turf {
   slump: number;
   /** Strength their supplier can send in a war. Players never meet these suppliers. */
   backup: number;
-  /** What you think you know, if you've found anything out. */
-  guess?: Guess;
-  backupGuess?: Range;
+  /** Everything you've been told or seen about them, newest first. Nothing in here says which ones are wrong. */
+  reports?: CrewReport[];
+  /** The report you decided to go with. Without one, it's the newest. */
+  trusted?: number;
+  /** Money you put on the street about them, and the first day you can do it again. */
+  asking?: StreetOffer;
+  askAgain?: number;
+  /** The last fight you lost to them, and money you put up to find out why. */
+  lost?: LostFight;
+  askingWhy?: StreetOffer;
   /** He turned you down when you were this strong, so he's stronger than that. */
   above?: number;
   /** A war from before strength was hidden. You see the real numbers until it's over. */
@@ -367,10 +374,45 @@ export interface Turf {
 /** Lowest and highest it could be, as far as you know. */
 export type Range = readonly [low: number, high: number];
 
-/** A range you had on some day. It gets old. */
-export interface Guess {
-  range: Range;
-  on: number;
+/** Somebody's word on a crew. */
+export interface CrewReport {
+  id: number;
+  /** Your own people after a win, somebody you paid, or somebody who saw you lose. */
+  from: 'fight' | 'street' | 'loss';
+  who: string;
+  /** The day you heard it, and the day it's about. */
+  day: number;
+  about: number;
+  strength?: Range;
+  /** What they make in a week. */
+  income?: Range;
+  /** What their supplier can send. */
+  backup?: Range;
+  /** What was left of their supplier's people after you beat some of them. */
+  left?: Range;
+  why?: LossReason;
+  /** You've beaten them since, so their strength isn't this anymore. */
+  beaten?: boolean;
+}
+
+/** They had more people than you thought, more than you sent, their supplier's people were there, or you got unlucky. */
+export type LossReason = 'surprise' | 'bigger' | 'help' | 'luck';
+
+/** Money on the street. Size is how it compares with a serious offer. */
+export interface StreetOffer {
+  size: number;
+  due: number;
+}
+
+/** What you were up against the last time you lost. */
+export interface LostFight {
+  day: number;
+  strength: number;
+  help: number;
+  yours: number;
+  /** What you thought you were up against. */
+  thought: Range | null;
+  beaten?: boolean;
 }
 
 /** Detective Rusk wants something. */
@@ -552,7 +594,7 @@ export type Notice =
   | { type: 'newCrewRules' }
   | { type: 'rivalBought'; lot: string }
   | { type: 'stockTip'; stock: StockId }
-  | { type: 'turfHit' | 'turfHelp' | 'crewArrest' | 'joinRefused' | 'pulledOver'; line: string }
+  | { type: 'turfHit' | 'turfHelp' | 'crewArrest' | 'joinRefused' | 'crewTalk' | 'pulledOver'; line: string }
   | { type: 'copStop' }
   | { type: 'raid'; line: string }
   | { type: 'wrongPerson'; line: string };

@@ -6,7 +6,7 @@ import { restoreRun } from '../src/game/restoreRun';
 import { startRun } from '../src/game/run';
 import { backupRange, crewRange, isKnown, look, oddsRange, reachRange, strengthRange, turnedDown } from '../src/game/turf/guess';
 import { joinPrice, newTurf, peacePrice } from '../src/game/turf/turf';
-import type { GameState, Guard, Turf } from '../src/game/types';
+import type { CrewReport, GameState, Guard, Turf } from '../src/game/types';
 import { talent } from './people';
 
 const crews = Array.from({ length: 2000 }, (_, seed) => Object.values(newTurf(seed))).flat();
@@ -37,7 +37,7 @@ describe('a new game', () => {
 });
 
 describe('what you think you know', () => {
-  const known = { range: [40, 64], on: 20 } as const;
+  const known: CrewReport = { id: 1, from: 'fight', who: 'Your people', day: 20, about: 20, strength: [40, 64] };
 
   test('is close when you get a look, and usually right', () => {
     const looks = Array.from({ length: 2000 }, (_, i) => look({ rng: i * 7919 }, 60));
@@ -48,13 +48,13 @@ describe('what you think you know', () => {
   });
 
   test('gets old, until you do not know enough again', () => {
-    const s = game({ guess: known, warred: true });
+    const s = game({ reports: [known], warred: true });
     const on = (day: number) => strengthRange({ ...s, day }, s.turf.harlem!);
     expect([on(20), on(30), on(42), on(44)]).toEqual([[40, 64], [40, 69], [40, 75], null]);
   });
 
   test('the odds are a range too, worst case first', () => {
-    const s = game({ guess: known }, { muscle: [guard(1)] });
+    const s = game({ reports: [known] }, { muscle: [guard(1)] });
     const [worst, best] = oddsRange(s, s.turf.harlem!, s.muscle)!;
     expect(worst).toBeLessThan(best);
     expect(best).toBeLessThanOrEqual(TURF.bestOdds);
@@ -77,8 +77,8 @@ describe('what you think you know', () => {
   test('their supplier\u2019s people come first', () => {
     const s = game({ status: 'war', strength: 95, start: 95, helpOn: 19, help: 60, backup: 60 }, team);
     for (const a of hits(s).filter(a => a.turf.harlem!.help! < 60)) {
-      const { helpGuess, guess } = a.turf.harlem!;
-      expect([helpGuess !== undefined, guess]).toEqual([true, undefined]);
+      const { helpGuess, reports } = a.turf.harlem!;
+      expect([helpGuess !== undefined, reports!.map(r => r.strength)]).toEqual([true, [undefined]]);
       expect(crewRange(a, a.turf.harlem!)).toBeNull();
     }
     const last = hits(game({ ...s.turf.harlem!, help: 1 }, team)).filter(a => a.turf.harlem!.help === 0);
@@ -87,15 +87,15 @@ describe('what you think you know', () => {
   });
 
   test('being turned down tells you one thing', () => {
-    const s = game({ guess: known });
-    turnedDown(s, s.turf.harlem!, 50);
+    const s = game({ reports: [known] });
+    turnedDown(s.turf.harlem!, 50);
     expect([strengthRange(s, s.turf.harlem!), s.turf.harlem!.above]).toEqual([[51, 64], 50]);
-    turnedDown(s, s.turf.harlem!, 70);
+    turnedDown(s.turf.harlem!, 70);
     expect([strengthRange(s, s.turf.harlem!), s.turf.harlem!.above]).toEqual([null, 70]);
   });
 
   test('wide guesses from the first try at this count as nothing', () => {
-    const s = game({ guess: { range: [22, 92], on: 20 } });
+    const s = game({ reports: [{ ...known, strength: [22, 92] }] });
     expect(INTEL.widest).toBeLessThan(70);
     expect(strengthRange(s, s.turf.harlem!)).toBeNull();
   });
