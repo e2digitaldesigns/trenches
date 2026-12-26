@@ -11,7 +11,7 @@ import { crewStock } from '../src/game/selectors';
 import { bodegaValue } from '../src/game/town/bodegas';
 import type { GameState } from '../src/game/types';
 import { playMove, replay, startRun } from '../src/game/run';
-import { talent } from './people';
+import { counsel, talent } from './people';
 
 /** Everything you have, with product counted at what it cost. */
 const equity = (s: GameState) => s.cash + s.bank - s.debt + crewStock(s) + bodegaValue(s) + GOODS.reduce((sum, g) => sum + s.bag[g.id] * s.paid[g.id] + s.stash[g.id] * s.stashPaid[g.id], 0)
@@ -31,7 +31,7 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
   const stock = pick(dice, COMPANIES).id;
   return pick<Move>(dice, [
     { type: 'travel', to: place }, { type: 'travel', to: place }, { type: 'buy', good, qty: 50 }, { type: 'sell', good, qty: 50 },
-    { type: 'hire', id }, { type: 'fire', id }, { type: 'raise', id }, { type: 'recall', id }, { type: 'checkBooks', id }, { type: 'promote', id }, { type: 'buyRoom' }, { type: 'hireLawyer' }, { type: 'fireLawyer' }, { type: 'hireConsigliere' }, { type: 'takeTip', index: between(dice, 0, 4) }, { type: 'takeTip', index: 0 }, ...(chance(dice, 0.1) ? [{ type: 'fireConsigliere' as const }] : []), { type: 'buyStashSpace' },
+    { type: 'hire', id }, { type: 'fire', id }, { type: 'raise', id }, { type: 'recall', id }, { type: 'checkBooks', id }, { type: 'promote', id }, { type: 'buyRoom' }, { type: 'hireLawyer' }, ...(chance(dice, 0.2) ? [{ type: 'fireLawyer' as const, id: pick(dice, s.lawyers)?.id ?? 0 }] : []), { type: 'hireConsigliere' }, { type: 'takeTip', index: between(dice, 0, 4) }, { type: 'takeTip', index: 0 }, ...(chance(dice, 0.1) ? [{ type: 'fireConsigliere' as const }] : []), { type: 'buyStashSpace' },
     { type: 'endDay' }, { type: 'endDay' }, { type: 'buyLot', lot: pick(dice, LOTS).id }, { type: 'buyLot', lot: pick(dice, LOTS).id }, { type: 'sellLot', lot: pick(dice, LOTS).id },
     { type: 'setPush', lot: pick(dice, LOTS).id, push: pick(dice, ['low', 'normal', 'high']) }, { type: 'setFloor', amount: between(dice, 0, 1e6) }, { type: 'stash', good, dir: pick(dice, ['in', 'out']), qty: 20 },
     { type: 'hireMuscle', id }, { type: 'fireMuscle', id }, { type: 'guard', id, who: 'you' }, { type: 'guard', id, who: pick(dice, crewIds) },
@@ -54,7 +54,8 @@ const randomMove = (dice: { rng: number }, crewIds: number[], s: GameState): Mov
     { type: 'bodegaDeal', action: 'open', room: pick(dice, [15, 20, 25, 30, 38, 40, 50, 60, 75, 80, 90, 100, 113, 120, 150, 200]) }, { type: 'bodegaDeal', action: pick(dice, ['accept', 'lean', 'walk', 'payOwed'] as const) }, { type: 'bodegaDeal', action: 'offer', rent: between(dice, 100, 3000), cut: pick(dice, [0.01, 0.02, 0.03]) }, { type: 'bodegaDeal', action: 'takeOver' }, { type: 'rat', action: pick(dice, ['ask', 'tape', 'drop'] as const) }, { type: 'rat', action: 'hitter', who: pick(dice, ['ghost', 'philly', 'kid'] as const), how: pick(dice, ['accident', 'robbery', 'message'] as const) }, ...(s.town.wronged ? [{ type: 'makeRight' as const, how: pick(dice, ['bills', 'gift'] as const) }] : []), { type: 'rat', action: 'bounty', amount: between(dice, 1000, 50000) }, { type: 'rat', action: 'hurt', how: pick(dice, ['scare', 'arm', 'hospital', 'kill'] as const) },
     { type: 'continue' }, { type: 'offer', yes: true }, { type: 'offer', yes: false },
     { type: 'cops', choice: pick(dice, ['run', 'shoot', 'bribe', 'surrender', 'lawyer', 'talk']) }, { type: 'goons', choice: pick(dice, ['pay', 'run', 'shoot']) },
-    { type: 'mugging', choice: pick(dice, ['fight', 'handOver']) }, { type: 'robbery', choice: pick(dice, ['self', 'crew', 'victim', 'letGo']) }, { type: 'arrest', choice: pick(dice, ['bail', 'lawyer', 'dirtyCop', 'leave']) }, { type: 'theft', choice: pick(dice, ['forgive', 'fire', 'example', 'roughUp']) },
+    { type: 'mugging', choice: pick(dice, ['fight', 'handOver']) }, { type: 'robbery', choice: pick(dice, ['self', 'crew', 'victim', 'letGo']) }, { type: 'arrest', choice: pick(dice, ['bail', 'lawyer', 'judge', 'judge', 'dirtyCop', 'leave']), lawyer: pick(dice, [undefined, pick(dice, s.lawyers)?.id]) },
+    { type: 'lawyerCaught', choice: pick(dice, ['cutLoose', 'send', 'fall']) }, { type: 'court', action: 'settle' }, { type: 'court', action: 'call', key: pick(dice, Object.keys(s.town.backed ?? { mayor: 0 })) }, { type: 'court', action: pick(dice, ['defend', 'judge']), lawyer: pick(dice, s.lawyers)?.id ?? 0 }, { type: 'theft', choice: pick(dice, ['forgive', 'fire', 'example', 'roughUp']) },
   ]);
 };
 
@@ -75,6 +76,12 @@ test('random endless runs stay sane and replay exactly', () => {
     if (seed % 4 === 1) {
       run.state.irs = { heat: 100, met: true, nextVisit: 0 };
       run.state.properties = ['bronx1', 'bronx2', 'harlem3', 'coney2'].map(lot => ({ lot, paid: 500000, push: 'high', rent: 'high', mood: 40, strikeUntil: 0, closedUntil: 0, burned: lot === 'bronx1' }));
+    }
+    // Some have a case against them, and friends in office.
+    if (seed % 3 === 0) {
+      run.state.courtCase = { since: 1, nextStar: 6, nextTry: 2, losses: seed % 2 ? 2 : 0, calls: {} };
+      run.state.town.backed = { mayor: 50000, harlemCouncil: 9000, bronxAlderman: 2000 };
+      run.state.lawyers = seed % 2 ? [{ ...counsel, id: 902, skill: 20, ethics: 5, connections: 0 }, { ...counsel, id: 903 }] : [];
     }
     // A few owe a supplier an order that's almost due.
     if (seed % 5 === 2) run.state.supplies = { weed: { good: 'weed', deal: { good: 'weed', size: 0, endsOn: 6, bought: 0, owed: 0, dealers: false }, war: null, awayUntil: 0 } };
@@ -102,5 +109,5 @@ test('random endless runs stay sane and replay exactly', () => {
     expect(again.state).toEqual(run.state);
     if (seed === 1) expect(replay(0, seed, run.moves)).not.toEqual(run.state); // the extra cash isn't in the seed
   }
-  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser', 'hireConsigliere', 'fireConsigliere', 'takeTip', 'hireDriver', 'fireDriver', 'coverPlace', 'handOff', 'caught', 'rivalOffer', 'audit', 'fireDamage', 'strike', 'setRent', 'repair', 'buyFromRival', 'leanOnRival', 'buyStock', 'sellStock', 'buyPaper', 'runStory', 'printCorrection', 'printTip', 'toggleManagers', 'sec']) expect(used).toContain(type);
+  for (const type of ['hire', 'fire', 'assign', 'recall', 'raise', 'checkBooks', 'promote', 'buyRoom', 'arrest', 'theft', 'mugging', 'robbery', 'hireMuscle', 'fireMuscle', 'guard', 'hireLawyer', 'fireLawyer', 'buyStashSpace', 'endDay', 'buyLot', 'sellLot', 'setPush', 'setFloor', 'signDeal', 'order', 'toggleDealers', 'supplyDue', 'buyOut', 'fundraiser', 'hireConsigliere', 'fireConsigliere', 'takeTip', 'court', 'hireDriver', 'fireDriver', 'coverPlace', 'handOff', 'caught', 'rivalOffer', 'audit', 'fireDamage', 'strike', 'setRent', 'repair', 'buyFromRival', 'leanOnRival', 'buyStock', 'sellStock', 'buyPaper', 'runStory', 'printCorrection', 'printTip', 'toggleManagers', 'sec']) expect(used).toContain(type);
 }, 120000);

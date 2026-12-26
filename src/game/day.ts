@@ -2,6 +2,7 @@ import { MODES } from './config/modes';
 import { RULES } from './config/rules';
 import { advise } from './consigliere/advise';
 import { payConsigliere } from './consigliere/hire';
+import { caseDay } from './court/courtCase';
 import { workDay } from './crew/workDay';
 import { estateDay } from './estate/estateDay';
 import { estateTrouble } from './estate/trouble';
@@ -52,6 +53,7 @@ export function passDay(s: GameState, { news, idleRunner, inOffice = false }: Da
   bodegaDay(s);
   ratDay(s);
   wrongedDay(s);
+  caseDay(s);
   supplyDay(s);
   if (s.over) return;
   managersDay(s);

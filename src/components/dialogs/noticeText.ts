@@ -70,6 +70,7 @@ export function noticeText(s: GameState, notice: Notice): NoticeText {
     case 'turfHit': return { title: 'Another crew hit your runner', button: 'Got it', line: notice.line };
     case 'crewArrest': return { title: 'One of your crews got picked up', button: 'Got it', line: notice.line };
     case 'pulledOver': return { title: 'The cops stopped your driver', button: 'Got it', line: `${notice.line} Smart drivers get pulled over less, and calm ones talk their way out.` };
+    case 'court': return { title: notice.title, button: 'Got it', line: notice.line };
     case 'freed': return { title: "They're out", button: 'Good', line: notice.line };
     case 'runnerQuit': return {
       title: `${notice.name} quit`, button: 'Got it',

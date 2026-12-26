@@ -12,7 +12,7 @@ export const RATINGS = {
   /** Smarts and nerve swing the odds this far either way. 50 changes nothing. */
   swing: 0.3,
   /** What good work adds to a skill, up to their potential. */
-  growth: { runner: 1, driver: 1, muscle: 5 },
+  growth: { runner: 1, driver: 1, muscle: 5, lawyer: 2 },
   /** You hear about it every this many points. */
   tellEvery: 5,
 } as const;
@@ -44,6 +44,9 @@ export const RATING_INFO: Record<Role, Partial<Record<RatingName, string>>> = {
   },
   lawyer: {
     ability: 'How often they win in court.',
+    connections: 'Who they know: judges, the DA, politicians.',
+    ethics: 'High won\'t touch anything shady. Low will do whatever you pay for.',
+    potential: 'How good they could get. It\'s a scout\'s guess, and scouts get it wrong sometimes.',
   },
   consigliere: {
     ability: 'How many suggestions you get each day, and how often they\'re right.',

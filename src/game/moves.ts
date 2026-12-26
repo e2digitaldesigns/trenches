@@ -2,6 +2,8 @@ import { fireConsigliere, hireConsigliere } from './consigliere/hire';
 import { answerArrest, type ArrestChoice } from './crew/arrests';
 import { answerTheft, checkBooks, type TheftChoice } from './crew/books';
 import { fireLawyer, hireLawyer } from './crew/lawyer';
+import { answerLawyerCaught, type CaughtLawyerChoice } from './court/dirty';
+import { goToCourt, type CourtMove } from './court/moves';
 import { fireMuscle, hireMuscle, setGuard } from './crew/muscle';
 import { coverPlace, fireDriver, hireDriver } from './crew/drivers';
 import { assign, handOff, recall } from './crew/posts';
@@ -68,7 +70,9 @@ export type CrewMove =
   | { type: 'hireDriver' | 'fireDriver'; id: number }
   | { type: 'coverPlace'; id: number; place: PlaceId | null }
   | { type: 'handOff'; id: number; qty: number }
-  | { type: 'buyRoom' | 'hireLawyer' | 'fireLawyer' | 'hireConsigliere' | 'fireConsigliere' }
+  | { type: 'fireLawyer'; id: number }
+  | ({ type: 'court' } & CourtMove)
+  | { type: 'buyRoom' | 'hireLawyer' | 'hireConsigliere' | 'fireConsigliere' }
   | { type: 'takeTip'; index: number }
   | { type: 'hitCrew' | 'makePeace' | 'bringIn'; place: PlaceId }
   | { type: 'crewPrice'; place: PlaceId; price: Rent };
@@ -94,18 +98,19 @@ export type WallMove =
 /** Answers to whatever is waiting on the player. */
 export type Answer =
   | { type: 'offer'; yes: boolean }
-  | { type: 'cops'; choice: 'run' | 'shoot' | 'bribe' | 'surrender' | 'lawyer' | 'talk' }
+  | { type: 'cops'; choice: 'run' | 'shoot' | 'bribe' | 'surrender' | 'lawyer' | 'talk'; lawyer?: number }
   | { type: 'goons'; choice: 'pay' | 'run' | 'shoot' }
   | { type: 'mugging'; choice: MuggingChoice }
   | { type: 'robbery'; choice: PaybackChoice }
   | { type: 'caught'; choice: CaughtChoice }
-  | { type: 'arrest'; choice: ArrestChoice }
+  | { type: 'arrest'; choice: ArrestChoice; lawyer?: number }
+  | { type: 'lawyerCaught'; choice: CaughtLawyerChoice; lawyer?: number }
   | { type: 'theft'; choice: TheftChoice }
   | { type: 'supplyDue'; choice: DueChoice }
   | { type: 'fundraiser'; yes: boolean; amount?: number }
   | { type: 'rivalOffer'; yes: boolean }
-  | { type: 'audit'; choice: AuditChoice }
-  | { type: 'sec'; choice: SecChoice }
+  | { type: 'audit'; choice: AuditChoice; lawyer?: number }
+  | { type: 'sec'; choice: SecChoice; lawyer?: number }
   | { type: 'fireDamage'; choice: FireChoice }
   | { type: 'strike'; choice: StrikeChoice }
   | { type: 'turf'; choice: TurfChoice }
@@ -118,16 +123,18 @@ export type Move = FreeMove | CrewMove | EstateMove | SupplyMove | WallMove | An
 function answer(s: GameState, waiting: Pending, move: Move): boolean {
   switch (waiting.type) {
     case 'cops':
-      return move.type === 'cops' && { run: runFromCops, shoot: shootCops, bribe: bribeCops, surrender, lawyer: callLawyer, talk: talkToCops }[move.choice](s, waiting);
+      return move.type === 'cops' && (move.choice === 'lawyer' ? callLawyer(s, waiting, move.lawyer) : { run: runFromCops, shoot: shootCops, bribe: bribeCops, surrender, talk: talkToCops }[move.choice](s, waiting));
     case 'goons':
       return move.type === 'goons' && { pay: payGoons, run: runFromGoons, shoot: shootGoons }[move.choice](s, waiting);
     case 'mugging': return move.type === 'mugging' && answerMugging(s, waiting, move.choice);
     case 'robbery': return move.type === 'robbery' && answerRobbery(s, waiting, move.choice);
     case 'caught': return move.type === 'caught' && answerCaught(s, waiting, move.choice);
-    case 'arrest': return move.type === 'arrest' && answerArrest(s, waiting, move.choice);
+    case 'arrest': return move.type === 'arrest' && answerArrest(s, waiting, move.choice, move.lawyer);
+    case 'lawyerCaught': return move.type === 'lawyerCaught' && answerLawyerCaught(s, waiting, move.choice, move.lawyer);
+    case 'verdict': return move.type === 'court' && (move.action === 'call' || move.action === 'settle') && goToCourt(s, move);
     case 'theft': return move.type === 'theft' && answerTheft(s, waiting, move.choice);
-    case 'sec': return move.type === 'sec' && answerSec(s, waiting, move.choice);
-    case 'audit': return move.type === 'audit' && answerAudit(s, waiting, move.choice);
+    case 'sec': return move.type === 'sec' && answerSec(s, waiting, move.choice, move.lawyer);
+    case 'audit': return move.type === 'audit' && answerAudit(s, waiting, move.choice, move.lawyer);
     case 'fire': return move.type === 'fireDamage' && answerFire(s, waiting, move.choice);
     case 'strike': return move.type === 'strike' && answerStrike(s, waiting, move.choice);
     case 'rivalOffer': return move.type === 'rivalOffer' && answerRivalOffer(s, waiting, move.yes);
@@ -168,7 +175,8 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'hireMuscle': return hireMuscle(s, move.id);
     case 'fireMuscle': return fireMuscle(s, move.id);
     case 'hireLawyer': return hireLawyer(s);
-    case 'fireLawyer': return fireLawyer(s);
+    case 'fireLawyer': return fireLawyer(s, move.id);
+    case 'court': return goToCourt(s, move);
     case 'hireConsigliere': return hireConsigliere(s);
     case 'fireConsigliere': return fireConsigliere(s);
     case 'takeTip': return takeTip(s, move.index);

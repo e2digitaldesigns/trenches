@@ -1,3 +1,4 @@
+import { isClean, isDirty } from '../../game/crew/lawyer';
 import type { Lawyer } from '../../game/types';
 import type { OpenDialog } from '../dialogs/dialogRequest';
 import './RunnerRow.css';
@@ -9,9 +10,9 @@ interface Props {
 
 export function LawyerRow({ lawyer, onOpen }: Props) {
   return (
-    <button className="runner-row" onClick={() => onOpen({ type: 'lawyer' })}>
+    <button className="runner-row" onClick={() => onOpen({ type: 'lawyer', id: lawyer.id })}>
       <b>{lawyer.name}</b>
-      <small>Lawyer, skill {lawyer.skill}</small>
+      <small>Skill {lawyer.skill}{isDirty(lawyer) ? ', dirty' : isClean(lawyer) ? ', clean' : ''}</small>
     </button>
   );
 }

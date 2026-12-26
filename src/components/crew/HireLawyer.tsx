@@ -1,20 +1,21 @@
-import { RATING_INFO } from '../../game/config/ratings';
+import { LAWYER_TYPES, LEGAL } from '../../game/config/legal';
 import { useGame } from '../../state/useGame';
-import { Rating } from '../common/Rating';
 import { CandidateCard } from './CandidateCard';
 import { HireTab } from './HireTab';
+import { LawyerRatings } from './LawyerRatings';
 
 export function HireLawyer() {
-  const { state: { lawyer, lawyerCandidate: candidate }, play } = useGame();
+  const { state: { lawyers, lawyerCandidate: candidate }, play } = useGame();
   return (
     <HireTab
-      have={lawyer ? `${lawyer.name} works for you now. Hiring a new one replaces them.` : "You don't have a lawyer."}
+      have={`You have ${lawyers.length} of ${LEGAL.max} lawyers.`}
       empty={!candidate}
-      hint="When a runner gets arrested, a lawyer can get them off and get your product back, for a cut of up to 10%."
+      hint={`A lawyer gets your runners off and your product back, for a cut of up to 10%, and helps with audits and anything the city has on you. With Ethics of ${LEGAL.dirtyUpTo} or less they can pay off a judge, but it might come out. At ${LEGAL.cleanFrom} or more, judges trust them.`}
     >
       {candidate && (
-        <CandidateCard name={candidate.name} wage={candidate.wage} full={false} onHire={() => play({ type: 'hireLawyer' })}>
-          <Rating label="Skill" value={candidate.skill} info={RATING_INFO.lawyer.ability!} />
+        <CandidateCard name={candidate.name} wage={candidate.wage} full={lawyers.length >= LEGAL.max} onHire={() => play({ type: 'hireLawyer' })}>
+          <LawyerRatings lawyer={candidate} />
+          <small>{LAWYER_TYPES[candidate.type]}</small>
         </CandidateCard>
       )}
     </HireTab>

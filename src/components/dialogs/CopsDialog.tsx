@@ -6,6 +6,7 @@ import type { CopEncounter } from '../../game/types';
 import { useGame } from '../../state/useGame';
 import { HealthBar } from '../common/HealthBar';
 import { WantedStars } from '../common/WantedStars';
+import { SendLawyer } from '../court/SendLawyer';
 import { ChaseScene } from '../scene/ChaseScene';
 import { Dialog } from './Dialog';
 
@@ -42,14 +43,12 @@ export function CopsDialog({ encounter }: Props) {
         <button disabled={!s.guns} onClick={() => play({ type: 'cops', choice: 'shoot' })}>{s.guns ? 'Shoot' : 'No gun'}</button>
         <button disabled={!!blocked} onClick={() => play({ type: 'cops', choice: 'bribe' })}>{blocked ? 'Bribe' : `Bribe ${money(cost)}`}</button>
         <button onClick={() => play({ type: 'cops', choice: 'surrender' })}>Give up</button>
-        {isEndless(s) && s.lawyer && (
-          <button className="full" disabled={encounter.fired} onClick={() => play({ type: 'cops', choice: 'lawyer' })}>
-            Go quietly and call {s.lawyer.name}, {Math.round(caseOdds(s) * 100)}%
-          </button>
+        {isEndless(s) && s.lawyers.length > 0 && (
+          <SendLawyer verb="Go quietly and call" odds={l => caseOdds(s, l)} disabled={encounter.fired} onSend={id => play({ type: 'cops', choice: 'lawyer', lawyer: id })} />
         )}
       </div>
       <p className="hint">
-        {isEndless(s) && 'Talking works better where people respect you. Fail and he writes you up for a star. Running costs a star even if you get away. '}{bribeNote} Giving up costs you everything in your coat and a quarter of your cash.{isEndless(s) && s.lawyer && ` ${s.lawyer.name} beats small cases easily. Win and you keep your coat, minus a cut. Lose and it's the same as giving up.`}{s.guns > 0 && ' Shooting makes you even more wanted.'}
+        {isEndless(s) && 'Talking works better where people respect you. Fail and he writes you up for a star. Running costs a star even if you get away. '}{bribeNote} Giving up costs you everything in your coat and a quarter of your cash.{isEndless(s) && s.lawyers.length > 0 && ` A good lawyer beats small cases easily. Win and you keep your coat, minus a cut. Lose and it's the same as giving up.`}{s.guns > 0 && ' Shooting makes you even more wanted.'}
       </p>
     </Dialog>
   );

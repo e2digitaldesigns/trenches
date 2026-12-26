@@ -1,3 +1,4 @@
+import { roundTo, shrinkingShare } from './asks';
 import { FUNDRAISER_LIST, FUNDRAISERS, fundraiserById, type Fundraiser } from './config/fundraisers';
 import { money } from './format';
 import { book } from './ledger';
@@ -9,13 +10,10 @@ import { chance, pick } from './rng';
 import { isEndless, productCost } from './selectors';
 import type { FundraiserAsk, GameState } from './types';
 
-/** Rounded to two digits, because nobody asks for $18,437. */
 function askingPrice(s: GameState, { share, most = Infinity }: Fundraiser): number {
   const funds = s.cash + s.bank;
-  const scaled = share * Math.min(1, (funds / FUNDRAISERS.shrinkFrom) ** -FUNDRAISERS.shrink);
-  const price = Math.min(most, Math.max(FUNDRAISERS.min, funds * scaled));
-  const step = 10 ** (Math.floor(Math.log10(price)) - 1);
-  return Math.round(price / step) * step;
+  const scaled = shrinkingShare(funds, { share, from: FUNDRAISERS.shrinkFrom, shrink: FUNDRAISERS.shrink });
+  return roundTo(Math.min(most, Math.max(FUNDRAISERS.min, funds * scaled)), 2);
 }
 
 /** People only ask once you look like somebody with money to give. */

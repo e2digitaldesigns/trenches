@@ -13,7 +13,7 @@ export type AmountRequest =
 /** A window the player opened. Encounters and the end of a run open on their own. */
 export type DialogRequest =
   | AmountRequest
-  | { type: 'runner' | 'guard' | 'driver'; id: number }
+  | { type: 'runner' | 'guard' | 'driver' | 'lawyer'; id: number }
   | { type: 'lot'; id: string }
   | { type: 'supplier'; good: GoodId }
   | { type: 'hire'; tab?: number }
@@ -24,6 +24,6 @@ export type DialogRequest =
   | { type: 'hitter' }
   /** Giving to a cause, or to a charity that takes stars off. */
   | { type: 'gift'; cause?: string; charity?: boolean }
-  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'lawyer' | 'alerts' | 'books' | 'story' };
+  | { type: 'welcome' | 'newGame' | 'endGame' | 'bestRuns' | 'stash' | 'saveCode' | 'alerts' | 'books' | 'story' };
 
 export type OpenDialog = (request: DialogRequest) => void;

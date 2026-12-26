@@ -26,7 +26,7 @@ export const LEDGER_LINES: readonly { id: LedgerLine; label: string }[] = [
   { id: 'turf', label: 'Rival crews: their cut, peace and buy-ins' },
   { id: 'cleaning', label: 'Cost of cleaning money' },
   { id: 'taxes', label: 'Taxes and audits' },
-  { id: 'fines', label: 'SEC fines' },
+  { id: 'fines', label: 'Fines' },
   { id: 'buildings', label: 'Buildings and repairs' },
   { id: 'gear', label: 'Coats, guns, stash space and safe houses' },
   { id: 'health', label: 'Hospital and doctors' },

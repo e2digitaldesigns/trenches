@@ -1,10 +1,10 @@
 import { companyById, SEC } from '../config/wall';
-import { points } from '../crew/ratings';
+import { courtOdds, pickLawyer, wonCase } from '../crew/lawyer';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
 import { chance } from '../rng';
-import type { GameState, SecVisit, StockId } from '../types';
+import type { GameState, Lawyer, SecVisit, StockId } from '../types';
 import { stocksValue } from './stocks';
 
 const inPair = (a: StockId, b: StockId) => a === b || companyById(a).rival === b;
@@ -49,7 +49,7 @@ export function secDay(s: GameState): boolean {
 
 export type SecChoice = 'pay' | 'lawyer' | 'refuse';
 
-export const secLawyerOdds = (s: GameState) => (s.lawyer ? SEC.lawyerBase + points(s.lawyer.skill) * SEC.lawyerPerSkill : 0);
+export const secLawyerOdds = (lawyer: Lawyer) => courtOdds(lawyer, SEC.lawyerBase, SEC.lawyerPerSkill);
 
 function payFine(s: GameState, amount: number) {
   const paid = Math.min(s.bank, amount);
@@ -58,8 +58,9 @@ function payFine(s: GameState, amount: number) {
   return paid;
 }
 
-export function answerSec(s: GameState, { fine }: SecVisit, choice: SecChoice): boolean {
-  if ((choice === 'pay' && s.bank < fine) || (choice === 'lawyer' && !s.lawyer)) return false;
+export function answerSec(s: GameState, { fine }: SecVisit, choice: SecChoice, lawyerId?: number): boolean {
+  const lawyer = pickLawyer(s, lawyerId);
+  if ((choice === 'pay' && s.bank < fine) || (choice === 'lawyer' && !lawyer)) return false;
   s.pending.shift();
   if (choice === 'pay') {
     payFine(s, fine);
@@ -69,9 +70,10 @@ export function answerSec(s: GameState, { fine }: SecVisit, choice: SecChoice): 
     s.wall.frozenUntil = s.day + SEC.frozenDays;
     warm(s, -SEC.frozenCools);
     say(s, `${SEC.agent} froze your trading account through day ${s.wall.frozenUntil}.`, 'bad');
-  } else if (chance(s, secLawyerOdds(s))) {
+  } else if (chance(s, secLawyerOdds(lawyer!))) {
+    wonCase(s, lawyer!);
     warm(s, -SEC.lawyerCools);
-    say(s, `${s.lawyer!.name} made ${SEC.agent} look silly. You owe nothing.`, 'good');
-  } else say(s, `${s.lawyer!.name} lost. The fine went up to ${money(payFine(s, Math.round(fine * SEC.lawyerLost)))}.`, 'bad');
+    say(s, `${lawyer!.name} made ${SEC.agent} look silly. You owe nothing.`, 'good');
+  } else say(s, `${lawyer!.name} lost. The fine went up to ${money(payFine(s, Math.round(fine * SEC.lawyerLost)))}.`, 'bad');
   return true;
 }

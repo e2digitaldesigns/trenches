@@ -12,7 +12,7 @@ const TABS: readonly Tab[] = [
   { name: 'Runners', content: <HireRunners /> },
   { name: 'Drivers', content: <HireDrivers /> },
   { name: 'Muscle', content: <HireMuscle /> },
-  { name: 'Lawyer', content: <HireLawyer /> },
+  { name: 'Lawyers', content: <HireLawyer /> },
   { name: 'Consigliere', content: <HireConsigliere /> },
 ];
 

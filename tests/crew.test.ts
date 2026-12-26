@@ -13,7 +13,7 @@ import { applyMove, type Move } from '../src/game/moves';
 import { emptyBag, newGame } from '../src/game/newGame';
 import { worth } from '../src/game/selectors';
 import type { Arrest, Driver, GameState, Guard, PlaceId, Runner } from '../src/game/types';
-import { talent } from './people';
+import { counsel, talent } from './people';
 
 const runner = (id: number, more: Partial<Runner> = {}): Runner => ({
   ...talent, id, name: `Runner ${id}`, skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more,
@@ -180,9 +180,9 @@ describe('arrests', () => {
 });
 
 describe('making an arrest go away', () => {
-  const lawyer = { id: 50, name: 'Ms. Calloway', skill: 100, wage: 100 };
+  const lawyer = { ...counsel, skill: 100 };
   const jailed = (more: Partial<GameState> = {}) => game({
-    crew: [runner(1, { loyalty: 40, post: { ...posted } })], lawyer, stars: 2,
+    crew: [runner(1, { loyalty: 40, post: { ...posted } })], lawyers: [lawyer], stars: 2,
     pending: [{ type: 'arrest', runner: 1, bail: 20000, seized: 135000, units: 50, cost: 1000, lawyerTried: false }], ...more,
   });
   const tries = Array.from({ length: 80 }, (_, seed) => play(jailed({ rng: seed * 7919 }), { type: 'arrest', choice: 'lawyer' }));

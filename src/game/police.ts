@@ -11,12 +11,12 @@ import { hasPerk } from './perks';
 import { between, chance } from './rng';
 import { carried, isEndless } from './selectors';
 import { removeFromBag } from './trade';
-import { lawyerCut, lawyerOdds } from './crew/lawyer';
+import { lawyerCut, lawyerOdds, pickLawyer, wonCase } from './crew/lawyer';
 import { copHeat } from './town/town';
 import { hasPull } from './town/causes';
 import { CAUSE_TERMS } from './config/causes';
 import { localRespect } from './respect';
-import type { CopEncounter, GameState } from './types';
+import type { CopEncounter, GameState, Lawyer } from './types';
 
 /** Carrying product draws some attention. Every star adds more, even with an empty coat. */
 export function copChance(s: GameState): number {
@@ -115,27 +115,28 @@ export function bribeCops(s: GameState, p: CopEncounter): boolean {
 }
 
 /** Your lawyer's chance of beating the case. A little product is easy to beat. A coat full of it is not. */
-export function caseOdds(s: GameState): number {
-  if (!s.lawyer) return 0;
+export function caseOdds(s: GameState, lawyer: Lawyer): number {
   const load = carried(s);
   const size = load <= 10 ? 0.25 : load <= 50 ? 0.1 : load <= 200 ? 0 : -0.15;
-  return Math.max(0.05, Math.min(0.95, lawyerOdds(s.lawyer) + size));
+  return Math.max(0.05, Math.min(0.95, lawyerOdds(lawyer) + size));
 }
 
 /** Let them take you in and have your lawyer fight it. Win and you keep everything, minus the lawyer's cut. */
-export function callLawyer(s: GameState, p: CopEncounter): boolean {
-  if (!isEndless(s) || !s.lawyer || p.fired || !carried(s)) return false;
+export function callLawyer(s: GameState, p: CopEncounter, id?: number): boolean {
+  const lawyer = pickLawyer(s, id);
+  if (!isEndless(s) || !lawyer || p.fired || !carried(s)) return false;
   s.pending.shift();
-  if (!chance(s, caseOdds(s))) {
-    say(s, `${s.lawyer.name} couldn't beat the case.`, 'bad');
+  if (!chance(s, caseOdds(s, lawyer))) {
+    say(s, `${lawyer.name} couldn't beat the case.`, 'bad');
     giveUp(s);
     return true;
   }
+  wonCase(s, lawyer);
   const value = GOODS.reduce((sum, g) => sum + s.bag[g.id] * (s.prices[g.id] ?? s.paid[g.id]), 0);
-  const cut = Math.min(s.cash, lawyerCut(s.lawyer, value));
+  const cut = Math.min(s.cash, lawyerCut(lawyer, value));
   s.cash -= cut;
   book(s, 'law', -cut);
-  say(s, `They took you in, and ${s.lawyer.name} had you out by morning. Charges dropped, and you kept your coat.${cut ? ` The fee was ${money(cut)}.` : ''}`, 'good');
+  say(s, `They took you in, and ${lawyer.name} had you out by morning. Charges dropped, and you kept your coat.${cut ? ` The fee was ${money(cut)}.` : ''}`, 'good');
   return true;
 }
 

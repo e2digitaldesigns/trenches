@@ -46,6 +46,7 @@ export function giveTo(s: GameState, key: string, amount: number): boolean {
     if (cause.gift === 'campaign') {
       // Kept for later: politicians remember who paid for their campaigns, and so do the people digging into them.
       s.town.backed = { ...s.town.backed, [key]: (s.town.backed?.[key] ?? 0) + paid };
+      s.town.favors = { ...s.town.favors, [key]: { ...s.town.favors?.[key], on: s.day, met: paid >= asked, used: false } };
       if (days) for (const place of cause.citywide ? PLACES.map(p => p.id) : [cause.place]) s.town.pull = { ...s.town.pull, [place]: Math.max(s.town.pull?.[place] ?? 0, s.day + days) };
     } else if (days) s.perks[cause.gift] = Math.max(s.perks[cause.gift] ?? 0, s.day + days);
     line = days ? `It buys you ${days} day${days > 1 ? 's' : ''}.` : 'It was too little to make a difference.';

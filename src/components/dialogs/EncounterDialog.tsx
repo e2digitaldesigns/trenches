@@ -1,4 +1,6 @@
 import type { Pending } from '../../game/types';
+import { LawyerCaughtDialog } from '../court/LawyerCaughtDialog';
+import { VerdictDialog } from '../court/VerdictDialog';
 import { ArrestDialog } from '../crew/ArrestDialog';
 import { TheftDialog } from '../crew/TheftDialog';
 import { AuditDialog } from '../office/AuditDialog';
@@ -32,6 +34,8 @@ export function EncounterDialog({ encounter }: Props) {
     case 'robbery': return <RobberyDialog robbery={encounter} />;
     case 'caught': return <CaughtDialog caught={encounter} />;
     case 'arrest': return <ArrestDialog arrest={encounter} />;
+    case 'lawyerCaught': return <LawyerCaughtDialog caught={encounter} />;
+    case 'verdict': return <VerdictDialog />;
     case 'theft': return <TheftDialog theft={encounter} />;
     case 'doyle': return <DoyleDialog />;
     case 'sec': return <SecDialog visit={encounter} />;

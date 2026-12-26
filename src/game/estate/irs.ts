@@ -1,12 +1,13 @@
 import { lotById } from '../config/estate';
 import { IRS } from '../config/trouble';
 import { RULES } from '../config/rules';
+import { courtOdds, pickLawyer, wonCase } from '../crew/lawyer';
 import { points } from '../crew/ratings';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
 import { chance } from '../rng';
-import type { Audit, GameState } from '../types';
+import type { Audit, GameState, Lawyer } from '../types';
 import { lotOutput } from './estateDay';
 import { loseLot } from './properties';
 
@@ -63,7 +64,7 @@ export function doyleVisits(s: GameState): boolean {
 
 export type AuditChoice = 'pay' | 'lawyer' | 'shred' | 'surrender' | 'bribe';
 
-export const auditLawyerOdds = (s: GameState) => (s.lawyer ? IRS.lawyerBase + points(s.lawyer.skill) * IRS.lawyerPerSkill : 0);
+export const auditLawyerOdds = (lawyer: Lawyer) => courtOdds(lawyer, IRS.lawyerBase, IRS.lawyerPerSkill);
 
 function payTaxes(s: GameState, amount: number) {
   const paid = Math.min(s.bank, amount);
@@ -72,10 +73,11 @@ function payTaxes(s: GameState, amount: number) {
   return paid;
 }
 
-export function answerAudit(s: GameState, audit: Audit, choice: AuditChoice): boolean {
+export function answerAudit(s: GameState, audit: Audit, choice: AuditChoice, lawyerId?: number): boolean {
+  const lawyer = pickLawyer(s, lawyerId);
   const { lot, owed } = audit;
   const name = lotById(lot)?.name;
-  if ((choice === 'pay' && s.bank < owed) || (choice === 'lawyer' && !s.lawyer) || (choice === 'bribe' && audit.note)) return false;
+  if ((choice === 'pay' && s.bank < owed) || (choice === 'lawyer' && !lawyer) || (choice === 'bribe' && audit.note)) return false;
   if (choice === 'bribe') {
     // You only get to make this mistake once per visit.
     audit.note = `${IRS.agent} looked at the envelope, wrote something down, and asked if you'd like to continue.`;
@@ -91,10 +93,11 @@ export function answerAudit(s: GameState, audit: Audit, choice: AuditChoice): bo
       say(s, `You paid ${IRS.agent} ${money(owed)} in back taxes. She thanked you.`);
       break;
     case 'lawyer':
-      if (chance(s, auditLawyerOdds(s))) {
+      if (chance(s, auditLawyerOdds(lawyer!))) {
+        wonCase(s, lawyer!);
         changeHeat(s, -IRS.lawyerCools);
-        say(s, `${s.lawyer!.name} buried ${IRS.agent} in paperwork. You owe nothing.`, 'good');
-      } else say(s, `${s.lawyer!.name} lost, and the bill went up. You paid ${money(payTaxes(s, Math.round(owed * IRS.lawyerLost)))}.`, 'bad');
+        say(s, `${lawyer!.name} buried ${IRS.agent} in paperwork. You owe nothing.`, 'good');
+      } else say(s, `${lawyer!.name} lost, and the bill went up. You paid ${money(payTaxes(s, Math.round(owed * IRS.lawyerLost)))}.`, 'bad');
       break;
     case 'shred':
       if (chance(s, IRS.shredOdds)) {

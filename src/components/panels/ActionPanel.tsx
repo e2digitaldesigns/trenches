@@ -7,6 +7,7 @@ import { yourBodegas } from '../../game/town/bodegas';
 import { needsAction } from '../../game/needsAction';
 import { useGame } from '../../state/useGame';
 import type { OpenDialog } from '../dialogs/dialogRequest';
+import { CasePanel } from '../court/CasePanel';
 import { SetUpPanel } from '../town/SetUpPanel';
 import { WrongedPanel } from '../town/WrongedPanel';
 import './ActionPanel.css';
@@ -25,6 +26,7 @@ export function ActionPanel({ onOpen }: Props) {
     <section aria-label="Action" className="action-panel">
       <h2>Action</h2>
       {!needsAction(s) && <p className="hint">Nothing needs you right now.</p>}
+      <CasePanel onOpen={onOpen} />
       <SetUpPanel onOpen={onOpen} />
       <WrongedPanel />
       {!!s.rusk.owed && (

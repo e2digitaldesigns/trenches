@@ -11,7 +11,7 @@ import './CrewTabs.css';
 
 interface Props {
   onOpen: OpenDialog;
-  /** The open tab, in the same order as the hire window's: runners, drivers, muscle, lawyer. */
+  /** The open tab, in the same order as the hire window's: runners, drivers, muscle, lawyers. */
   tab: number;
   onTab: (tab: number) => void;
 }
@@ -30,7 +30,7 @@ export function CrewTabs({ onOpen, tab, onTab }: Props) {
     { name: label('Runners', team.length, runnersNeed), content: team.length ? team.map(r => <RunnerRow key={r.id} runner={r} onOpen={onOpen} />) : none('runners') },
     { name: label('Drivers', s.drivers.length), content: s.drivers.length ? s.drivers.map(d => <DriverRow key={d.id} driver={d} onOpen={onOpen} />) : none('drivers') },
     { name: label('Muscle', s.muscle.length, muscleNeeds), content: s.muscle.length ? s.muscle.map(m => <GuardRow key={m.id} guard={m} onOpen={onOpen} />) : none('muscle') },
-    { name: label('Lawyer', s.lawyer ? 1 : 0), content: s.lawyer ? <LawyerRow lawyer={s.lawyer} onOpen={onOpen} /> : none('lawyer') },
+    { name: label('Lawyers', s.lawyers.length), content: s.lawyers.length ? s.lawyers.map(l => <LawyerRow key={l.id} lawyer={l} onOpen={onOpen} />) : none('lawyers') },
   ];
   return <div className="crew-tabs"><Tabs label="Your people" tabs={tabs} open={tab} onChange={onTab} /></div>;
 }

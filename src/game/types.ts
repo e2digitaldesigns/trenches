@@ -137,11 +137,54 @@ export interface Arrest {
   lawyerTried: boolean;
 }
 
-export interface Lawyer {
+export type LawyerType = 'criminal';
+
+export interface Lawyer extends Prospects {
   id: number;
   name: string;
+  type: LawyerType;
+  /** How often they win. */
   skill: number;
+  /** Judges, the DA and politicians. */
+  connections: number;
+  /** High won't do anything shady, and low will do whatever you pay for. */
+  ethics: number;
   wage: number;
+}
+
+/** One of your lawyers got caught doing something for you. */
+export interface LawyerCaught {
+  type: 'lawyerCaught';
+  lawyer: Lawyer;
+}
+
+/** You were convicted, and the fine is due. */
+export interface Verdict {
+  type: 'verdict';
+}
+
+/** The city against you. */
+export interface CourtCase {
+  since: number;
+  /** The day it puts another star on you, and the day your lawyer gets another try. */
+  nextStar: number;
+  nextTry: number;
+  losses: number;
+  /** Who's fighting it. Missing means whoever is best. */
+  lawyer?: number;
+  /** Politicians you've called about the fine, and the share each took off. 0 means they didn't come through. */
+  calls: Partial<Record<string, number>>;
+}
+
+/** How a politician you gave money to feels about it. */
+export interface Favor {
+  /** The day you last gave, and whether it was what they asked for. */
+  on: number;
+  met: boolean;
+  /** You've called it in since. */
+  used?: boolean;
+  /** They let you down, and they know it. */
+  owes?: boolean;
 }
 
 /** You checked a runner's books and found money missing. */
@@ -364,7 +407,7 @@ export interface RuskState {
   owed?: number;
 }
 
-export type Pending = RuskMeeting | TurfMeeting | DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | Theft | StageNews | SupplyDue;
+export type Pending = RuskMeeting | TurfMeeting | DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | LawyerCaught | Verdict | Theft | StageNews | SupplyDue;
 
 /** What you agreed to buy straight from the source. */
 export interface SupplyDeal {
@@ -429,6 +472,7 @@ export type Notice =
   | { type: 'supplierHit'; good: GoodId; line: string }
   | { type: 'found'; good: GoodId; count: number }
   | { type: 'freed'; line: string }
+  | { type: 'court'; good: boolean; title: string; line: string }
   | { type: 'protected'; line: string }
   | { type: 'payback'; won: boolean; line: string }
   | { type: 'runnerQuit'; name: string; taken: string }
@@ -631,10 +675,12 @@ export interface GameState {
   muscle: Guard[];
   muscleCandidates: MuscleCandidate[];
   /** On retainer. */
-  lawyer: Lawyer | null;
+  lawyers: Lawyer[];
   lawyerCandidate: Lawyer | null;
   drivers: Driver[];
   driverCandidates: Driver[];
+  /** The case against you, if there is one. */
+  courtCase: CourtCase | null;
   /** Nobody dares steal from you through this day. */
   scaredUntil: number;
   consigliere: Consigliere | null;
@@ -673,7 +719,7 @@ export interface GameState {
   /** How Stu feels about you, from 0 to 100, and the day you last borrowed. */
   stu: { trust: number; borrowedOn: number };
   /** How tough you are from the gym, where Brannigan is working, and when each borough takes another gift. */
-  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number; givenAgain?: Partial<Record<string, number>>; pull?: Partial<Record<PlaceId, number>>; bodegas?: Partial<Record<PlaceId, Bodega>>; vest?: boolean; wing?: 'quiet' | 'named'; backed?: Partial<Record<string, number>>; setUp?: SetUp; wronged?: Wronged };
+  town: { toughness: number; hotspot: { place: PlaceId; until: number } | null; churchAgain: number; givenAgain?: Partial<Record<string, number>>; pull?: Partial<Record<PlaceId, number>>; bodegas?: Partial<Record<PlaceId, Bodega>>; vest?: boolean; wing?: 'quiet' | 'named'; backed?: Partial<Record<string, number>>; favors?: Partial<Record<string, Favor>>; setUp?: SetUp; wronged?: Wronged };
   /** The crews that run every neighborhood but yours. */
   turf: Partial<Record<PlaceId, Turf>>;
   /** Random number generator state. Same seed and same moves always give the same run. */

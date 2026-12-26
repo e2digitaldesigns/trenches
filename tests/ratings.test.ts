@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { carelessness, points } from '../src/game/crew/ratings';
+import { isClean, isDirty } from '../src/game/crew/lawyer';
 import { rollTalent, scoutRead } from '../src/game/crew/talent';
 import { newGame } from '../src/game/newGame';
 import { restoreRun } from '../src/game/restoreRun';
@@ -12,7 +13,8 @@ test('ratings count to 100, and formulas still count to 5', () => {
 });
 
 test('a save from when ratings went to 5 keeps its whole crew, on the new scale', () => {
-  const { ratedTo, ...fresh } = newGame(0, 7);
+  const { ratedTo, lawyers, ...fresh } = newGame(0, 7);
+  expect(lawyers).toEqual([]);
   expect(ratedTo).toBe(100);
   const old = {
     ...fresh, stage: 'crew', day: 40, lieutenant: 1,
@@ -33,6 +35,10 @@ test('a save from when ratings went to 5 keeps its whole crew, on the new scale'
   expect(s.drivers[0].home).not.toBe('bronx');
   // 35 days on the job used to be enough to make lieutenant, so it still is.
   expect(s.crew[0].goodDays).toBe(17);
+  // One lawyer became a list, and yours turns out to be neither clean nor dirty.
+  expect(s.lawyers).toMatchObject([{ name: 'Ms. Tran', skill: 60, type: 'criminal' }]);
+  expect(isClean(s.lawyers[0]) || isDirty(s.lawyers[0])).toBe(false);
+  expect(s).not.toHaveProperty('lawyer');
   expect([s.muscle[0].strength, s.drivers[0].skill, s.consigliere?.skill, s.lieutenant]).toEqual([100, 40, 20, 1]);
   expect(restoreRun(once)!.state).toEqual(s); // opening it again changes nothing
 });

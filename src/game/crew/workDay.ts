@@ -123,7 +123,7 @@ function payLieutenant(s: GameState, crewMade: number, idle?: number) {
 export const lieutenantShare = (r: Runner) => r.share * CREW.lieutenantCut;
 
 /** Runners work for a percentage. Everyone else gets paid by the day. */
-export const payroll = (s: GameState) => [...s.muscle, ...s.drivers].reduce((sum, member) => sum + member.wage, s.lawyer?.wage ?? 0);
+export const payroll = (s: GameState) => [...s.muscle, ...s.drivers, ...s.lawyers].reduce((sum, member) => sum + member.wage, 0);
 
 /** Wages come out of cash, then the bank. */
 function payWages(s: GameState) {
@@ -131,8 +131,8 @@ function payWages(s: GameState) {
   if (s.cash + s.bank < due) {
     s.muscle = []; // these people are only here for the money
     s.drivers = [];
-    s.lawyer = null;
-    say(s, "You couldn't make payroll. Your muscle, drivers and lawyer all walked off.", 'bad');
+    s.lawyers = [];
+    say(s, "You couldn't make payroll. Your muscle, drivers and lawyers all walked off.", 'bad');
     return;
   }
   const fromCash = Math.min(s.cash, due);

@@ -2,12 +2,14 @@ import { RUSK_DEAL } from '../config/ruskDeal';
 import { covers } from '../rusk/rusk';
 import { CORNERS, CREW } from '../config/crew';
 import { HOME } from '../config/home';
-import { LEGAL } from '../config/legal';
+import { DIRTY, LEGAL } from '../config/legal';
 import { DIRTY_COP } from '../config/people';
 import { supplierOf, usualPrice } from '../config/suppliers';
 import { RULES } from '../config/rules';
+import { judgePrice, mayGetCaught } from '../court/dirty';
 import { calmer } from '../estate/control';
 import { money } from '../format';
+import { payOut } from '../funds';
 import { book } from '../ledger';
 import { say } from '../log';
 import { hasPerk } from '../perks';
@@ -16,8 +18,8 @@ import { ruskCover } from '../rusk/rusk';
 import { hasPull } from '../town/causes';
 import { CAUSE_TERMS } from '../config/causes';
 import { isEndless } from '../selectors';
-import type { Arrest, GameState, Runner } from '../types';
-import { lawyerCut, lawyerOdds } from './lawyer';
+import type { Arrest, GameState, Lawyer, Runner } from '../types';
+import { bestLawyer, isDirty, lawyerCut, lawyerOdds, pickLawyer, topConnections, wonCase } from './lawyer';
 import { carelessness, points, steady } from './ratings';
 import { addStock } from './stock';
 import { changeLoyalty, findRunner, lieutenant, removeRunner } from './members';
@@ -28,7 +30,7 @@ export function arrestChance(s: GameState, r: Runner): number {
   return (carelessness(r.smarts) * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat * (r.home === r.post.place ? HOME.arrests : 1) * calmer(s, r.post.place, 'arrests') * ruskCover(s) * (hasPull(s, r.post.place) ? CAUSE_TERMS.pullArrests : 1);
 }
 
-const bailFor = (s: GameState, r: Runner) => Math.round(points(r.skill) * (CREW.bailPerSkill + CREW.bailPerDay * s.day));
+const bailFor = (s: GameState, r: Runner) => Math.round(points(r.skill) * (CREW.bailPerSkill + CREW.bailPerDay * s.day) * (1 - LEGAL.bailOff * topConnections(s)));
 
 /** A tip-off means they're coming no matter what. */
 export function checkArrest(s: GameState, r: Runner, tipped = false) {
@@ -80,19 +82,28 @@ function freed(s: GameState, line: string) {
 }
 
 /** One try per arrest. Returns true if the charges get dropped. */
-function sendLawyer(s: GameState, arrest: Arrest, r: Runner): boolean {
-  if (!s.lawyer || arrest.lawyerTried) return false;
+function sendLawyer(s: GameState, arrest: Arrest, r: Runner, lawyer = bestLawyer(s)): boolean {
+  if (!lawyer || arrest.lawyerTried) return false;
   arrest.lawyerTried = true;
-  if (!chance(s, lawyerOdds(s.lawyer))) {
-    say(s, `${s.lawyer.name} couldn't get ${r.name} off.`, 'bad');
+  if (!chance(s, lawyerOdds(lawyer))) {
+    say(s, `${lawyer.name} couldn't get ${r.name} off.`, 'bad');
     return false;
   }
-  const cut = lawyerCut(s.lawyer, arrest.seized);
-  returnSeized(s, r, arrest, cut);
-  changeLoyalty(r, LEGAL.winLoyalty);
-  freed(s, `${s.lawyer.name} got the charges against ${r.name} dropped.${arrest.seized ? ` The cops gave back ${money(arrest.seized)} of product${cut ? `, and ${s.lawyer.name} kept ${money(cut)} of it` : ''}.` : ''}`);
+  wonCase(s, lawyer);
+  gotOff(s, arrest, r, lawyer, `${lawyer.name} got the charges against ${r.name} dropped.`);
   return true;
 }
+
+/** They're out, and the product comes back, minus the lawyer's cut. */
+function gotOff(s: GameState, arrest: Arrest, r: Runner, lawyer: Lawyer, line: string) {
+  const cut = lawyerCut(lawyer, arrest.seized);
+  returnSeized(s, r, arrest, cut);
+  changeLoyalty(r, LEGAL.winLoyalty);
+  freed(s, `${line}${arrest.seized ? ` The cops gave back ${money(arrest.seized)} of product${cut ? `, and ${lawyer.name} kept ${money(cut)} of it` : ''}.` : ''}`);
+}
+
+/** What a judge wants to lose the paperwork. */
+export const arrestJudgePrice = ({ bail }: Arrest) => judgePrice(bail, DIRTY.judgeBail);
 
 /** What the dirty cop wants to make an arrest disappear. */
 export const fixPrice = (s: GameState, { bail, seized }: Arrest) =>
@@ -120,23 +131,31 @@ function leaveThem(s: GameState, r: Runner) {
   say(s, talks ? `You left ${r.name} in jail, and they talked. The cops know more about you now.` : `You left ${r.name} in jail. They kept quiet anyway.`, talks ? 'bad' : '');
 }
 
-export type ArrestChoice = 'bail' | 'lawyer' | 'dirtyCop' | 'leave';
+export type ArrestChoice = 'bail' | 'lawyer' | 'judge' | 'dirtyCop' | 'leave';
 
-export function answerArrest(s: GameState, arrest: Arrest, choice: ArrestChoice): boolean {
+export function answerArrest(s: GameState, arrest: Arrest, choice: ArrestChoice, lawyerId?: number): boolean {
   const r = findRunner(s, arrest.runner);
   if (!r) {
     s.pending.shift();
     return true;
   }
+  const lawyer = pickLawyer(s, lawyerId);
   switch (choice) {
+    case 'judge':
+      if (!lawyer || !isDirty(lawyer) || !payOut(s, arrestJudgePrice(arrest), 'law')) return false;
+      changeLoyalty(r, LEGAL.winLoyalty);
+      gotOff(s, arrest, r, lawyer, `${lawyer.name} paid off the judge, and ${r.name} walked out by lunch.`);
+      s.pending.shift();
+      mayGetCaught(s, lawyer);
+      return true;
     case 'bail':
       if (s.cash < arrest.bail) return false;
       payBail(s, arrest, r);
       say(s, `You bailed ${r.name} out for ${money(arrest.bail)}. They won't forget it.`, 'good');
       break;
     case 'lawyer':
-      if (!s.lawyer || arrest.lawyerTried) return false;
-      if (!sendLawyer(s, arrest, r)) return true; // still in jail, so you still have to choose
+      if (!lawyer || arrest.lawyerTried) return false;
+      if (!sendLawyer(s, arrest, r, lawyer)) return true; // still in jail, so you still have to choose
       break;
     case 'dirtyCop':
       if (s.cash < fixPrice(s, arrest) || !canCallRusk(s)) return false;

@@ -1,5 +1,6 @@
 import type { GameState, Tip } from '../types';
 import { aboutBooks, aboutGuards, aboutLieutenant, aboutRunners, aboutStock } from './crewTopics';
+import { aboutCase } from './courtTopics';
 import { aboutBank, aboutDebt, aboutSuppliers } from './moneyTopics';
 import { aboutBuildings, aboutPushing, aboutTaxes } from './estateTopics';
 import { aboutSec, aboutStocks } from './wallTopics';
@@ -22,6 +23,7 @@ export interface Topic {
 
 /** Most pressing first. */
 export const TOPICS: readonly Topic[] = [
+  { id: 'case', think: aboutCase },
   { id: 'setUp', think: aboutSetUp },
   { id: 'wronged', think: aboutWronged },
   { id: 'rusk', think: aboutRusk },

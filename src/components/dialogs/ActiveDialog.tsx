@@ -64,7 +64,7 @@ export function ActiveDialog({ request, onOpen, onClose }: Props) {
     case 'hire': return <HireDialog tab={request.tab} onClose={onClose} />;
     case 'town': return <TownDialog onOpen={onOpen} onClose={onClose} />;
     case 'gift': return <GiftDialog cause={request.cause} charity={request.charity} onClose={() => onOpen({ type: 'town' })} />;
-    case 'lawyer': return <LawyerDialog onClose={onClose} />;
+    case 'lawyer': return <LawyerDialog id={request.id} onClose={onClose} />;
     case 'driver': return <DriverDialog id={request.id} onClose={onClose} />;
     case 'guard': return <GuardDialog id={request.id} onClose={onClose} />;
     case 'runner': return <RunnerDialog id={request.id} onOpen={onOpen} onClose={onClose} />;
