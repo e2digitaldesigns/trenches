@@ -3,15 +3,16 @@ import { money } from '../format';
 import { say } from '../log';
 import { between, pick } from '../rng';
 import type { Driver, GameState } from '../types';
+import { points, rollRating } from './ratings';
 
 function newDriver(s: GameState): Driver {
   const taken = new Set([...s.drivers, ...s.driverCandidates].map(d => d.name));
-  const skill = between(s, 1, 5);
+  const skill = rollRating(s);
   return {
     id: s.nextRunnerId++,
     name: pick(s, DRIVER_NAMES.filter(name => !taken.has(name))),
     skill,
-    wage: skill * DRIVERS.wagePerSkill + between(s, 0, DRIVERS.wageSpread),
+    wage: points(skill) * DRIVERS.wagePerSkill + between(s, 0, DRIVERS.wageSpread),
   };
 }
 
@@ -22,7 +23,7 @@ export function rollDrivers(s: GameState) {
 
 export const findDriver = (s: GameState, id: number) => s.drivers.find(d => d.id === id);
 /** How many runners they can reach in a day. */
-export const stops = ({ skill }: Driver) => Math.floor(DRIVERS.stopsBase + skill * DRIVERS.stopsPerSkill);
+export const stops = ({ skill }: Driver) => Math.floor(DRIVERS.stopsBase + points(skill) * DRIVERS.stopsPerSkill);
 
 export function hireDriver(s: GameState, id: number): boolean {
   const driver = s.driverCandidates.find(d => d.id === id);

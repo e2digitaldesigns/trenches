@@ -13,7 +13,7 @@ import type { Audit, GameState, Guard, Property, Push, Runner } from '../src/gam
 
 const building = (lot: string, more: Partial<Property> = {}): Property => ({ lot, paid: 1000000, push: 'normal', rent: 'fair', mood: 60, strikeUntil: 0, closedUntil: 0, burned: false, ...more });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 5), stage: 'estate', day: 60, cash: 1e6, bank: 1e7, debt: 0, cashFloor: 0, ...more });
-const tank: Guard = { id: 60, name: 'Tank', strength: 5, wage: 1, guards: null };
+const tank: Guard = { id: 60, name: 'Tank', strength: 100, wage: 1, guards: null };
 const play = (s: GameState, ...moves: Move[]) => moves.reduce((state, move) => {
   const next = applyMove(state, move);
   if (!next) throw new Error(`Not allowed: ${JSON.stringify(move)}`);
@@ -78,7 +78,7 @@ describe('running a neighborhood', () => {
   test('raises rent and keeps your crew safer there', () => {
     const [few, all] = [harlem.slice(0, 2), harlem].map(lots => game({ properties: lots.map(lot => building(lot)) }));
     expect(rentToday(all, all.properties[1])).toBe(Math.round(rentToday(few, few.properties[1]) * 1.2));
-    const izzy: Runner = { id: 1, name: 'Izzy', skill: 3, heat: 3, share: 0.15, rep: 3, loyalty: 90, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'harlem', good: 'acid', stock: 5, paid: 1 } };
+    const izzy: Runner = { id: 1, name: 'Izzy', skill: 60, smarts: 60, share: 0.15, rep: 3, loyalty: 90, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'harlem', good: 'acid', stock: 5, paid: 1 } };
     expect(arrestChance(all, izzy)).toBeCloseTo(arrestChance(few, izzy) / 2);
   });
 });

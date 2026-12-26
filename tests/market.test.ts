@@ -12,7 +12,7 @@ import type { GameState, Runner } from '../src/game/types';
 const CHANGE: Record<NewsKind, number> = { shortage: 0.35, flood: 3, craze: 2, scare: 0.35 };
 const game = (more: Partial<GameState> = {}, days: 0 | 90 = 0): GameState => ({ ...newGame(days, 5), day: 20, cash: 1e7, debt: 0, space: 5000, ...more });
 const during = (kind: NewsKind, left = 3) => game({ market: { events: [{ id: `coke-${kind}-0`, change: CHANGE[kind], days: 3, left }], glut: emptyBag() } });
-const izzy: Runner = { id: 1, name: 'Izzy', skill: 3, heat: 1, share: 0.15, rep: 3, loyalty: 90, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'bronx', good: 'coke', stock: 50, paid: 9000 } };
+const izzy: Runner = { id: 1, name: 'Izzy', skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 90, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'bronx', good: 'coke', stock: 50, paid: 9000 } };
 
 test('every drug has news of every kind, each with its own id', () => {
   for (const { id } of GOODS) for (const kind of Object.keys(CHANGE)) expect(MARKET_NEWS.some(n => n.good === id && n.kind === kind)).toBe(true);

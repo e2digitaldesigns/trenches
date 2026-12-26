@@ -4,7 +4,7 @@ import { applyMove } from '../src/game/moves';
 import { newGame } from '../src/game/newGame';
 import type { GameState, Guard, GuardPost } from '../src/game/types';
 
-const guard = (id: number, guards: GuardPost = null): Guard => ({ id, name: `Guard ${id}`, strength: 5, wage: 1000, guards });
+const guard = (id: number, guards: GuardPost = null): Guard => ({ id, name: `Guard ${id}`, strength: 100, wage: 1000, guards });
 const game = (more: Partial<GameState>, seed = 1): GameState => ({ ...newGame(0, seed), stage: 'crew', debt: 0, cash: 50000, ...more });
 
 test('a guard stops most muggings', () => {
@@ -22,7 +22,7 @@ test('nobody mugs you in your first few days', () => {
 });
 
 test('one person can have up to three guards, and each one helps', () => {
-  let s = game({ muscle: [1, 2, 3, 4].map(id => ({ ...guard(id), strength: 2 })) });
+  let s = game({ muscle: [1, 2, 3, 4].map(id => ({ ...guard(id), strength: 40 })) });
   const left = [exposure(s, 'you')];
   for (const id of [1, 2, 3]) {
     s = applyMove(s, { type: 'guard', id, who: 'you' })!;
@@ -36,7 +36,7 @@ test('one person can have up to three guards, and each one helps', () => {
 });
 
 test('a guard is free again when their runner leaves', () => {
-  const runner = { id: 7, name: 'Izzy', skill: 1, heat: 1, share: 0.15, rep: 3, loyalty: 50, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 };
+  const runner = { id: 7, name: 'Izzy', skill: 20, smarts: 100, share: 0.15, rep: 3, loyalty: 50, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 };
   const s = game({ crew: [runner], muscle: [guard(1, 7)] });
   expect(exposure(s, 7)).toBeLessThan(0.1);
   expect(applyMove(s, { type: 'fire', id: 7 })!.muscle[0].guards).toBeNull();
@@ -47,7 +47,7 @@ test('muscle walks off when you miss payroll', () => {
 });
 
 test('guards keep up to 10% of what they save, based on strength', () => {
-  const weak = { ...guard(1, 'you'), strength: 1 };
+  const weak = { ...guard(1, 'you'), strength: 20 };
   expect(muscleCut([], 10000)).toBe(0);
   expect(muscleCut([weak], 10000)).toBe(200);
   expect(muscleCut([guard(2)], 10000)).toBe(1000);
@@ -71,18 +71,18 @@ test('muscle takes its own cut after a robber or in a fight', () => {
   expect(won({ type: 'mugging', choice: 'fight' }, { pending: [{ type: 'mugging', demand: 10000 }] }).cash).toBe(49000);
 });
 
-test('guards get stronger by catching robbers, up to 5, for the same wage', () => {
-  const g = { ...guard(1, 'you'), strength: 3 };
-  expect([buildMuscle([g]), g.strength, catchesLeft(g)]).toEqual(['', 3, 1]);
-  expect(buildMuscle([g])).toContain('strength 4');
-  expect([g.strength, catchesLeft(g), g.wage]).toEqual([4, 2, 1000]);
+test('guards get stronger by catching robbers, up to 100, for the same wage', () => {
+  const g = { ...guard(1, 'you'), strength: 60 };
+  expect([buildMuscle([g]), g.strength, catchesLeft(g)]).toEqual(['', 60, 1]);
+  expect(buildMuscle([g])).toContain('strength 80');
+  expect([g.strength, catchesLeft(g), g.wage]).toEqual([80, 2, 1000]);
   buildMuscle([g]);
   buildMuscle([g]);
-  expect([buildMuscle([g]), g.strength, catchesLeft(g)]).toEqual(['', 5, 0]);
+  expect([buildMuscle([g]), g.strength, catchesLeft(g)]).toEqual(['', 100, 0]);
 });
 
 test('stopping, chasing and fighting robbers all build muscle, and losing does not', () => {
-  const muscle = [{ ...guard(1, 'you'), strength: 2, catches: 1 }];
+  const muscle = [{ ...guard(1, 'you'), strength: 40, catches: 1 }];
   const seeds = Array.from({ length: 40 }, (_, i) => i * 7919);
   const stops = seeds.map(rng => {
     const s = game({ rng, muscle: structuredClone(muscle) });
@@ -96,6 +96,6 @@ test('stopping, chasing and fighting robbers all build muscle, and losing does n
   const fights = played({ type: 'mugging', choice: 'fight' }, [{ type: 'mugging', demand: 10000 }]);
   for (const results of [stops, chases, fights]) {
     expect(new Set(results.map(r => r.won)).size).toBe(2);
-    for (const { won, strength } of results) expect(strength).toBe(won ? 3 : 2);
+    for (const { won, strength } of results) expect(strength).toBe(won ? 60 : 40);
   }
 });

@@ -17,16 +17,17 @@ import { CAUSE_TERMS } from '../config/causes';
 import { isEndless } from '../selectors';
 import type { Arrest, GameState, Runner } from '../types';
 import { lawyerCut, lawyerOdds } from './lawyer';
+import { carelessness, points } from './ratings';
 import { addStock } from './stock';
 import { changeLoyalty, findRunner, lieutenant, removeRunner } from './members';
 
 /** Chance of getting picked up on any one day. */
 export function arrestChance(s: GameState, r: Runner): number {
   if (!r.post || hasPerk(s, 'noCops')) return 0;
-  return (r.heat * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat * calmer(s, r.post.place, 'arrests') * ruskCover(s) * (hasPull(s, r.post.place) ? CAUSE_TERMS.pullArrests : 1);
+  return (carelessness(r.smarts) * CREW.arrestPerHeat + s.stars * CREW.arrestPerStar) * CORNERS[r.post.place].heat * calmer(s, r.post.place, 'arrests') * ruskCover(s) * (hasPull(s, r.post.place) ? CAUSE_TERMS.pullArrests : 1);
 }
 
-const bailFor = (s: GameState, r: Runner) => r.skill * (CREW.bailPerSkill + CREW.bailPerDay * s.day);
+const bailFor = (s: GameState, r: Runner) => points(r.skill) * (CREW.bailPerSkill + CREW.bailPerDay * s.day);
 
 /** A tip-off means they're coming no matter what. */
 export function checkArrest(s: GameState, r: Runner, tipped = false) {

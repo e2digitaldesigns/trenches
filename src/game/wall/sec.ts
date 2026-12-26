@@ -1,4 +1,5 @@
 import { companyById, SEC } from '../config/wall';
+import { points } from '../crew/ratings';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
@@ -48,7 +49,7 @@ export function secDay(s: GameState): boolean {
 
 export type SecChoice = 'pay' | 'lawyer' | 'refuse';
 
-export const secLawyerOdds = (s: GameState) => (s.lawyer ? SEC.lawyerBase + s.lawyer.skill * SEC.lawyerPerSkill : 0);
+export const secLawyerOdds = (s: GameState) => (s.lawyer ? SEC.lawyerBase + points(s.lawyer.skill) * SEC.lawyerPerSkill : 0);
 
 function payFine(s: GameState, amount: number) {
   const paid = Math.min(s.bank, amount);

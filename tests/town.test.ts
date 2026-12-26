@@ -145,7 +145,7 @@ test('leaning on him with muscle is cheap but costs his trust, and missed rent c
   const s0 = game({ at: 'harlem', cash: 100000 });
   const opened = applyMove(s0, { type: 'bodegaDeal', action: 'open', room: 150 })!;
   expect(applyMove(opened, { type: 'bodegaDeal', action: 'lean' })).toBeNull();
-  const withMuscle: GameState = { ...opened, stage: 'crew', muscle: [{ id: 1, name: 'Brick', strength: 4, wage: 100, guards: null } as GameState['muscle'][number]] };
+  const withMuscle: GameState = { ...opened, stage: 'crew', muscle: [{ id: 1, name: 'Brick', strength: 80, wage: 100, guards: null } as GameState['muscle'][number]] };
   const leaned = applyMove(withMuscle, { type: 'bodegaDeal', action: 'lean' })!;
   const b = leaned.town.bodegas!.harlem!;
   expect(b.rent!).toBeLessThan(opened.town.bodegas!.harlem!.talk!.askRent);
@@ -161,7 +161,7 @@ test('leaning on him with muscle is cheap but costs his trust, and missed rent c
 
 const setUpGame = (culprit: 'rusk' | 'owner'): GameState => {
   const s = game({ at: 'harlem', cash: 2000000 });
-  return { ...s, stage: 'crew', muscle: [{ id: 1, name: 'Brick', strength: 4, wage: 100, guards: null } as GameState['muscle'][number]], town: { ...s.town, setUp: { place: 'harlem', day: s.day, loss: 400000, culprit }, bodegas: { harlem: { stock: newGame(0, 9).bag, paid: newGame(0, 9).paid, raidOn: 0, deal: true, room: 100, cut: 0.03 } } } };
+  return { ...s, stage: 'crew', muscle: [{ id: 1, name: 'Brick', strength: 80, wage: 100, guards: null } as GameState['muscle'][number]], town: { ...s.town, setUp: { place: 'harlem', day: s.day, loss: 400000, culprit }, bodegas: { harlem: { stock: newGame(0, 9).bag, paid: newGame(0, 9).paid, raidOn: 0, deal: true, room: 100, cut: 0.03 } } } };
 };
 
 test('asking around names a suspect, and breaking his arm gets some of it back', () => {

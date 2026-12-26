@@ -2,6 +2,7 @@ import { lotById, LOTS, type Lot } from '../config/estate';
 import { RULES } from '../config/rules';
 import { RIVAL } from '../config/trouble';
 import { strongest } from '../crew/muscle';
+import { points } from '../crew/ratings';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
@@ -60,7 +61,7 @@ export function buyFromRival(s: GameState, id: string): boolean {
 
 export function leanOdds(s: GameState): number {
   const muscle = strongest(s);
-  return muscle ? RIVAL.leanBase + muscle.strength * RIVAL.leanPerStrength : 0;
+  return muscle ? RIVAL.leanBase + points(muscle.strength) * RIVAL.leanPerStrength : 0;
 }
 
 /** Sends your strongest guard to explain things. If it goes badly, one of your buildings burns. */

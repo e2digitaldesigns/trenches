@@ -10,10 +10,10 @@ import { talkChance } from '../src/game/turf/turfDay';
 import type { GameState, Guard, Runner, Turf } from '../src/game/types';
 
 const runner = (id: number, place: 'harlem' | 'bronx' = 'harlem'): Runner => ({
-  id, name: `Runner ${id}`, skill: 3, heat: 1, share: 0.15, loyalty: 90, hiredOn: 1, rep: 3,
+  id, name: `Runner ${id}`, skill: 60, smarts: 100, share: 0.15, loyalty: 90, hiredOn: 1, rep: 3,
   post: { place, good: 'heroin', stock: 400, paid: 4000 }, reports: [], goals: [], skimmed: 0,
 });
-const guard = (id: number): Guard => ({ id, name: `Guard ${id}`, strength: 5, wage: 100, guards: null });
+const guard = (id: number): Guard => ({ id, name: `Guard ${id}`, strength: 100, wage: 100, guards: null });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 3), stage: 'crew', day: 20, cash: 3e6, debt: 0, crew: [runner(1)], ...more });
 const withTurf = (s: GameState, turf: Partial<Turf>): GameState => ({ ...s, turf: { ...s.turf, harlem: { ...s.turf.harlem!, ...turf } } });
 

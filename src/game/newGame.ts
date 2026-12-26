@@ -1,6 +1,7 @@
 import { CREW } from './config/crew';
 import { ESTATE } from './config/estate';
 import { SHARK } from './config/people';
+import { RATINGS } from './config/ratings';
 import { RESPECT } from './config/respect';
 import { RULES } from './config/rules';
 import { money } from './format';
@@ -27,7 +28,7 @@ export function newGame(days: GameLength, seed: number): GameState {
     prices: {}, flags: {}, market: { events: [], glut: emptyBag() }, log: [], pending: [], notices: [], over: null,
     record: { copFights: 0, copsDown: 0, goonFights: 0, beatings: 0, bribesPaid: 0, donated: 0, borrowed: 0, bailed: 0, abandoned: 0, examples: 0, paybacks: 0, dirtyFavors: 0, cleaned: 0, lotsBought: 0, audits: 0, crewHits: 0, crewsTaken: 0, copStops: 0, sold: emptyBag() },
     salesLog: { since: 1, days: [] },
-    crew: [], candidates: [], muscle: [], muscleCandidates: [], lawyer: null, lawyerCandidate: null, drivers: [], driverCandidates: [], scaredUntil: 0, consigliere: null, consigliereCandidate: null, tips: [], books: { today: {}, days: [] }, crewRoom: CREW.startRoom, lieutenant: null, nextRunnerId: 1,
+    crew: [], candidates: [], muscle: [], muscleCandidates: [], lawyer: null, lawyerCandidate: null, drivers: [], driverCandidates: [], scaredUntil: 0, consigliere: null, consigliereCandidate: null, tips: [], books: { today: {}, days: [] }, ratedTo: RATINGS.max, crewRoom: CREW.startRoom, lieutenant: null, nextRunnerId: 1,
     wall: { stocks: newStocks(), news: [], story: null, tip: null, trades: [], paper: null, sec: { heat: 0, met: false, nextVisit: 0 }, frozenUntil: 0, managers: false },
     properties: [], irs: { heat: 0, met: false, nextVisit: 0 }, rival: { lots: [], leanAgain: 0 }, goodwill: { bronx: 0, harlem: 0, park: 0, midtown: 0, brooklyn: 0, coney: 0 }, cashFloor: ESTATE.startFloor, tipped: false, report: emptyReport(), supplies: {}, turf: newTurf(), rusk: newRusk(), town: newTown(), stu: newStu(), perks: {}, nextAsk: 0,
     rng: seed | 0,

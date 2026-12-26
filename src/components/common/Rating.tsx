@@ -1,20 +1,18 @@
+import { RATINGS } from '../../game/config/ratings';
 import './Rating.css';
 
-const MAX = 5;
-
 interface Props {
-  /** Leave out when the name is already next to it. */
-  label?: string;
+  label: string;
+  /** From 1 to 100. */
   value: number;
 }
 
 export function Rating({ label, value }: Props) {
   return (
     <span className="rating">
-      {label}
-      <span role="img" aria-label={`${value} of ${MAX}`}>
-        {Array.from({ length: MAX }, (_, i) => <i key={i} className={i < value ? 'on' : undefined} />)}
-      </span>
+      <span>{label}</span>
+      <meter min={0} max={RATINGS.max} value={value} aria-label={`${label}, ${value} of ${RATINGS.max}`} />
+      <b>{value}</b>
     </span>
   );
 }

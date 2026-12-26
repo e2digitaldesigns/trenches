@@ -7,8 +7,8 @@ import { applyMove, type Move } from '../src/game/moves';
 import { emptyBag, newGame } from '../src/game/newGame';
 import type { Consigliere, GameState, Runner } from '../src/game/types';
 
-const adviser = (skill = 5): Consigliere => ({ id: 90, name: 'Mr. Feldman', skill });
-const runner = (id: number, more: Partial<Runner> = {}): Runner => ({ id, name: `R${id}`, skill: 3, heat: 1, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more });
+const adviser = (skill = 100): Consigliere => ({ id: 90, name: 'Mr. Feldman', skill });
+const runner = (id: number, more: Partial<Runner> = {}): Runner => ({ id, name: `R${id}`, skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 5), stage: 'crew', day: 20, cash: 100000, debt: 0, prices: { coke: 16000, acid: 4300 }, ...more });
 const play = (s: GameState, move: Move) => {
   const next = applyMove(s, move);
@@ -18,8 +18,8 @@ const play = (s: GameState, move: Move) => {
 const think = (id: string, s: GameState) => TOPICS.find(t => t.id === id)!.think(s);
 
 test('better advisers take a bigger cut, up to 20%, and are right more often', () => {
-  expect([1, 5].map(skill => cutShare(adviser(skill)))).toEqual([0.04, 0.2]);
-  expect([1, 3, 5].map(skill => Math.round(rightOdds(adviser(skill)) * 100))).toEqual([59, 77, 95]);
+  expect([20, 100].map(skill => cutShare(adviser(skill)))).toEqual([0.04, 0.2]);
+  expect([20, 60, 100].map(skill => Math.round(rightOdds(adviser(skill)) * 100))).toEqual([59, 77, 95]);
 });
 
 test('the cut is a share of earnings, not of everything that moves', () => {
@@ -30,7 +30,7 @@ test('the cut is a share of earnings, not of everything that moves', () => {
 });
 
 test('hiring gets you advice right away, and as much as they have the skill for', () => {
-  const s = play(game({ consigliereCandidate: adviser(1), crew: [runner(1)], debt: 5000 }), { type: 'hireConsigliere' });
+  const s = play(game({ consigliereCandidate: adviser(20), crew: [runner(1)], debt: 5000 }), { type: 'hireConsigliere' });
   expect([s.consigliere?.name, s.tips.length, s.consigliereCandidate]).toEqual(['Mr. Feldman', 1, null]);
   expect(play(s, { type: 'fireConsigliere' }).tips).toEqual([]);
 });
@@ -38,7 +38,7 @@ test('hiring gets you advice right away, and as much as they have the skill for'
 test('a middling adviser gives good advice about three times in four', () => {
   const s = game({ debt: 5000 });
   const good = think('debt', s)!.good.text;
-  const hired = Array.from({ length: 1000 }, (_, i) => play({ ...s, rng: i * 7919, consigliereCandidate: adviser(3) }, { type: 'hireConsigliere' }));
+  const hired = Array.from({ length: 1000 }, (_, i) => play({ ...s, rng: i * 7919, consigliereCandidate: adviser(60) }, { type: 'hireConsigliere' }));
   const right = hired.filter(h => h.tips[0].text === good).length / hired.length;
   expect(right).toBeGreaterThan(0.73);
   expect(right).toBeLessThan(0.81);
@@ -84,13 +84,13 @@ test('taking a tip does it and crosses it off', () => {
 });
 
 test('the books add up', () => {
-  const s = play(game({ drivers: [{ id: 3, name: 'Dash', skill: 1, wage: 3000 }], debt: 1000 }), { type: 'travel', to: 'harlem' });
+  const s = play(game({ drivers: [{ id: 3, name: 'Dash', skill: 20, wage: 3000 }], debt: 1000 }), { type: 'travel', to: 'harlem' });
   expect(s.books.days[0]).toMatchObject({ wages: -3000, interest: -100 });
   expect(net(addUp([{ sales: 5, wages: -2 }, { sales: 1 }]))).toBe(4);
 });
 
 test('an adviser gets better with time on the job', () => {
-  let s = play(game({ consigliereCandidate: adviser(2) }), { type: 'hireConsigliere' });
+  let s = play(game({ consigliereCandidate: adviser(40) }), { type: 'hireConsigliere' });
   for (let i = 0; i < 31; i++) s = play({ ...s, pending: [] }, { type: 'travel', to: s.at === 'harlem' ? 'park' : 'harlem' });
-  expect(s.consigliere?.skill).toBe(3);
+  expect(s.consigliere?.skill).toBe(60);
 });

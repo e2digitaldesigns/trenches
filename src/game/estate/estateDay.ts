@@ -1,6 +1,7 @@
 import { ESTATE, LOT_KINDS, LOT_MARKET, lotById, PUSHES } from '../config/estate';
 import { CONTROL, RENTS } from '../config/trouble';
 import { lieutenant } from '../crew/members';
+import { points } from '../crew/ratings';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
@@ -71,7 +72,7 @@ function runRoute(s: GameState) {
   const boss = lieutenant(s);
   if (!boss) return;
   const reach = Math.min(s.space * ESTATE.routePerSpace, s.cash * ESTATE.routeCashShare);
-  const made = Math.round(reach * (ESTATE.routeSkillBase + boss.skill * ESTATE.routeSkillStep) * spread(s, ESTATE.routeSpread));
+  const made = Math.round(reach * (ESTATE.routeSkillBase + points(boss.skill) * ESTATE.routeSkillStep) * spread(s, ESTATE.routeSpread));
   s.cash += made;
   book(s, 'route', made);
   s.report.route = made;

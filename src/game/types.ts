@@ -58,9 +58,10 @@ export interface Post {
 export interface Candidate {
   id: number;
   name: string;
-  /** Both go from 1 to 5. */
+  /** From 1 to 100, like every rating. */
   skill: number;
-  heat: number;
+  /** Smart people spot undercovers. */
+  smarts: number;
   /** Their percentage of what they sell, from 0 to 1. */
   share: number;
   /** 0 to 100. Players never see this. */
@@ -84,7 +85,6 @@ export interface Runner extends Candidate {
 export interface Driver {
   id: number;
   name: string;
-  /** From 1 to 5. */
   skill: number;
   wage: number;
 }
@@ -95,7 +95,6 @@ export type GuardPost = 'you' | number | null;
 export interface MuscleCandidate {
   id: number;
   name: string;
-  /** From 1 to 5. */
   strength: number;
   wage: number;
 }
@@ -122,7 +121,6 @@ export interface Arrest {
 export interface Lawyer {
   id: number;
   name: string;
-  /** From 1 to 5. */
   skill: number;
   wage: number;
 }
@@ -549,7 +547,6 @@ export interface WallStreet {
 export interface Consigliere {
   id: number;
   name: string;
-  /** From 1 to 5. */
   skill: number;
   /** The day they last got better, or started. */
   since?: number;
@@ -627,6 +624,8 @@ export interface GameState {
   tips: Tip[];
   /** Money made and spent since the last day ended, and on recent days, newest first. Endless games only. */
   books: { today: Ledger; days: Ledger[] };
+  /** What ratings are out of. Older saves counted to 5 and don't have this. */
+  ratedTo: number;
   /** How many runners you have room for. The lieutenant doesn't count. */
   crewRoom: number;
   /** Id of the runner who runs the street for you. */

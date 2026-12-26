@@ -11,6 +11,7 @@ import { customers, marketPrice } from '../supplyDemand';
 import { removeFromBag } from '../trade';
 import type { GameState, GoodId, PlaceId, Post, Runner } from '../types';
 import { clearReports, findRunner, lieutenant } from './members';
+import { points } from './ratings';
 import { addStock, emptyBagOf } from './stock';
 
 type Job = Pick<Post, 'place' | 'good'>;
@@ -18,8 +19,8 @@ type Job = Pick<Post, 'place' | 'good'>;
 /** How much a runner sells on a normal day, if they have enough product. */
 export function dailySales(s: GameState, r: Runner, job: Job): number {
   const boss = lieutenant(s);
-  const skill = CREW.skillBase + CREW.skillStep * r.skill;
-  const help = 1 + (boss ? boss.skill * CREW.lieutenantBonus : 0);
+  const skill = CREW.skillBase + CREW.skillStep * points(r.skill);
+  const help = 1 + (boss ? points(boss.skill) * CREW.lieutenantBonus : 0);
   const crowds = hasPerk(s, 'crewBoost') ? FUNDRAISERS.crewBoost : 1;
   const known = 1 + (r.rep - CREW.repStart) * CREW.repSales;
   return SELLS[job.good] * CORNERS[job.place].take * turfSales(s, job.place) * skill * help * crowds * known * customers(s, job.good);

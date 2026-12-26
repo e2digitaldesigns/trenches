@@ -28,7 +28,7 @@ test('every company has a rival who agrees', () => {
 });
 
 test('Wall Street opens once you have cleaned enough, and the charts are already full', () => {
-  const boss: Runner = { id: 1, name: 'Izzy', skill: 3, heat: 1, share: 0.1, rep: 3, loyalty: 90, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: null };
+  const boss: Runner = { id: 1, name: 'Izzy', skill: 60, smarts: 100, share: 0.1, rep: 3, loyalty: 90, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: null };
   const open = (cleaned: number) => {
     const s = game({}, { stage: 'estate', crew: [boss], lieutenant: 1, record: { ...base.record, cleaned } });
     checkStage(s, STAGES);

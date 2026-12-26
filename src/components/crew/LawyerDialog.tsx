@@ -1,5 +1,6 @@
 import { LEGAL } from '../../game/config/legal';
 import { lawyerOdds } from '../../game/crew/lawyer';
+import { points } from '../../game/crew/ratings';
 import { money } from '../../game/format';
 import { useGame } from '../../state/useGame';
 import { Rating } from '../common/Rating';
@@ -16,7 +17,7 @@ export function LawyerDialog({ onClose }: Props) {
     <Dialog onClose={onClose}>
       <h2>{lawyer.name}, your lawyer</h2>
       <div className="runner-facts"><Rating label="Skill" value={lawyer.skill} /></div>
-      <p>{money(lawyer.wage)} a day. Gets a runner off about {Math.round(lawyerOdds(lawyer) * 100)}% of the time, and gets back whatever the cops took, minus a {Math.round(lawyer.skill * LEGAL.cutPerSkill * 100)}% cut.</p>
+      <p>{money(lawyer.wage)} a day. Gets a runner off about {Math.round(lawyerOdds(lawyer) * 100)}% of the time, and gets back whatever the cops took, minus a {Math.round(points(lawyer.skill) * LEGAL.cutPerSkill * 100)}% cut.</p>
       <div className="dialog-buttons">
         <button onClick={() => { play({ type: 'fireLawyer' }); onClose(); }}>Let them go</button>
         <button className="hot" onClick={onClose}>Done</button>

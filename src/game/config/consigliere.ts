@@ -2,9 +2,9 @@
 export const CONSIGLIERE = {
   /** Share of what you bring in, per point of skill. The best take 20%. */
   cutPerSkill: 0.04,
-  /** Odds that a piece of advice is good: 59% at skill 1, up to 95% at skill 5. */
+  /** Odds that a piece of advice is good: 59% at skill 20, up to 95% at skill 100. */
   rightBase: 0.5, rightPerSkill: 0.09,
-  /** Days on the job before they get a point better, up to 5. Better advisers take a bigger cut. */
+  /** Days on the job before they get a point better. Better advisers take a bigger cut. */
   learnDays: 30,
   /** Only suggests changes that beat what you have by this much. */
   worthwhile: 1.15,

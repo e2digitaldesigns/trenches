@@ -9,7 +9,7 @@ export const MUSCLE = {
   /** Share of the money they save or win back that they keep, per point of strength. The strongest keep 10%. */
   cutPerStrength: 0.02,
   /** Robbers a guard has to stop or catch to gain a point of strength, up to the most. Their wage stays the same. */
-  catchesPerPoint: 2, maxStrength: 5,
+  catchesPerPoint: 2,
   /** Odds of winning when sent after a robber. */
   paybackBase: 0.5, paybackPerStrength: 0.09,
 } as const;

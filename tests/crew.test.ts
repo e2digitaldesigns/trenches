@@ -13,7 +13,7 @@ import { worth } from '../src/game/selectors';
 import type { Arrest, Driver, GameState, Guard, PlaceId, Runner } from '../src/game/types';
 
 const runner = (id: number, more: Partial<Runner> = {}): Runner => ({
-  id, name: `Runner ${id}`, skill: 3, heat: 1, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more,
+  id, name: `Runner ${id}`, skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0, ...more,
 });
 const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(0, 7), stage: 'crew', day: 30, cash: 3e6, debt: 0, crew: [runner(1), runner(2)], turf: {}, rusk: { ...newGame(0, 7).rusk, met: true }, ...more });
 const posted = { place: 'midtown', good: 'acid', stock: 100, paid: 1000 } as const;
@@ -80,7 +80,7 @@ describe('getting paid', () => {
   });
 
   test('better people sell more and cost a bigger percentage', () => {
-    const [weak, strong] = [1, 5].map(skill => runner(1, { skill, share: shareFor(skill) }));
+    const [weak, strong] = [20, 100].map(skill => runner(1, { skill, share: shareFor(skill) }));
     expect([weak.share, strong.share]).toEqual([0.1, 0.2]);
     expect(dailyGoal(game(), strong, posted)).toBeGreaterThan(dailyGoal(game(), weak, posted));
     expect(play(game(), { type: 'raise', id: 1 }).crew[0].share).toBeCloseTo(0.17);
@@ -92,7 +92,7 @@ describe('getting paid', () => {
 });
 
 describe('deliveries', () => {
-  const driver: Driver = { id: 40, name: 'Dash', skill: 1, wage: 100 };
+  const driver: Driver = { id: 40, name: 'Dash', skill: 20, wage: 100 };
   const waiting = (place: PlaceId, id = 1) => runner(id, { post: { place, good: 'acid', stock: 0, paid: 0 } });
   const stocked = (more: Partial<GameState>, seed = 1) => {
     const s = game({ stashSpace: 4000, stash: { ...emptyBag(), acid: 2000 }, stashPaid: { ...emptyBag(), acid: 1000 }, rng: seed, ...more });
@@ -111,7 +111,7 @@ describe('deliveries', () => {
     const crew = () => [waiting('harlem', 1), waiting('park', 2), waiting('coney', 3)];
     const full = (s: GameState) => s.crew.filter(r => r.post!.stock > 0).length;
     expect(full(stocked({ crew: crew(), drivers: [driver], scaredUntil: 99 }))).toBe(1);
-    expect(full(stocked({ crew: crew(), drivers: [{ ...driver, skill: 5 }], scaredUntil: 99 }))).toBe(3);
+    expect(full(stocked({ crew: crew(), drivers: [{ ...driver, skill: 100 }], scaredUntil: 99 }))).toBe(3);
   });
 
   test('cars get robbed, and guards stop most of it', () => {
@@ -119,11 +119,11 @@ describe('deliveries', () => {
       .filter(s => s.pending.some(p => p.type === 'robbery' && p.victim === driver.id && p.to === 1)).length;
     const alone = robbed([]);
     expect(alone).toBeGreaterThan(30);
-    expect(robbed([{ id: 60, name: 'Tank', strength: 5, wage: 1, guards: driver.id }])).toBeLessThan(alone * 0.3);
+    expect(robbed([{ id: 60, name: 'Tank', strength: 100, wage: 1, guards: driver.id }])).toBeLessThan(alone * 0.3);
   });
 
   test('drivers are hired and let go like anyone else', () => {
-    const s = play(game({ driverCandidates: [driver], muscle: [{ id: 60, name: 'Tank', strength: 5, wage: 1, guards: null }] }), { type: 'hireDriver', id: 40 }, { type: 'guard', id: 60, who: 40 });
+    const s = play(game({ driverCandidates: [driver], muscle: [{ id: 60, name: 'Tank', strength: 100, wage: 1, guards: null }] }), { type: 'hireDriver', id: 40 }, { type: 'guard', id: 60, who: 40 });
     expect(s.muscle[0].guards).toBe(40);
     const after = play(s, { type: 'fireDriver', id: 40 });
     expect([after.drivers, after.muscle[0].guards]).toEqual([[], null]);
@@ -177,7 +177,7 @@ describe('arrests', () => {
 });
 
 describe('making an arrest go away', () => {
-  const lawyer = { id: 50, name: 'Ms. Calloway', skill: 5, wage: 100 };
+  const lawyer = { id: 50, name: 'Ms. Calloway', skill: 100, wage: 100 };
   const jailed = (more: Partial<GameState> = {}) => game({
     crew: [runner(1, { loyalty: 40, post: { ...posted } })], lawyer, stars: 2,
     pending: [{ type: 'arrest', runner: 1, bail: 20000, seized: 135000, units: 50, cost: 1000, lawyerTried: false }], ...more,
@@ -219,17 +219,17 @@ describe('the lieutenant', () => {
 });
 
 test('missing payroll loses everyone on a daily wage, but not the runners', () => {
-  const after = play(game({ cash: 100, drivers: [{ id: 40, name: 'Dash', skill: 1, wage: 5000 }] }), { type: 'travel', to: 'harlem' });
+  const after = play(game({ cash: 100, drivers: [{ id: 40, name: 'Dash', skill: 20, wage: 5000 }] }), { type: 'travel', to: 'harlem' });
   expect([after.drivers.length, after.crew.length]).toEqual([0, 2]);
 });
 
 test('older saves get their money back and two drivers to choose from', () => {
   const s = game() as unknown as Record<string, unknown>;
   const old = { ...s, crew: [{ id: 1, name: 'Izzy', skill: 4, heat: 2, wage: 4000, loyalty: 70, hiredOn: 5, reports: [5], goals: [6], skimmed: 0, post: { place: 'coney', good: 'coke', budget: 250000, given: 300000 } }], candidates: [] };
-  for (const key of ['drivers', 'driverCandidates', 'scaredUntil']) delete (old as Record<string, unknown>)[key];
+  for (const key of ['drivers', 'driverCandidates', 'scaredUntil', 'ratedTo']) delete (old as Record<string, unknown>)[key];
   const { state } = restoreRun({ rules: 10, seed: 7, days: 0, moves: [], state: old })!;
   expect(state.cash).toBe(3e6 + 250000);
-  expect(state.crew[0]).toEqual({ id: 1, name: 'Izzy', skill: 4, heat: 2, loyalty: 70, hiredOn: 5, skimmed: 0, share: 0.175, rep: 3, reports: [], goals: [], post: { place: 'coney', good: 'coke', stock: 0, paid: 0 } });
+  expect(state.crew[0]).toEqual({ id: 1, name: 'Izzy', skill: 80, smarts: 80, loyalty: 70, hiredOn: 5, skimmed: 0, share: 0.175, rep: 3, reports: [], goals: [], post: { place: 'coney', good: 'coke', stock: 0, paid: 0 } });
   expect([state.driverCandidates.length, state.notices]).toEqual([2, [{ type: 'newCrewRules' }]]);
   expect(restoreRun({ rules: 11, seed: 7, days: 0, moves: [], state })!.state.notices).toEqual([]);
 });

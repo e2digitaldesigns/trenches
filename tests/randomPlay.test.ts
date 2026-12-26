@@ -65,7 +65,7 @@ test('random endless runs stay sane and replay exactly', () => {
     // Rich from the start, so the crew stage opens right away.
     run.state.cash = 5e6;
     // Half of them start with a lieutenant, which opens real estate too.
-    if (seed % 2) Object.assign(run.state, { crew: [{ id: 900, name: 'Izzy', skill: 3, heat: 1, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 }], lieutenant: 900 });
+    if (seed % 2) Object.assign(run.state, { crew: [{ id: 900, name: 'Izzy', skill: 60, smarts: 100, share: 0.15, rep: 3, loyalty: 100, hiredOn: 1, post: null, reports: [], goals: [], skimmed: 0 }], lieutenant: 900 });
     // Some have cleaned enough for Wall Street.
     if (seed % 4 === 3) Object.assign(run.state, { stage: 'wall', record: { ...run.state.record, cleaned: 2e7 }, bank: 3e7, wall: { ...run.state.wall, sec: { heat: 100, met: false, nextVisit: 0 } } });
     // And some have a few buildings that the IRS already has its eye on.

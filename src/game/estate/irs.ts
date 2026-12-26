@@ -1,6 +1,7 @@
 import { lotById } from '../config/estate';
 import { IRS } from '../config/trouble';
 import { RULES } from '../config/rules';
+import { points } from '../crew/ratings';
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
@@ -28,7 +29,7 @@ export function watchCleaning(s: GameState, washed: readonly { lot: string; amou
     const type = lotById(lot)?.type;
     return property && type ? sum + amount * IRS.risk[property.push] * IRS.attention[type] : sum;
   }, 0) / total;
-  const tidy = 1 - (s.consigliere?.skill ?? 0) * IRS.tidiesPerSkill;
+  const tidy = 1 - points(s.consigliere?.skill ?? 0) * IRS.tidiesPerSkill;
   changeHeat(s, suspicion * IRS.climbs * tidy - IRS.cools - s.irs.heat * IRS.forgets);
 }
 
@@ -62,7 +63,7 @@ export function doyleVisits(s: GameState): boolean {
 
 export type AuditChoice = 'pay' | 'lawyer' | 'shred' | 'surrender' | 'bribe';
 
-export const auditLawyerOdds = (s: GameState) => (s.lawyer ? IRS.lawyerBase + s.lawyer.skill * IRS.lawyerPerSkill : 0);
+export const auditLawyerOdds = (s: GameState) => (s.lawyer ? IRS.lawyerBase + points(s.lawyer.skill) * IRS.lawyerPerSkill : 0);
 
 function payTaxes(s: GameState, amount: number) {
   const paid = Math.min(s.bank, amount);

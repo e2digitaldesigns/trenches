@@ -6,6 +6,7 @@ import { supplierOf } from './config/suppliers';
 import { findDriver } from './crew/drivers';
 import { changeLoyalty, changeRep, findRunner, lieutenant } from './crew/members';
 import { buildMuscle, guardsOf, muscleCut, strongest } from './crew/muscle';
+import { points } from './crew/ratings';
 import { addStock, backToStash } from './crew/stock';
 import { listNames, money } from './format';
 import { book } from './ledger';
@@ -33,22 +34,22 @@ const bossHelp = (s: GameState) => (lieutenant(s) ? RESPECT.crewLieutenant : 0);
 /** Your strongest guard, or your most skilled runner. The one who got robbed isn't up to it. */
 export function enforcer(s: GameState, robbery: Robbery): Enforcer | undefined {
   const guard = strongest(s);
-  if (guard) return { name: guard.name, guard, cut: guard.strength * MUSCLE.cutPerStrength, odds: Math.min(RESPECT.topOdds, MUSCLE.paybackBase + guard.strength * MUSCLE.paybackPerStrength + bossHelp(s)) };
+  if (guard) return { name: guard.name, guard, cut: points(guard.strength) * MUSCLE.cutPerStrength, odds: Math.min(RESPECT.topOdds, MUSCLE.paybackBase + points(guard.strength) * MUSCLE.paybackPerStrength + bossHelp(s)) };
   const runner = s.crew.filter(r => r.id !== robbery.victim).sort((a, b) => b.skill - a.skill)[0];
-  return runner && { name: runner.name, runner, cut: RESPECT.crewCut, odds: Math.min(RESPECT.topOdds, RESPECT.crewBase + runner.skill * RESPECT.crewPerSkill + bossHelp(s)) };
+  return runner && { name: runner.name, runner, cut: RESPECT.crewCut, odds: Math.min(RESPECT.topOdds, RESPECT.crewBase + points(runner.skill) * RESPECT.crewPerSkill + bossHelp(s)) };
 }
 
 /** The runner who got robbed, going to fix it themselves. Nobody pays them for that. */
 export function victimEnforcer(s: GameState, { victim }: Robbery): Enforcer | undefined {
   const runner = victim === null ? undefined : findRunner(s, victim);
-  return runner && { name: runner.name, runner, cut: 0, odds: Math.min(RESPECT.topOdds, RESPECT.victimBase + runner.skill * RESPECT.victimPerSkill + runner.rep * RESPECT.victimPerRep) };
+  return runner && { name: runner.name, runner, cut: 0, odds: Math.min(RESPECT.topOdds, RESPECT.victimBase + points(runner.skill) * RESPECT.victimPerSkill + runner.rep * RESPECT.victimPerRep) };
 }
 
 export const selfOdds = (s: GameState) => RESPECT.selfBase + s.guns * RESPECT.selfPerGun;
 
 /** Odds of beating a mugger on the spot. */
 export const fightOdds = (s: GameState) =>
-  Math.min(RESPECT.topOdds, RESPECT.fightBase + s.town.toughness * TOWN.fightPerTough + s.guns * RESPECT.fightPerGun + guardsOf(s, 'you').reduce((sum, g) => sum + g.strength, 0) * RESPECT.fightPerStrength);
+  Math.min(RESPECT.topOdds, RESPECT.fightBase + s.town.toughness * TOWN.fightPerTough + s.guns * RESPECT.fightPerGun + guardsOf(s, 'you').reduce((sum, g) => sum + points(g.strength), 0) * RESPECT.fightPerStrength);
 
 function drawAttention(s: GameState, odds: number): string {
   if (s.stars >= RULES.maxStars || !chance(s, odds)) return '';

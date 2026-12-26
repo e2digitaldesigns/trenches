@@ -2,6 +2,7 @@ import { MODE_ORDER } from './config/modes';
 import { RULES, RULES_VERSION } from './config/rules';
 import { TENANTS } from './config/trouble';
 import { upgradeCrew } from './crew/upgradeCrew';
+import { upgradeRatings } from './crew/upgradeRatings';
 import { newGame } from './newGame';
 import { replay, type Run } from './run';
 import { RESPECT } from './config/respect';
@@ -23,7 +24,7 @@ export function restoreRun(saved: unknown): Run | null {
   if (!Number.isInteger(rules) || !Number.isInteger(seed) || !MODE_ORDER.includes(days)) return null;
   if (old.days !== days || !Number.isFinite(old.cash) || !Array.isArray(old.pending)) return null;
   const base = newGame(days, seed);
-  const state = upgradeCrew({ ...old, crew: old.crew ?? [], candidates: old.candidates ?? [], nextRunnerId: old.nextRunnerId ?? 1, notices: [] });
+  const state = upgradeRatings(upgradeCrew({ ...old, crew: old.crew ?? [], candidates: old.candidates ?? [], nextRunnerId: old.nextRunnerId ?? 1, notices: [] }));
   // Stash space used to be free, so an older save gets enough to hold what's already in there.
   const stashSpace = state.stashSpace ?? Math.ceil(stashed({ ...base, ...state }) / RULES.stashBonus) * RULES.stashBonus;
   return { rules, seed, days, moves, state: { ...base, ...state, stashSpace, salesLog: state.salesLog ?? { since: state.day, days: [] }, turf: state.turf ?? base.turf, rusk: state.rusk ?? base.rusk, town: oldSetUp(state.town ?? base.town, state), stu: state.stu ?? base.stu, ...oldRespect(state), properties: (state.properties ?? []).map(fillProperty),  pending: state.pending.map(fillArrest), report: { ...base.report, ...state.report }, record: { ...base.record, ...state.record } } };

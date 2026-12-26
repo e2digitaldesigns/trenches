@@ -1,18 +1,20 @@
 import { CREW, NAMES } from '../config/crew';
+import { RATINGS } from '../config/ratings';
 import { between, pick } from '../rng';
 import type { Candidate, GameState } from '../types';
+import { points, rollRating } from './ratings';
 
 /** Better people cost a bigger percentage. */
-export const shareFor = (skill: number) => CREW.shareBase + skill * CREW.sharePerSkill;
+export const shareFor = (skill: number) => CREW.shareBase + points(skill) * CREW.sharePerSkill;
 
 function newCandidate(s: GameState): Candidate {
   const taken = new Set([...s.crew, ...s.candidates].map(r => r.name));
-  const skill = between(s, 1, 5);
+  const skill = rollRating(s);
   return {
     id: s.nextRunnerId++,
     name: pick(s, NAMES.filter(name => !taken.has(name))),
     skill,
-    heat: between(s, 1, 5),
+    smarts: RATINGS.max + RATINGS.perPoint - rollRating(s),
     share: shareFor(skill),
     loyalty: between(s, CREW.loyalty.low, CREW.loyalty.high),
   };

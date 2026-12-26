@@ -10,7 +10,7 @@ const here = (s: GameState) => localRespect(s, s.crew[0]?.post?.place ?? s.at);
 import type { GameState, Runner } from '../src/game/types';
 
 const runner = (id: number): Runner => ({
-  id, name: `Runner ${id}`, skill: 5, heat: 1, share: 0.15, rep: 3, loyalty: 50, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'park', good: 'acid', stock: 50, paid: 1000 },
+  id, name: `Runner ${id}`, skill: 100, smarts: 100, share: 0.15, rep: 3, loyalty: 50, hiredOn: 1, reports: [], goals: [], skimmed: 0, post: { place: 'park', good: 'acid', stock: 50, paid: 1000 },
 });
 const robbed = (seed: number, victim: number | null = null, crew: Runner[] = []): GameState => ({
   ...newGame(0, seed), cash: 1000, crew, pending: [victim === null ? { type: 'robbery', victim, lost: 4000 } : { type: 'robbery', victim, lost: 100000, good: 'acid', units: 40, cost: 1000 }],
@@ -82,7 +82,7 @@ describe('during a mugging', () => {
   });
 
   test('guns and a guard help', () => {
-    const guard = { id: 9, name: 'Tank', strength: 5, wage: 0, guards: 'you' as const };
+    const guard = { id: 9, name: 'Tank', strength: 100, wage: 0, guards: 'you' as const };
     expect(fightOdds(mugged(1, { guns: 1 }))).toBeGreaterThan(fightOdds(mugged(1)));
     expect(fightOdds(mugged(1, { guns: 3, muscle: [guard] }))).toBe(RESPECT.topOdds);
   });
