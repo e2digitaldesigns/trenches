@@ -12,6 +12,7 @@ import { say } from '../log';
 import { RUSK } from '../config/rusk';
 import { changeRespect } from '../respect';
 import { lying, warnChance } from '../rusk/rusk';
+import { isMeeting } from '../sitDowns/trip';
 import { chance, spread } from '../rng';
 import { isEndless } from '../selectors';
 import { countSales } from '../suppliers/sales';
@@ -26,11 +27,19 @@ export function turfDay(s: GameState) {
   for (const place of PLACES) {
     const turf = s.turf[place];
     if (!turf) continue;
+    endDeals(s, turf);
     const runners = s.crew.filter(r => r.post?.place === place && r.post.stock > 0);
     if (turf.status === 'quiet' && runners.length && !s.pending.some(p => p.type === 'turf')) s.pending.push({ type: 'turf', place });
-    if (turf.status === 'war') for (const r of runners) warHit(s, place, r);
+    // Nobody shoots while your consigliere is at the table.
+    if (turf.status === 'war' && !isMeeting(s, place)) for (const r of runners) warHit(s, place, r);
     if (turf.status === 'joined') joinedDay(s, place, turf);
   }
+}
+
+/** What your consigliere got you doesn't last forever. */
+function endDeals(s: GameState, turf: Turf) {
+  if (turf.cutDeal && s.day > turf.cutDeal.until) delete turf.cutDeal;
+  if (turf.joinDeal && s.day > turf.joinDeal.until) delete turf.joinDeal;
 }
 
 /** A crew at war goes after one of your runners. */

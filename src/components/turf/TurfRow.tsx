@@ -1,21 +1,24 @@
 import { goodById } from '../../game/config/goods';
 import { placeById } from '../../game/config/places';
-import { CREW_PRICES, rivalAt } from '../../game/config/turf';
-import { shortMoney } from '../../game/format';
-import { canJoin, hitOdds, joinPrice, peacePrice } from '../../game/turf/turf';
+import { CREW_PRICES, TURF, rivalAt } from '../../game/config/turf';
+import { percent, shortMoney } from '../../game/format';
+import { canJoin, cutOf, hitOdds, joinPrice, peacePrice } from '../../game/turf/turf';
 import { might } from '../../game/turf/might';
 import type { PlaceId, Rent, Turf } from '../../game/types';
 import { useGame } from '../../state/useGame';
+import type { OpenDialog } from '../dialogs/dialogRequest';
+import { SendConsigliere } from '../sitDowns/SendConsigliere';
 
 interface Props {
   place: PlaceId;
   turf: Turf;
+  onOpen: OpenDialog;
 }
 
 const PRICES: readonly Rent[] = ['low', 'fair', 'high'];
 
 /** One neighborhood's crew, and what you can do about them. */
-export function TurfRow({ place, turf }: Props) {
+export function TurfRow({ place, turf, onOpen }: Props) {
   const { state: s, play } = useGame();
   const rival = rivalAt(place)!;
   const where = placeById(place).name;
@@ -26,8 +29,8 @@ export function TurfRow({ place, turf }: Props) {
   const line = (() => {
     switch (turf.status) {
       case 'quiet': return `Runs ${where}. Put a runner on his corners and he'll want a word.`;
-      case 'paying': return `You pay him ${Math.round(rival.toll * 100)}% of what your runners sell in ${where}.`;
-      case 'split': return `You split the corners in ${where}. Your runners there sell less.`;
+      case 'paying': return `You pay him ${percent(cutOf(place, turf))} of what your runners sell in ${where}${turf.cutDeal ? ` through day ${turf.cutDeal.until}, then ${percent(rival.toll)}` : ''}.`;
+      case 'split': return `You split the corners in ${where}. Your runners there sell ${percent(1 - (turf.easySplit ? TURF.easySplit : TURF.split))} less.${turf.joinDeal ? ` Works for you for ${percent(turf.joinDeal.off)} less through day ${turf.joinDeal.until}.` : ''}`;
       case 'war': return `At war with you in ${where}. He undercuts your runners and goes after them.`;
       case 'gone': return `Finished. ${where} is yours.`;
       case 'joined': return s.day <= turf.jailedUntil
@@ -60,6 +63,7 @@ export function TurfRow({ place, turf }: Props) {
           <button disabled={!canHit} onClick={() => play({ type: 'hitCrew', place })}>Break the deal and hit them</button>
         </div>
       )}
+      <SendConsigliere who={place} onOpen={onOpen} />
       {turf.status === 'joined' && (
         <div className="pushes">
           {PRICES.map(price => (

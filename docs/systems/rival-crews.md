@@ -21,7 +21,9 @@ Every borough but the Bronx belongs to someone. They leave you alone until you p
 
 You sell 40% less there, and your runner can be hit any day (about 18%, depending on temper). A hit costs product, loyalty and respect, and sometimes a star. Guards or a warning from Rusk can stop it.
 
-**Peace** costs $4,000 per point of their strength, and you go back to paying their cut.
+**Peace** costs $4,000 per point of their strength, and you go back to paying their cut. Your consigliere can get it for less.
+
+**Sending your consigliere** can end a war, shrink a boss's cut, get you a better split or a better price to bring a crew in. See [sit-downs.md](sit-downs.md).
 
 ## Hitting them
 

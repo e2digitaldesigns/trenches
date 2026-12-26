@@ -1,0 +1,4 @@
+.asks{display:grid;gap:8px;margin-top:14px}
+.ask{padding:12px;border-radius:6px;background:var(--bg)}
+.ask small{display:block;font-size:14px;color:var(--soft)}
+.ask button{margin-top:10px}

@@ -26,7 +26,7 @@ The short games keep the classic rules. Almost everything in these notes past th
 
 A day passes when you ride the train, stay in the office, train at the gym, check someone's books, or place any order with a supplier after the first one. Buying, selling and most other things take no time.
 
-Each new day, in order: Stu's interest, new prices, perks and respect wear off, the crew works and gets paid, rival crews, Rusk, bodegas, the case against you, suppliers, buildings, the consigliere's cut, trouble with buildings, Wall Street, then whatever happens to you on the way, and finally new advice.
+Each new day, in order: Stu's interest, new prices, perks and respect wear off, the crew works and gets paid, rival crews, Rusk, bodegas, the case against you, suppliers, your consigliere coming home from a sit-down, buildings, the consigliere's cut, trouble with buildings, Wall Street, then whatever happens to you on the way, and finally new advice.
 
 - **Traveling**, you can meet cops, goons or muggers, find a bag, be offered a bigger coat or a gun, or be asked for a donation. Cops and goons never come on the same ride, and either one means nothing else happens.
 - **In the office**, only Stu's goons can find you.

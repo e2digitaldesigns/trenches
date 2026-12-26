@@ -23,7 +23,7 @@ export function SideTabs({ onOpen }: Props) {
     { name: needsAction(s) ? 'Action •' : 'Action', content: <ActionPanel onOpen={onOpen} /> },
     { name: 'Streets', content: <EventLog onOpen={onOpen} bare /> },
     { name: 'Crew', content: <CrewPanel onOpen={onOpen} /> },
-    { name: 'Rivals', content: <TurfPanel /> },
+    { name: 'Rivals', content: <TurfPanel onOpen={onOpen} /> },
   ];
   if (supplies(s).length) tabs.push({ name: 'Suppliers', content: <SuppliersPanel onOpen={onOpen} /> });
   if (s.rusk.met) tabs.push({ name: 'Rusk', content: <RuskPanel /> });

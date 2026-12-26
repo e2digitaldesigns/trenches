@@ -8,6 +8,7 @@ import { book } from '../ledger';
 import { say } from '../log';
 import { changeRespect, scareThieves } from '../respect';
 import { between, chance, pick } from '../rng';
+import { breakTalks } from '../sitDowns/sitDown';
 import type { GameState, PlaceId, Rent, TurfMeeting } from '../types';
 import { canJoin, hitOdds, joinPrice, peacePrice, turfAt } from './turf';
 
@@ -45,6 +46,10 @@ function goToWar(s: GameState, place: PlaceId) {
   const turf = turfAt(s, place)!;
   turf.status = 'war';
   turf.warred = true;
+  // Anything your consigliere worked out with them is off.
+  delete turf.cutDeal;
+  delete turf.joinDeal;
+  delete turf.easySplit;
   say(s, `You're at war with ${rivalAt(place)!.crew} in ${where(place)}. They'll undercut your runners and come for them.`, 'bad');
 }
 
@@ -54,6 +59,7 @@ export function hitCrew(s: GameState, place: PlaceId): boolean {
   const rival = rivalAt(place);
   if (!turf || !rival || turf.status === 'quiet' || turf.status === 'gone' || turf.status === 'joined' || s.day < turf.nextHit) return false;
   if (turf.status !== 'war') goToWar(s, place);
+  breakTalks(s, place);
   turf.nextHit = s.day + TURF.hitGap;
   s.record.crewHits++;
   s.stars = Math.min(RULES.maxStars, s.stars + TURF.hitStars);

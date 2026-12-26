@@ -10,7 +10,7 @@ import type { GameState, GoodId, Supply, SupplyDeal } from '../types';
 /** Where you stand with every supplier who has called you, in a fixed order. */
 export const supplies = (s: GameState): Supply[] => SUPPLIERS.map(({ good }) => s.supplies[good]).filter(x => x !== undefined);
 
-export const unitPrice = ({ good, size, owed }: SupplyDeal) => Math.round(termsOf(good, size).price * (owed ? 1 + SUPPLY.lateRaise : 1));
+export const unitPrice = ({ good, size, owed, discount }: SupplyDeal) => Math.round(termsOf(good, size).price * (owed ? 1 + SUPPLY.lateRaise : 1) * (1 - (discount?.off ?? 0)));
 /** Due by the end of this month, with anything left over from last month. */
 export const quota = ({ good, size, owed }: SupplyDeal) => termsOf(good, size).amount + owed;
 export const stillDue = (deal: SupplyDeal) => Math.max(0, quota(deal) - deal.bought);
@@ -33,7 +33,7 @@ export function signDeal(s: GameState, good: GoodId, size: number): boolean {
   const { contact, unit, shameful } = supplierOf(good);
   const { amount, price } = termsOf(good, size);
   const isNew = !supply.deal;
-  supply.deal = { good, size, endsOn: s.day + SUPPLY.month, bought: 0, owed: 0, dealers: supply.deal?.dealers ?? true };
+  supply.deal = { good, size, endsOn: s.day + SUPPLY.month, bought: 0, owed: 0, dealers: supply.deal?.dealers ?? true, ...(supply.deal?.discount && { discount: supply.deal.discount }) };
   say(s, `You shook hands with ${contact}: ${amount} ${unit} a month at ${money(price)} each.`, 'good');
   if (shameful && isNew) shame(s);
   return true;

@@ -1,5 +1,5 @@
 import type { MoneyMove } from '../../game/homeBase';
-import type { GoodId, StockId } from '../../game/types';
+import type { GoodId, SitDownWho, StockId } from '../../game/types';
 
 export type AmountRequest =
   | { type: 'trade'; action: 'buy' | 'sell' | 'drop'; good: GoodId }
@@ -16,6 +16,7 @@ export type DialogRequest =
   | { type: 'runner' | 'guard' | 'driver' | 'lawyer'; id: number }
   | { type: 'lot'; id: string }
   | { type: 'supplier'; good: GoodId }
+  | { type: 'sitDown'; who: SitDownWho }
   | { type: 'hire'; tab?: number }
   | { type: 'town' }
   /** From the page, closing goes back to the page; from Look around, back there. */

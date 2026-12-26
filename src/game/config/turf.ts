@@ -4,6 +4,8 @@ import type { GoodId, PlaceId, Rent } from '../types';
 export const TURF = {
   /** Splitting the corners: your runner there sells this share of normal. */
   split: 0.6,
+  /** The same, when your consigliere arranged it. */
+  easySplit: 0.75,
   /** At war they undercut you, so your runner sells this share of normal, and they may hit your runner on any day. */
   warSales: 0.6, warHit: 0.18, hitLoss: [0.3, 0.6], hitLoyalty: -10, hitStar: 0.3,
   /** Once the crew is gone or works for you, there's nobody undercutting you. */
@@ -47,6 +49,8 @@ export interface RivalBoss {
   temper: number;
   /** Some won't share their corners. */
   splits: boolean;
+  /** Hard to talk to, whoever you send. */
+  stubborn?: boolean;
   /** What they sell, and what they'd buy from you. */
   good: GoodId;
 }
@@ -57,7 +61,7 @@ export const RIVALS: readonly RivalBoss[] = [
   { place: 'park', boss: 'Lady Pearl', crew: 'the Pearl crew', strength: 30, toll: 0.15, temper: 0.6, splits: true, good: 'weed', about: 'Easy to deal with and hard to fool. Her crew is small.' },
   { place: 'midtown', boss: 'Silk Varga', crew: 'the Varga outfit', strength: 65, toll: 0.25, temper: 0.8, splits: true, good: 'coke', about: 'Expensive, calm and connected. The best corners in the city cost the most.' },
   { place: 'brooklyn', boss: 'Hector Ruiz', crew: 'the Bushwick boys', strength: 50, toll: 0.2, temper: 1, splits: true, good: 'speed', about: 'Fair, as long as you are. Holds a grudge forever.' },
-  { place: 'coney', boss: 'Wolfie Kaminski', crew: 'the Boardwalk crew', strength: 35, toll: 0.2, temper: 1.6, splits: false, good: 'ludes', about: "Small crew, short fuse. He won't share a single corner." },
+  { place: 'coney', boss: 'Wolfie Kaminski', crew: 'the Boardwalk crew', strength: 35, toll: 0.2, temper: 1.6, splits: false, stubborn: true, good: 'ludes', about: "Small crew, short fuse. He won't share a single corner." },
 ];
 
 export const rivalAt = (place: PlaceId) => RIVALS.find(r => r.place === place);

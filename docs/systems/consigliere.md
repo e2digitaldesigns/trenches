@@ -9,7 +9,8 @@ Your top adviser. You can hire one once the crew stage opens (endless games only
 3. **Tells you who's ready to be lieutenant.** You only see good days worked. He checks the rest.
 4. **Keeps the IRS calmer.** Agent Doyle's suspicion builds 4% slower per 20 skill, so up to 20% slower at skill 100. He does this just by working for you.
 5. **Warns you about politicians.** At 60 skill or more, he says "Don't count on that one" when a politician you call about a fine is at least 40% likely to let you down. This warning is never wrong.
-6. **Gets better with time.** Every 30 days on the job he gains 20 skill, up to 100. His cut goes up with it.
+6. **Sits down with people for you.** You can send him to a rival boss or a supplier for peace or a better deal. He's gone for 2 days, with no advice. See [sit-downs.md](sit-downs.md).
+7. **Gets better with time.** Every 30 days on the job he gains 20 skill, up to 100. His cut goes up with it.
 
 ## What he costs
 
@@ -71,7 +72,7 @@ He never suggests signing with the Blackridge Militia.
 ## What he doesn't do
 
 - He never acts by himself. Everything waits for you to press the button.
-- He can't be sent anywhere or asked a question.
+- He can't be asked a question.
 - He can't betray you, quit, steal, get arrested or get killed.
 - He doesn't warn you that a runner is unhappy and close to quitting.
 - He doesn't give a second opinion on people you're about to hire.

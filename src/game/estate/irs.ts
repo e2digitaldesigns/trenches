@@ -7,6 +7,7 @@ import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
 import { chance } from '../rng';
+import { consigliereAtHome } from '../sitDowns/trip';
 import type { Audit, GameState, Lawyer } from '../types';
 import { lotOutput } from './estateDay';
 import { loseLot } from './properties';
@@ -30,7 +31,7 @@ export function watchCleaning(s: GameState, washed: readonly { lot: string; amou
     const type = lotById(lot)?.type;
     return property && type ? sum + amount * IRS.risk[property.push] * IRS.attention[type] : sum;
   }, 0) / total;
-  const tidy = 1 - points(s.consigliere?.skill ?? 0) * IRS.tidiesPerSkill;
+  const tidy = 1 - points(consigliereAtHome(s)?.skill ?? 0) * IRS.tidiesPerSkill;
   changeHeat(s, suspicion * IRS.climbs * tidy - IRS.cools - s.irs.heat * IRS.forgets);
 }
 

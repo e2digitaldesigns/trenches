@@ -38,6 +38,6 @@ export function answerDue(s: GameState, due: SupplyDue, choice: DueChoice): bool
     book(s, 'suppliers', -cost);
     say(s, `You paid ${money(cost)} for ${due.missing} ${unit} you never took.`, 'bad');
   } else say(s, `You owe ${contact} ${due.missing} extra ${unit} this month, and the price went up.`, 'bad');
-  Object.assign(supply.deal, { bought: 0, owed: choice === 'makeUp' ? due.missing : 0, endsOn: s.day + SUPPLY.month });
+  Object.assign(supply.deal, { bought: 0, stretched: false, owed: choice === 'makeUp' ? due.missing : 0, endsOn: s.day + SUPPLY.month });
   return true;
 }

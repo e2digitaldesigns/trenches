@@ -1,3 +1,4 @@
+import type { Ask } from './config/sitDowns';
 import type { Wrong } from './config/wronged';
 import type { RuskScene } from './config/rusk';
 import type { RuskService } from './config/ruskDeal';
@@ -297,6 +298,24 @@ export interface TurfMeeting {
   place: PlaceId;
 }
 
+/** Something off a price, from 0 to 1, through a day. */
+export interface TimedDeal {
+  off: number;
+  until: number;
+}
+
+/** Someone your consigliere can sit down with: a rival boss by borough, or a supplier by product. */
+export type SitDownWho = PlaceId | GoodId;
+
+/** Your consigliere came home with an offer. */
+export interface SitDownOffer {
+  type: 'sitDown';
+  who: SitDownWho;
+  ask: Ask;
+  /** Everything you asked for, or meeting you halfway. */
+  size: 'full' | 'half';
+}
+
 /** Where you stand with the crew that runs a neighborhood. */
 export interface Turf {
   /** Quiet until you put a runner on their corners. Gone once you've taken them out. */
@@ -313,6 +332,11 @@ export interface Turf {
   jailedUntil: number;
   /** You can't hit them again before this day. */
   nextHit: number;
+  /** A share off their cut, or off the price to bring them in, through a day. Your consigliere got it for you. */
+  cutDeal?: TimedDeal;
+  joinDeal?: TimedDeal;
+  /** Your consigliere arranged the split, so it costs you fewer customers. */
+  easySplit?: boolean;
 }
 
 /** Detective Rusk wants something. */
@@ -414,7 +438,7 @@ export interface RuskState {
   owed?: number;
 }
 
-export type Pending = FoundBag | RuskMeeting | TurfMeeting | DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | LawyerCaught | Verdict | Theft | StageNews | SupplyDue;
+export type Pending = SitDownOffer | FoundBag | RuskMeeting | TurfMeeting | DoyleVisit | SecVisit | Audit | Fire | Strike | RivalOffer | FundraiserAsk | Caught | CopEncounter | GoonEncounter | Offer | Mugging | Robbery | Arrest | LawyerCaught | Verdict | Theft | StageNews | SupplyDue;
 
 /** What you agreed to buy straight from the source. */
 export interface SupplyDeal {
@@ -428,6 +452,10 @@ export interface SupplyDeal {
   owed: number;
   /** Whether other dealers can buy it from your stash. */
   dealers: boolean;
+  /** A share off every order, through a day. */
+  discount?: TimedDeal;
+  /** They already gave you extra days this month. */
+  stretched?: boolean;
 }
 
 /** Where you stand with a supplier who has called you. */
@@ -481,6 +509,7 @@ export type Notice =
   | { type: 'supplierHit'; good: GoodId; line: string }
   | { type: 'found'; good: GoodId; count: number }
   | { type: 'freed'; line: string }
+  | { type: 'sitDown'; title: string; line: string }
   | { type: 'court'; good: boolean; title: string; line: string }
   | { type: 'protected'; line: string }
   | { type: 'payback'; won: boolean; line: string }
@@ -694,6 +723,8 @@ export interface GameState {
   scaredUntil: number;
   consigliere: Consigliere | null;
   consigliereCandidate: Consigliere | null;
+  /** The sit-down your consigliere is at, the day you can send them again, and when each person who said no will talk again. */
+  sitDowns: { away: { who: SitDownWho; ask: Ask; backOn: number } | null; homeUntil: number; refused: Partial<Record<SitDownWho, number>> };
   /** Today's advice. Some of it is wrong. */
   tips: Tip[];
   /** Money made and spent since the last day ended, and on recent days, newest first. Endless games only. */

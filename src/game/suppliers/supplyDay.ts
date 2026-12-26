@@ -2,6 +2,7 @@ import { SUPPLIERS, SUPPLY, supplierOf, type Supplier } from '../config/supplier
 import { money } from '../format';
 import { book } from '../ledger';
 import { say } from '../log';
+import { isMeeting } from '../sitDowns/trip';
 import { chance, spread } from '../rng';
 import { isEndless, worth } from '../selectors';
 import { marketPrice } from '../supplyDemand';
@@ -13,11 +14,14 @@ import { hit } from './war';
 export function supplyDay(s: GameState) {
   if (!isEndless(s) || s.stage === 'street') return;
   for (const supply of supplies(s)) {
-    if (supply.war && chance(s, SUPPLY.hitChance)) hit(s, supply);
+    // Nobody shoots, and nobody settles up, while your consigliere is at the table.
+    const talking = isMeeting(s, supply.good);
+    if (supply.war && !talking && chance(s, SUPPLY.hitChance)) hit(s, supply);
     if (s.over) return;
     if (!supply.deal) continue;
+    if (supply.deal.discount && s.day > supply.deal.discount.until) delete supply.deal.discount;
     if (supply.deal.dealers) sellToDealers(s, supply.deal);
-    if (s.day >= supply.deal.endsOn) endMonth(s, supply.deal);
+    if (s.day >= supply.deal.endsOn && !talking) endMonth(s, supply.deal);
   }
   // One new face at a time.
   const caller = SUPPLIERS.find(supplier => wantsToCall(s, supplier));
@@ -52,6 +56,6 @@ function endMonth(s: GameState, deal: SupplyDeal) {
     s.pending.push({ type: 'supplyDue', good: deal.good, missing });
     return;
   }
-  Object.assign(deal, { bought: 0, owed: 0, endsOn: s.day + SUPPLY.month });
+  Object.assign(deal, { bought: 0, owed: 0, stretched: false, endsOn: s.day + SUPPLY.month });
   say(s, `You bought everything you promised this month. ${supplierOf(deal.good).contact} is happy.`, 'good');
 }

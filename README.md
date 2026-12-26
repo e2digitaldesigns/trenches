@@ -22,6 +22,7 @@ npm run build    # static files in dist/, ready for any static host
 | `src/game/config` | Prices, odds, places and names. Change the balance here. |
 | `src/game/crew` | The crew stage: hiring, corners, stealing, arrests and the lieutenant. |
 | `src/game/court` | Dirty lawyers, the case against you, the fine and calling in favors. |
+| `src/game/sitDowns` | Sending the consigliere to talk to a rival boss or a supplier. |
 | `src/state` | The current run, saving, and best runs on this device. |
 | `src/components` | The screens. One component per file, with its styles beside it. |
 | `tests` | Rules, saves, save codes, and recorded runs from the original version. |

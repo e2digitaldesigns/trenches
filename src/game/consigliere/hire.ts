@@ -5,6 +5,7 @@ import { money } from '../format';
 import { book, earned } from '../ledger';
 import { say } from '../log';
 import { pick } from '../rng';
+import { comeHome } from '../sitDowns/trip';
 import type { Consigliere, GameState } from '../types';
 import { advise } from './advise';
 
@@ -22,6 +23,7 @@ export function rollConsigliere(s: GameState) {
 export function hireConsigliere(s: GameState): boolean {
   const adviser = s.consigliereCandidate;
   if (!adviser) return false;
+  if (s.sitDowns.away) comeHome(s);
   s.consigliere = { ...adviser, since: s.day };
   s.consigliereCandidate = null;
   say(s, `${adviser.name} is your consigliere now, for ${Math.round(cutShare(adviser) * 100)}% of what you bring in.`, 'good');
@@ -33,6 +35,7 @@ export function fireConsigliere(s: GameState): boolean {
   if (!s.consigliere) return false;
   say(s, `You let ${s.consigliere.name} go.`);
   s.consigliere = null;
+  if (s.sitDowns.away) comeHome(s);
   s.tips = [];
   return true;
 }

@@ -26,6 +26,7 @@ import { answerOffer } from './offers';
 import { answerCaught, answerMugging, answerRobbery, type CaughtChoice, type MuggingChoice, type PaybackChoice } from './payback';
 import { bribeCops, callLawyer, runFromCops, shootCops, surrender, talkToCops } from './police';
 import { answerRusk, makeUpWithRusk, payRuskLate, setRuskPay } from './rusk/answer';
+import { answerSitDown, sendConsigliere } from './sitDowns/sitDown';
 import { checkStage } from './stages';
 import { moveBodega } from './town/bodegas';
 import { bodegaDeal, type DealAction } from './town/bodegaDeals';
@@ -45,8 +46,9 @@ import { buyPaper, printCorrection, printTip, runStory } from './wall/paper';
 import { answerSec, type SecChoice } from './wall/sec';
 import { onWall } from './wall/stocks';
 import { buyStock, sellStock } from './wall/trading';
+import type { Ask } from './config/sitDowns';
 import type { SpotId } from './config/town';
-import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push, Rent, StockId, StoryKind } from './types';
+import type { GameState, GoodId, GuardPost, Pending, PlaceId, Push, Rent, SitDownWho, StockId, StoryKind } from './types';
 
 export type FreeMove =
   | { type: 'travel'; to: PlaceId }
@@ -76,6 +78,7 @@ export type CrewMove =
   | ({ type: 'court' } & CourtMove)
   | { type: 'buyRoom' | 'hireLawyer' | 'hireConsigliere' | 'fireConsigliere' }
   | { type: 'takeTip'; index: number }
+  | { type: 'sendConsigliere'; who: SitDownWho; ask: Ask }
   | { type: 'hitCrew' | 'makePeace' | 'bringIn'; place: PlaceId }
   | { type: 'crewPrice'; place: PlaceId; price: Rent };
 
@@ -101,6 +104,7 @@ export type WallMove =
 export type Answer =
   | { type: 'offer'; yes: boolean }
   | { type: 'foundBag'; take: boolean }
+  | { type: 'sitDown'; yes: boolean }
   | { type: 'cops'; choice: 'run' | 'shoot' | 'bribe' | 'surrender' | 'lawyer' | 'talk'; lawyer?: number }
   | { type: 'goons'; choice: 'pay' | 'run' | 'shoot' }
   | { type: 'mugging'; choice: MuggingChoice }
@@ -144,6 +148,7 @@ function answer(s: GameState, waiting: Pending, move: Move): boolean {
     case 'fundraiser': return move.type === 'fundraiser' && answerFundraiser(s, waiting, move.yes, move.amount);
     case 'supplyDue': return move.type === 'supplyDue' && answerDue(s, waiting, move.choice);
     case 'foundBag': return move.type === 'foundBag' && answerFoundBag(s, waiting, move.take);
+    case 'sitDown': return move.type === 'sitDown' && answerSitDown(s, waiting, move.yes);
     case 'turf': return move.type === 'turf' && answerTurf(s, waiting, move.choice);
     case 'rusk': return move.type === 'rusk' && answerRusk(s, waiting, move.choice);
     case 'doyle':
@@ -183,6 +188,7 @@ function manageCrew(s: GameState, move: Move): boolean {
     case 'court': return goToCourt(s, move);
     case 'hireConsigliere': return hireConsigliere(s);
     case 'fireConsigliere': return fireConsigliere(s);
+    case 'sendConsigliere': return sendConsigliere(s, move.who, move.ask);
     case 'takeTip': return takeTip(s, move.index);
     case 'guard': return setGuard(s, move.id, move.who);
     case 'hitCrew': return hitCrew(s, move.place);

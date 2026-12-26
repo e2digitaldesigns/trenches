@@ -7,6 +7,7 @@ import { HireDialog } from '../crew/HireDialog';
 import { LawyerDialog } from '../crew/LawyerDialog';
 import { RunnerDialog } from '../crew/RunnerDialog';
 import { LotDialog } from '../office/LotDialog';
+import { SitDownDialog } from '../sitDowns/SitDownDialog';
 import { SupplierDialog } from '../suppliers/SupplierDialog';
 import { GoodStatsDialog } from '../market/GoodStatsDialog';
 import { HitterDialog } from '../town/HitterDialog';
@@ -60,6 +61,7 @@ export function ActiveDialog({ request, onOpen, onClose }: Props) {
     case 'hitter': return <HitterDialog onClose={onClose} />;
     case 'stash': return <StashDialog onOpen={onOpen} onClose={onClose} />;
     case 'supplier': return <SupplierDialog good={request.good} onClose={onClose} />;
+    case 'sitDown': return <SitDownDialog who={request.who} onClose={onClose} />;
     case 'books': return <BooksDialog onClose={onClose} />;
     case 'hire': return <HireDialog tab={request.tab} onClose={onClose} />;
     case 'town': return <TownDialog onOpen={onOpen} onClose={onClose} />;

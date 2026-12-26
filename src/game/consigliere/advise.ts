@@ -1,6 +1,7 @@
 import { CONSIGLIERE as C } from '../config/consigliere';
 import { points } from '../crew/ratings';
 import { chance } from '../rng';
+import { consigliereAtHome } from '../sitDowns/trip';
 import type { Consigliere, GameState } from '../types';
 import { TOPICS } from './topics';
 
@@ -15,11 +16,12 @@ export const adviceADay = ({ skill }: Consigliere) => Math.ceil(points(skill));
  */
 export function advise(s: GameState, inOffice = false) {
   s.tips = [];
-  if (!s.consigliere || s.over) return;
+  const adviser = consigliereAtHome(s);
+  if (!adviser || s.over) return;
   for (const topic of TOPICS) {
-    if (s.tips.length >= adviceADay(s.consigliere)) return;
+    if (s.tips.length >= adviceADay(adviser)) return;
     if (inOffice && topic.streetOnly) continue;
     const answers = topic.think(s);
-    if (answers) s.tips.push(chance(s, rightOdds(s.consigliere)) ? answers.good : answers.bad);
+    if (answers) s.tips.push(chance(s, rightOdds(adviser)) ? answers.good : answers.bad);
   }
 }

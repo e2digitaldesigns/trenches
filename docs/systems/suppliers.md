@@ -25,6 +25,8 @@ At the end of the month you can **pay** for what you didn't buy and get nothing,
 
 You can leave a deal for two months of orders. They won't deal with you again for 30 days.
 
+**Sending your consigliere** can get you a better price, more time, another chance or a cheaper peace. See [sit-downs.md](sit-downs.md).
+
 ## War with a supplier
 
 They hit you once right away, and then 15% of days. They go for you (20 to 45 health, and it can kill you), a runner (killed), or your stash. Guards help. Ending it costs one and a half times the price of leaving.

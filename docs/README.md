@@ -18,6 +18,7 @@ One file per subject, in plain language. Open one, see everything it does, and d
 | [muscle.md](systems/muscle.md) | Guards |
 | [lawyers-and-court.md](systems/lawyers-and-court.md) | Lawyers, paying off judges, the case against you, the fine, calling in favors |
 | [consigliere.md](systems/consigliere.md) | Your adviser, and all 20 things he gives advice on |
+| [sit-downs.md](systems/sit-downs.md) | Sending the consigliere to talk to rival bosses and suppliers |
 | [rival-crews.md](systems/rival-crews.md) | The five crews that run the other boroughs |
 | [rusk.md](systems/rusk.md) | Detective Rusk, the dirty cop |
 | [suppliers.md](systems/suppliers.md) | Buying straight from the source |
@@ -32,8 +33,7 @@ One file per plan. Nothing in here is in the game yet.
 
 | File | What it covers |
 | --- | --- |
-| [consigliere.md](planning/consigliere.md) | Six new things he could do |
-| [sit-downs.md](planning/sit-downs.md) | Sending the consigliere to talk to rival bosses and suppliers |
+| [consigliere.md](planning/consigliere.md) | Five new things he could do |
 | [bigger-ideas.md](planning/bigger-ideas.md) | Politics, the endings, more media companies and lawyers |
 | [known-problems.md](planning/known-problems.md) | Problems found and not fixed yet |
 
@@ -43,4 +43,4 @@ One file per plan. Nothing in here is in the game yet.
 2. When it's built, describe it in its file in `systems/` and take it out of `planning/`.
 3. If a systems file and the game disagree, the game is right and the file needs fixing.
 
-Systems written December 25, 2026, from rules version 29.
+Systems written December 25, 2026, from rules version 29. Sit-downs came with version 30.

@@ -18,6 +18,7 @@ import { ratDay } from './town/rat';
 import { wrongedDay } from './town/wronged';
 import { bodegaDay } from './town/bodegas';
 import { turfDay } from './turf/turfDay';
+import { sitDownDay } from './sitDowns/sitDown';
 import { debtRate } from './stu';
 import { supplyDay } from './suppliers/supplyDay';
 import { streetEvents } from './streetEvents';
@@ -56,6 +57,7 @@ export function passDay(s: GameState, { news, idleRunner, inOffice = false }: Da
   caseDay(s);
   supplyDay(s);
   if (s.over) return;
+  sitDownDay(s);
   managersDay(s);
   estateDay(s, inOffice);
   payConsigliere(s);

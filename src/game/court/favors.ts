@@ -3,6 +3,7 @@ import { COURT } from '../config/court';
 import { percent } from '../format';
 import { say } from '../log';
 import { chance } from '../rng';
+import { consigliereAtHome } from '../sitDowns/trip';
 import type { GameState } from '../types';
 import { canSettle } from './courtCase';
 
@@ -36,7 +37,7 @@ export function favorHint(s: GameState, cause: Cause): string {
 }
 
 /** A good adviser sees it coming. */
-export const warned = (s: GameState, cause: Cause) => (s.consigliere?.skill ?? 0) >= COURT.warnSkill && backOutChance(s, cause) >= COURT.warnAt;
+export const warned = (s: GameState, cause: Cause) => (consigliereAtHome(s)?.skill ?? 0) >= COURT.warnSkill && backOutChance(s, cause) >= COURT.warnAt;
 
 /** One call each. Even politicians you've paid can go back on it. */
 export function callFavor(s: GameState, key: string): boolean {
