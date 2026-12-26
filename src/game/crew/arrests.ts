@@ -33,6 +33,7 @@ const bailFor = (s: GameState, r: Runner) => Math.round(points(r.skill) * (CREW.
 /** A tip-off means they're coming no matter what. */
 export function checkArrest(s: GameState, r: Runner, tipped = false) {
   if (!r.post || (!tipped && !chance(s, arrestChance(s, r)))) return;
+  r.lastArrest = s.day;
   const { good, paid: cost } = r.post;
   const units = Math.ceil(r.post.stock * CREW.seized);
   r.post.stock -= units;

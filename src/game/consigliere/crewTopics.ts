@@ -8,6 +8,7 @@ import { usualPrice } from '../config/suppliers';
 import { runners } from '../crew/members';
 import { guardsOf } from '../crew/muscle';
 import { bagSize, dailyGoal, dailySales, runnerAt } from '../crew/posts';
+import { promotable, whyNotReady } from '../crew/promotion';
 import { orderMax, unitPrice } from '../suppliers/deal';
 import type { GameState, GoodId, GuardPost, PlaceId, Post, Runner, Tip } from '../types';
 import type { Answers } from './topics';
@@ -22,6 +23,17 @@ export function aboutBooks(s: GameState): Answers | null {
   if (thief.skimmed) return { good: check(thief), bad: honest ? check(honest) : allClear };
   // Everyone is clean, so only bring it up if there are a few days of numbers to go over.
   return honest && honest.reports.length >= CREW.trendDays ? { good: allClear, bad: check(honest) } : null;
+}
+
+/** Who's ready to run the street. A weak adviser can talk you into the wrong person, or out of the right one. */
+export function aboutLieutenant(s: GameState): Answers | null {
+  const could = promotable(s);
+  if (!could.length) return null;
+  const yes = (r: Runner): Tip => ({ text: `${r.name} is lieutenant material. Put them in charge of the street.`, move: { type: 'promote', id: r.id } });
+  const ready = could.find(r => !whyNotReady(s, r));
+  const wrong = could.find(r => whyNotReady(s, r));
+  if (ready) return { good: yes(ready), bad: wrong ? yes(wrong) : { text: `${ready.name} isn't ready to run the street. Give it time.` } };
+  return { good: { text: `Don't make ${wrong!.name} your lieutenant yet. ${whyNotReady(s, wrong!)}.` }, bad: yes(wrong!) };
 }
 
 interface Job {

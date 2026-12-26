@@ -32,7 +32,9 @@ export const CREW = {
   /** Roughing up a thief: days nobody steals from you, and stars it costs. */
   roughUp: { scaredDays: 14, stars: 2 },
 
-  lieutenantAfter: 20, lieutenantCut: 0.6, lieutenantBonus: 0.04, lieutenantSkimCut: 0.5,
+  /** What it takes to run the street. Good days are all you can see for yourself. A consigliere checks the rest. */
+  lieutenantBar: { goodDays: 10, noArrestFor: 10, loyalty: 60, nerve: 50 },
+  lieutenantCut: 0.6, lieutenantBonus: 0.04, lieutenantSkimCut: 0.5,
   reportsKept: 7,
 } as const;
 

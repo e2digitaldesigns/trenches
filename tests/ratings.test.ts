@@ -31,6 +31,8 @@ test('a save from when ratings went to 5 keeps its whole crew, on the new scale'
     expect(person.potential).toBeGreaterThanOrEqual(ability);
   }
   expect(s.drivers[0].home).not.toBe('bronx');
+  // 35 days on the job used to be enough to make lieutenant, so it still is.
+  expect(s.crew[0].goodDays).toBe(17);
   expect([s.muscle[0].strength, s.drivers[0].skill, s.consigliere?.skill, s.lieutenant]).toEqual([100, 40, 20, 1]);
   expect(restoreRun(once)!.state).toEqual(s); // opening it again changes nothing
 });

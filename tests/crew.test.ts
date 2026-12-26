@@ -1,11 +1,13 @@
 import { newStanding } from '../src/game/respect';
 import { describe, expect, test } from 'vitest';
 import { CREW } from '../src/game/config/crew';
-import { fixPrice } from '../src/game/crew/arrests';
+import { checkArrest, fixPrice } from '../src/game/crew/arrests';
 import { lawyerOdds } from '../src/game/crew/lawyer';
 import { bagSize, dailyGoal, dailySales } from '../src/game/crew/posts';
 import { restoreRun } from '../src/game/restoreRun';
 import { shareFor } from '../src/game/crew/candidates';
+import { whyNotReady } from '../src/game/crew/promotion';
+import { TOPICS } from '../src/game/consigliere/topics';
 import { deliver } from '../src/game/crew/deliveries';
 import { applyMove, type Move } from '../src/game/moves';
 import { emptyBag, newGame } from '../src/game/newGame';
@@ -210,12 +212,38 @@ describe('making an arrest go away', () => {
 
 describe('the lieutenant', () => {
   test('has to earn it', () => {
-    expect(applyMove(game({ day: CREW.lieutenantAfter }), { type: 'promote', id: 1 })).toBeNull();
-    const s = play(game(), { type: 'assign', id: 1, place: 'midtown', good: 'acid' }, { type: 'promote', id: 1 });
+    // Time served doesn't count. Good days do.
+    expect(applyMove(game({ day: 300, crew: [runner(1, { goodDays: 9 })] }), { type: 'promote', id: 1 })).toBeNull();
+    const s = play(game({ crew: [runner(1, { goodDays: 10 }), runner(2, { goodDays: 10 })] }), { type: 'assign', id: 1, place: 'midtown', good: 'acid' }, { type: 'promote', id: 1 });
     expect(s.lieutenant).toBe(1);
     expect(s.crew[0].post).toBeNull();
     expect(applyMove(s, { type: 'promote', id: 2 })).toBeNull();
     expect(applyMove(s, { type: 'assign', id: 1, place: 'midtown', good: 'acid' })).toBeNull();
+  });
+});
+
+describe('who is ready to be lieutenant', () => {
+  const ready = { goodDays: 10, nerve: 70, loyalty: 80 };
+  test('takes loyalty, nerve, clean books and no recent arrest', () => {
+    const s = game();
+    expect(whyNotReady(s, runner(1, ready))).toBeNull();
+    expect(whyNotReady(s, runner(1, { ...ready, lastArrest: 10 }))).toBeNull();
+    for (const flaw of [{ loyalty: 59 }, { nerve: 49 }, { skimmed: 5 }, { lastArrest: 25 }]) expect(whyNotReady(s, runner(1, { ...ready, ...flaw }))).not.toBeNull();
+  });
+
+  test('a consigliere names the right one, or on a bad day the wrong one', () => {
+    const think = (crew: Runner[]) => TOPICS.find(t => t.id === 'lieutenant')!.think(game({ crew }));
+    expect(think([runner(1, { goodDays: 3 })])).toBeNull();
+    const both = think([runner(1, ready), runner(2, { ...ready, nerve: 30 })])!;
+    expect([both.good.move, both.bad.move]).toEqual([{ type: 'promote', id: 1 }, { type: 'promote', id: 2 }]);
+    const none = think([runner(2, { ...ready, nerve: 30 })])!;
+    expect([none.good.move, none.bad.move]).toEqual([undefined, { type: 'promote', id: 2 }]);
+  });
+
+  test('getting arrested is remembered', () => {
+    const s = game({ crew: [runner(1, { post: { ...posted } })] });
+    checkArrest(s, s.crew[0], true);
+    expect(s.crew[0].lastArrest).toBe(30);
   });
 });
 

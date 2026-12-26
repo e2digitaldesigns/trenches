@@ -15,6 +15,7 @@ export function tipLabel(s: GameState, move: Move): string {
     case 'order': return `Order ${move.qty}`;
     case 'buyStock': return `Buy ${move.qty.toLocaleString('en-US')} for ${shortMoney(buyCost(s, move.stock, move.qty))}`;
     case 'guard': return 'Assign them';
+    case 'promote': return 'Promote them';
     case 'buyLot': return 'Buy it';
     default: return 'Do it';
   }

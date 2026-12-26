@@ -92,8 +92,10 @@ export interface Runner extends Candidate {
   reports: number[];
   /** What they should have made on each of those days. */
   goals: number[];
-  /** Days they hit their goal. Missing means none. */
+  /** Days they hit their goal. Saves from before this counted don't have it. */
   goodDays?: number;
+  /** The day they last got arrested, if they ever were. */
+  lastArrest?: number;
   /** Taken from you since you last checked. Players never see this. */
   skimmed: number;
 }
